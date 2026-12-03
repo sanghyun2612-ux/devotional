@@ -592,7 +592,7 @@ function renderAdmin0(){
      +'<div class="panel"><h3>주간 묵상</h3><div class="row"><button class="pbtn" id="newwk">＋ 새 주 만들기</button><label class="gbtn" style="margin:0;display:inline-flex;align-items:center">JSON 파일 가져오기<input type="file" id="jsonfile" accept=".json,application/json" hidden></label></div>'
      +seeds.filter(id=>!weeks.some(w=>w.id===id)).map(id=>'<div class="row"><button class="pbtn" data-seed="'+esc(id)+'">준비된 묵상 가져오기: '+md(new Date(id+'T12:00:00'))+' 주일</button></div>').join('')
      +'<label for="jsontext">또는 JSON 붙여 넣기</label><textarea id="jsontext" rows="3" placeholder=\'{"id":"2026-12-06","title":"…","days":[…]}\'></textarea><div class="row"><button class="gbtn" id="jsonload">붙여 넣은 내용 불러오기</button></div>'
-     +'<ul class="who" style="margin-top:14px">'+(weeks.map(w=>'<li><b>'+md(new Date(w.id+'T12:00:00'))+' 주일 · '+esc(w.title)+'</b><span class="mut">'+esc(w.passage)+'</span><div class="row"><button class="gbtn" data-edit="'+esc(w.id)+'">수정</button></div></li>').join('')||'<li class="mut">아직 올린 주가 없습니다.</li>')+'</ul>'+(weeks.length>=weekLimit?'<button class="gbtn" id="morewk">이전 주 더 불러오기</button>':'')+'</div>'
+     +'<ul class="who" style="margin-top:14px">'+(weeks.map(w=>'<li><b>'+md(new Date(w.id+'T12:00:00'))+' 주일 · '+esc(w.title)+'</b><span class="mut">'+esc(w.passage)+'</span><div class="row"><button class="gbtn" data-edit="'+esc(w.id)+'">수정</button></div></li>').join('')||'<li class="mut">아직 올린 주가 없습니다.</li>')+'</ul>'+'<button class="gbtn" id="morewk">이전 주 더 불러오기</button>'+'</div>'
      +shares()
      +(allQ.some(q=>!q.answer)?'':inbox())
      +'<div class="panel"><h3>함대원 기도제목</h3><p class="mut" style="margin:0">공개 기도제목과 목사님께만 보낸 기도제목이 모두 보입니다. ‘기도했어요’를 누르면 ‘목사님’으로 표시됩니다.</p>'+prayList(allP.filter(p=>!expired(p)&&['active','past'].includes(pState(p))).sort((a,b)=>(!!a.public-!!b.public)||((b.at||0)-(a.at||0))),'아직 올라온 기도제목이 없습니다.')
@@ -722,13 +722,15 @@ function inbox(){
      +'<label>답변</label><textarea rows="3" data-qa="'+esc(q.id)+'">'+esc(q.answer||'')+'</textarea><div class="row"><button class="pbtn" data-qs="'+esc(q.id)+'">답변 저장</button><button class="gbtn" data-qd="'+esc(q.id)+'">삭제</button></div></li>'}).join('')+'</ul>'
      :'<p class="mut" style="margin:0">아직 들어온 질문이 없습니다.</p>')+'</div>';
 }
-let confirmOverwrite=false, seeds=[], weekLimit=6, unsubWeeks=null;
+let confirmOverwrite=false, seeds=[], weekLimit=6 /*최근 몇 주*/, unsubWeeks=null;
 // 최근 주만 불러옵니다(읽기 횟수 절약). 관리 화면에서 '이전 주 더 불러오기'로 늘릴 수 있습니다.
 // 함대원에게는 주일이 된 주만 보입니다(미리 올려 둔 다음 주는 그 주일부터).
 function shownWeeks(){return isAdmin?weeks:weeks.filter(x=>x.id<=iso(new Date())||x.id===wk)}
 function watchWeeks(){
   if(unsubWeeks)unsubWeeks();
-  unsubWeeks=fb.onSnapshot(fb.query(fb.collection(fb.db,'weeks'),fb.orderBy(fb.documentId(),'desc'),fb.limit(weekLimit)),s=>{
+  const from=iso(addDays(iso(new Date()),-7*weekLimit));
+  unsubWeeks=fb.onSnapshot(fb.query(fb.collection(fb.db,'weeks'),fb.where(fb.documentId(),'>=',from)),s=>{
+    if(s.empty&&weekLimit<52){weekLimit=52;return watchWeeks()} // 오래 쉬었을 때를 대비해 1년치까지 넓혀 봅니다
     weeks=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.id.localeCompare(a.id));loaded=true;err='';
     if(!weeks.find(x=>x.id===wk)&&weeks[0]){wk=(weeks.find(x=>x.id<=iso(new Date()))||weeks[weeks.length-1]).id;day=pickDay(wk);watchChecks()}else render();
   },()=>{err='묵상을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';loaded=true;render()});
