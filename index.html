@@ -380,7 +380,7 @@ function pushPanel(adminView){
   else if(isIOSdev&&!standalone)h+='<p class="mut" style="margin:0">아이폰은 <b>홈 화면에 추가한 앱</b>에서만 알림을 받을 수 있어요. 홈 화면에 추가한 뒤, 그 앱에서 알림을 켜 주세요.</p><div class="row"><button class="gbtn" id="pushinst">홈 화면에 추가하는 법</button></div>';
   else if(!pushSupported())h+='<p class="mut" style="margin:0">이 브라우저는 알림을 지원하지 않습니다. 크롬이나 사파리(홈 화면 앱)에서 열어 주세요.</p>';
   else if(Notification.permission==='denied')h+='<p class="mut" style="margin:0">알림이 차단되어 있습니다. 휴대폰 설정 → 알림에서 이 앱(또는 브라우저)의 알림을 허용한 뒤 다시 눌러 주세요.</p><div class="row"><button class="pbtn" id="pushon">알림 켜기</button></div>';
-  else h+='<p class="mut" style="margin:0">'+(adminView?'새 질문과 목사님께만 온 기도제목을 휴대폰 알림으로 받습니다.':'답변, 기도제목 소식을 휴대폰 알림으로 받습니다.')+' 밤 11시~아침 7시에는 보내지 않고 아침에 모아서 보냅니다.</p><div class="row"><button class="pbtn" id="pushon">알림 켜기</button></div>';
+  else h+='<p class="mut" style="margin:0">'+(adminView?'새 질문과 목사님께만 온 기도제목을 휴대폰 알림으로 받습니다.':'답변, 기도제목 소식을 휴대폰 알림으로 받습니다.')+' 밤 10시~아침 8시에는 보내지 않고 아침 8시에 모아서 보냅니다.</p><div class="row"><button class="pbtn" id="pushon">알림 켜기</button></div>';
   return h+'<p class="msg">'+esc(nMsg)+'</p>';
 }
 function acctPanel(){

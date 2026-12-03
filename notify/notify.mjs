@@ -9,9 +9,9 @@ const db = admin.firestore(), fcm = admin.messaging();
 const SITE = 'https://sanghyun2612-ux.github.io/devotional/';
 const now = Date.now();
 
-// 밤 11시 ~ 아침 7시(한국 시간)에는 보내지 않고, 상태를 그대로 두어 아침에 모아서 보냅니다.
+// 밤 10시 ~ 아침 8시(한국 시간)에는 보내지 않고, 상태를 그대로 두어 아침에 모아서 보냅니다.
 const kstHour = new Date(now + 9 * 3600e3).getUTCHours();
-if (kstHour >= 23 || kstHour < 7) { console.log('조용한 시간이라 건너뜁니다.'); process.exit(0); }
+if (kstHour >= 22 || kstHour < 8) { console.log('조용한 시간이라 건너뜁니다.'); process.exit(0); }
 
 const stRef = db.doc('server/notify');
 const st = (await stRef.get()).data() || {};
