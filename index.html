@@ -42,8 +42,8 @@ select.wk option{color:#111}
 .day .d{font:700 22px/1.2 "Gowun Batang",serif;display:block}
 .day .dt{font-size:13px;color:var(--mut)}
 .day.on{border:2px solid var(--btn);box-shadow:0 2px 0 var(--btn)}
-.day .today{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--acc);color:var(--accink);font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;white-space:nowrap}
-.day .ck{display:block;font-size:12px;color:var(--ok);font-weight:700;margin-top:2px;min-height:18px}
+.day .today{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--new);color:#fff;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;white-space:nowrap}
+.day .ck{display:block;font-size:12px;color:var(--new);font-weight:700;margin-top:2px;min-height:18px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding-block:26px 60px}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 .page{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,40px)}
@@ -60,7 +60,7 @@ select.wk option{color:#111}
 .panel+.panel{margin-top:16px}
 .panel h3{font-size:17px;margin:0 0 10px}
 .done{width:100%;min-height:48px;border-radius:10px;border:2px solid var(--btn);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
-.done.yes{background:var(--btn);color:var(--btnink)}
+.done.yes{background:var(--new);border-color:var(--new);color:#fff}
 label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
 input[type=text],input[type=date],input[type=password],input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:16px}
 textarea{resize:vertical}
@@ -88,14 +88,14 @@ textarea{resize:vertical}
 .one{max-width:720px;margin:0 auto;padding-block:24px 60px}
 .hi{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;margin-top:8px;cursor:pointer;text-align:left;font-weight:500}
 .hi i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;color:var(--btnink)}
-.hi.y{border-color:var(--btn);background:var(--soft)}.hi.y i{background:var(--btn);border-color:var(--btn)}
+.hi.y{border-color:var(--new);background:var(--soft)}.hi.y i{background:var(--new);border-color:var(--new);color:#fff}
 .hw{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin-top:6px}
 .hw th,.hw td{text-align:center;padding:5px 1px;font-weight:500}
 .hw th:first-child,.hw td:first-child{text-align:left;width:30%;overflow-wrap:anywhere}
 .hw th span{display:block;font-size:11px;color:var(--mut);font-weight:400}
 .hw th.t{color:var(--acc)}
 .hw button{width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--btnink);cursor:pointer;padding:0;font-size:13px}
-.hw button.y{background:var(--btn);border-color:var(--btn)}
+.hw button.y{background:var(--new);border-color:var(--new);color:#fff}
 .hw button:disabled{opacity:.25;cursor:default}
 .grace{font:italic 15px/1.7 "Gowun Batang",serif;color:var(--mut);margin:14px 0 0}
 .prayed{font-size:14px;color:var(--ok);margin-top:6px}
