@@ -90,7 +90,8 @@ service cloud.firestore {
     // 기도제목: 공개는 리더 모두, 비공개는 본인과 목사님만
     match /prayers/{id} {
       function prayedOnlyMine() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prayed'])
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prayed','prayedAt'])
+          && (!('prayedAt' in request.resource.data) || request.resource.data.prayedAt is number)
           && request.resource.data.prayed is map
           && request.resource.data.prayed.diff(resource.data.prayed).affectedKeys().hasOnly([request.auth.uid])
           && (!(request.auth.uid in request.resource.data.prayed)
@@ -117,5 +118,16 @@ service cloud.firestore {
         || ((isAdmin() || (isMember() && resource.data.public == true)) && prayedOnlyMine());
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
+
+    // 푸시 알림 받을 기기 정보: 본인만 읽고 쓰기 (알림은 서버가 관리자 권한으로 보냄)
+    match /tokens/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if (isMember() || isAdmin()) && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tokens','prefs','at'])
+        && request.resource.data.tokens is list
+        && request.resource.data.tokens.size() <= 5
+        && request.resource.data.prefs is map;
+    }
+    // server/* 는 알림 서버 전용 (앱에서는 읽기·쓰기 모두 불가: 규칙이 없으면 기본 차단)
   }
 }

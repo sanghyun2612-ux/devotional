@@ -107,7 +107,8 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 <noscript><div class="wrap"><p>이 페이지는 브라우저의 자바스크립트가 켜져 있어야 보입니다.</p></div></noscript>
 
 <script type="module">
-import {firebaseConfig} from './config.js';
+import * as CFG from './config.js';
+const firebaseConfig=CFG.firebaseConfig, vapidKey=CFG.vapidKey||'';
 const V='10.12.2', G='https://www.gstatic.com/firebasejs/'+V+'/';
 const app=document.getElementById('app');
 const DN=['월','화','수','목','금'];
@@ -150,8 +151,14 @@ function pState(p){const c=pc(),now=Date.now();
   const age=now-Math.max(p.at||0,p.renewedAt||0);
   return age<c.pastDays*DAY?'active':age<c.hideDays*DAY?'past':'record'}
 function purge(list){if(!pcLoaded)return;list.forEach(p=>{if(expired(p)&&!purged.has(p.id)&&user&&(isAdmin||p.uid===user.uid)){purged.add(p.id);fb.deleteDoc(fb.doc(fb.db,'prayers',p.id)).catch(()=>{})}})}
-const newPrayers=()=>member&&user?pubP.filter(p=>pState(p)==='active'&&!expired(p)&&p.uid!==user.uid&&!(p.prayed&&p.prayed[user.uid])).length:0;
-const tabs=()=>{const t=tabOf(),n=newPrayers();return '<nav class="tabs" aria-label="메뉴">'+[['devo','#','묵상'],['habit','#habit','경건 점검'],['pray','#pray','기도제목']].map(([k,h,l])=>'<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+l+(k==='pray'&&n?'<span class="n">'+n+'</span>':'')+'</a>').join('')+'</nav>'};
+const lget=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const shownNewQ=new Set(), shownNewPr=new Set();
+const newAnswers=()=>member&&user?myQ.filter(q=>q.answer&&(q.answeredAt||0)>lget('seenQ',0)).length:0;
+const prCount=p=>Object.keys(p.prayed||{}).filter(u=>u!==p.uid).length;
+const newPrayedMine=()=>{if(!member||!user)return 0;const seen=lget('seenPr',{});return myP.filter(p=>!expired(p)&&prCount(p)>(seen[p.id]||0)).length};
+const newPrayers=()=>(member&&user?pubP.filter(p=>pState(p)==='active'&&!expired(p)&&p.uid!==user.uid&&!(p.prayed&&p.prayed[user.uid])).length:0)+newPrayedMine();
+const tabs=()=>{const t=tabOf(),n=newPrayers(),na=t==='devo'?0:newAnswers();return '<nav class="tabs" aria-label="메뉴">'+[['devo','#','묵상'],['habit','#habit','경건 점검'],['pray','#pray','기도제목']].map(([k,h,l])=>'<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+l+((k==='pray'&&n)||(k==='devo'&&na)?'<span class="n">'+(k==='pray'?n:na)+'</span>':'')+'</a>').join('')+'</nav>'};
 const tabHead=(h,sub)=>'<header class="top slim"><div class="wrap">'+tabs()+'<h1>'+h+'</h1><p class="sub">'+sub+'</p></div></header>';
 
 /* ---------- 함대원 화면 ---------- */
@@ -160,7 +167,8 @@ function joinPanel(){
   return '<div class="panel"><h3>함께 묵상하기</h3><p class="mut" style="margin:0">처음 한 번만 이름과 입장 코드를 넣으면, 묵상 완료 체크와 한 줄 나눔, 경건 점검표, 기도제목 나눔을 함께 쓸 수 있습니다.</p>'
    +'<label for="jname">이름</label><input type="text" id="jname" maxlength="20" autocomplete="name" placeholder="예: 김은혜">'
    +'<label for="jcode">입장 코드</label><input type="password" id="jcode" autocomplete="off" placeholder="목사님께 받은 코드">'
-   +'<div class="row"><button class="pbtn" id="join"'+(user?'':' disabled')+'>입장하기</button></div><p class="msg">'+esc(joinMsg)+'</p></div>';
+   +'<div class="row"><button class="pbtn" id="join"'+(user?'':' disabled')+'>입장하기</button></div><p class="msg">'+esc(joinMsg)+'</p>'
+   +'<p class="mut" style="margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px">예전에 구글 계정을 연결해 두었나요?</p><div class="row"><button class="gbtn" id="glogin2"'+(user?'':' disabled')+'>구글로 들어오기</button></div></div>';
 }
 function renderDevo(){
   const w=weeks.find(x=>x.id===wk);
@@ -205,14 +213,16 @@ function renderDevo(){
   bindRead();
 }
 function qPanel(){
-  const map=new Map();myQ.concat(pubQ).filter(q=>q.week===wk).forEach(q=>map.set(q.id,q));
-  const list=[...map.values()].sort((a,b)=>(b.at||0)-(a.at||0));
+  const seenQ=lget('seenQ',0);myQ.filter(q=>q.answer&&(q.answeredAt||0)>seenQ).forEach(q=>shownNewQ.add(q.id));
+  const mx=Math.max(seenQ,...myQ.map(q=>q.answeredAt||0));if(mx>seenQ)lset('seenQ',mx);
+  const map=new Map();myQ.concat(pubQ).filter(q=>q.week===wk||shownNewQ.has(q.id)).forEach(q=>map.set(q.id,q));
+  const list=[...map.values()].sort((a,b)=>(shownNewQ.has(b.id)-shownNewQ.has(a.id))||((b.at||0)-(a.at||0)));
   return '<div class="panel"><h3>말씀 질문하기</h3><p class="mut" style="margin:0">묵상하다 생긴 궁금증을 남겨 주세요. 목사님이 답해 드립니다. 기본으로 목사님께만 보입니다.</p>'
    +'<label for="qtext">질문</label><textarea id="qtext" rows="3" maxlength="1000" placeholder="예: 사울은 왜 끝까지 돌이키지 못했을까요?"></textarea>'
    +'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="qpub" style="width:20px;height:20px"> 함대원 모두에게 보이기</label>'
    +'<div class="row"><button class="pbtn" id="qsend">질문 보내기</button></div><p class="msg" id="qmsg">'+esc(qMsg)+'</p>'
    +(list.length?'<ul class="who">'+list.map(q=>'<li><b>'+DN[(q.day||1)-1]+'요일 · '+esc(q.name)+(user&&q.uid===user.uid?' (나)':'')+'</b><span class="mut">'+(q.public?'함대원 모두에게 공개':'목사님께만')+'</span><q>'+esc(q.text)+'</q>'
-     +(q.answer?'<div class="box" style="margin-top:8px"><h3>목사님 답변</h3><p>'+esc(q.answer)+'</p></div>':'<span class="mut">답변을 기다리고 있어요</span>')+'</li>').join('')+'</ul>':'')+'</div>';
+     +(q.answer?'<div class="box" style="margin-top:8px"><h3>'+(shownNewQ.has(q.id)?'<span class="n" style="background:var(--acc);color:#fff;border-radius:10px;font-size:12px;padding:0 7px;margin-right:6px">새 답변</span>':'')+'목사님 답변'+(q.week!==wk&&q.week?' · '+md(new Date(q.week+'T12:00:00'))+' 주일 묵상':'')+'</h3><p>'+esc(q.answer)+'</p></div>':'<span class="mut">답변을 기다리고 있어요</span>')+'</li>').join('')+'</ul>':'')+'</div>';
 }
 async function sendQ(){
   const t=document.getElementById('qtext'),pub=document.getElementById('qpub').checked,text=t.value.trim();
@@ -223,7 +233,7 @@ async function sendQ(){
 }
 function watchQ(){
   unsubQ.forEach(f=>f());unsubQ=[];myQ=[];pubQ=[];allQ=[];myP=[];pubP=[];allP=[];myChecks=[];
-  watchHabit();
+  watchHabit();watchTok();
   const snap=s=>s.docs.map(x=>({id:x.id,...x.data()}));
   if(isAdmin){unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'questions'),s=>{allQ=snap(s);render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'prayers'),s=>{allP=snap(s);purge(allP);render()},()=>{}))}
@@ -295,7 +305,7 @@ function prayList(list,empty){
     const st=pState(p);
     return '<li><b>'+esc(p.name)+(mine?' (나)':'')+'</b><span class="mut">'+md(new Date(p.at||0))+(p.public?'':' · 목사님께만')+(p.answered?' · 응답됨 🙌':'')+(st==='record'&&!p.answered?' · 목록에서 내림':'')+'</span><q>'+esc(p.text)+'</q>'
      +(mine&&st==='past'?'<div class="box" style="margin-top:8px"><h3>이 기도제목, 아직 기도가 필요한가요?</h3><div class="row"><button class="pbtn" data-prenew="'+esc(p.id)+'">계속 기도 부탁해요</button><button class="gbtn" data-pa="'+esc(p.id)+'">응답됐어요 🙌</button><button class="gbtn" data-plower="'+esc(p.id)+'">내릴게요</button></div></div>':'')
-     +(names.length?'<div class="prayed">🙏 '+names.length+'명이 기도했어요 · '+names.map(esc).join(', ')+'</div>':(mine&&!p.answered?'<div class="mut" style="margin-top:6px">함대원이 기도하면 여기에 이름이 보입니다.</div>':''))
+     +(names.length?'<div class="prayed">'+(shownNewPr.has(p.id)?'<b style="display:inline;color:var(--acc)">새 기도 </b>':'')+'🙏 '+names.length+'명이 기도했어요 · '+names.map(esc).join(', ')+'</div>':(mine&&!p.answered?'<div class="mut" style="margin-top:6px">함대원이 기도하면 여기에 이름이 보입니다.</div>':''))
      +'<div class="row">'+(!mine&&(p.public||isAdmin)?'<button class="'+(did?'gbtn':'pbtn')+'" data-pp="'+esc(p.id)+'">'+(did?'✓ 기도했어요':'🙏 기도했어요')+'</button>':'')
      +(mine&&st!=='past'?'<button class="gbtn" data-pa="'+esc(p.id)+'">'+(p.answered?'응답 표시 취소':'응답됐어요 🙌')+'</button>':'')
      +(mine&&st==='record'&&!p.answered?'<button class="gbtn" data-prenew="'+esc(p.id)+'">다시 기도 부탁하기</button>':'')
@@ -303,6 +313,8 @@ function prayList(list,empty){
 }
 function prayerSrc(){const m=new Map();(isAdmin?allP:[]).concat(myP,pubP).forEach(p=>m.set(p.id,p));return [...m.values()].filter(p=>!expired(p)).sort((a,b)=>Math.max(b.at||0,b.renewedAt||0)-Math.max(a.at||0,a.renewedAt||0))}
 function renderPray(){
+  if(member&&user){const seen=lget('seenPr',{});let ch=false;myP.forEach(p=>{const c=prCount(p);if(c>(seen[p.id]||0)){shownNewPr.add(p.id);seen[p.id]=c;ch=true}});
+    if(ch){const ids=new Set(myP.map(p=>p.id));Object.keys(seen).forEach(k=>{if(!ids.has(k))delete seen[k]});lset('seenPr',seen)}}
   const head=tabHead('기도제목','너희가 짐을 서로 지라 — 갈라디아서 6:2');
   let html='';
   if(!member&&!isAdmin)html=joinPanel();
@@ -327,7 +339,7 @@ function bindPray(){
   document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const p=find(b.dataset.pp);if(!p||!user)return;const did=p.prayed&&p.prayed[user.uid];
     const name=member?member.name:'목사님';
     p.prayed={...(p.prayed||{})};if(did)delete p.prayed[user.uid];else p.prayed[user.uid]=name;render();
-    try{await fb.updateDoc(fb.doc(fb.db,'prayers',p.id),{['prayed.'+user.uid]:did?fb.deleteField():name})}catch(e){pMsg='반영하지 못했습니다. 다시 눌러 주세요.';render()}});
+    try{await fb.updateDoc(fb.doc(fb.db,'prayers',p.id),(did?{['prayed.'+user.uid]:fb.deleteField()}:{['prayed.'+user.uid]:name,prayedAt:Date.now()}))}catch(e){pMsg='반영하지 못했습니다. 다시 눌러 주세요.';render()}});
   document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{const p=find(b.dataset.pa);if(!p)return;
     try{await fb.updateDoc(fb.doc(fb.db,'prayers',p.id),{answered:!p.answered,answeredAt:Date.now()})}catch(e){pMsg='반영하지 못했습니다.';render()}});
   document.querySelectorAll('[data-prenew]').forEach(b=>b.onclick=async()=>{try{await fb.updateDoc(fb.doc(fb.db,'prayers',b.dataset.prenew),{renewedAt:Date.now(),lowered:false});pMsg='다시 함께 기도합니다.'}catch(e){pMsg='반영하지 못했습니다.'}render()});
@@ -343,13 +355,110 @@ async function sendPrayer(){
   catch(e){pMsg='올리지 못했습니다. 잠시 후 다시 시도해 주세요.'}
   render();
 }
-const foot=()=>'<div class="wrap foot"><a href="#admin">관리</a></div>';
+const isIOSdev=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const inKakao=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|DaumApps/i.test(navigator.userAgent);
+let tokDoc=null, unsubTok=null, nMsg='', aMsg='', pendingCred=null;
+const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const myTok=()=>lget('fcmTok','');
+const pushOn=()=>!!(pushSupported()&&Notification.permission==='granted'&&myTok()&&tokDoc&&(tokDoc.tokens||[]).includes(myTok()));
+const defPrefs=()=>isAdmin&&!member?{question:true,privatePrayer:true,prayer:false,prayed:true,answer:true}:{answer:true,prayer:true,prayed:true,question:isAdmin,privatePrayer:isAdmin};
+const PREF_LABEL={answer:'목사님이 내 질문에 답했을 때',prayer:'새 기도제목이 올라왔을 때',prayed:'누군가 내 기도제목에 기도했을 때',question:'새 질문이 들어왔을 때 (목사님)',privatePrayer:'목사님께만 온 기도제목 (목사님)'};
+function watchTok(){
+  if(unsubTok){unsubTok();unsubTok=null}tokDoc=null;
+  if(!user||!(member||isAdmin))return;
+  unsubTok=fb.onSnapshot(fb.doc(fb.db,'tokens',user.uid),s=>{tokDoc=s.exists()?s.data():null;render()},()=>{});
+}
+function pushPanel(adminView){
+  const keys=adminView?['question','privatePrayer','prayer','prayed']:(isAdmin?['answer','prayer','prayed','question','privatePrayer']:['answer','prayer','prayed']);
+  const prefs={...defPrefs(),...((tokDoc&&tokDoc.prefs)||{})};
+  let h='<h3>🔔 알림</h3>';
+  if(!vapidKey)h+='<p class="mut" style="margin:0">알림 기능을 준비하고 있습니다.</p>';
+  else if(pushOn())h+='<p class="mut" style="margin:0">이 기기에서 알림을 받고 있어요. 앱을 닫아 두어도 몇 분 안에 알려 드립니다.</p>'
+    +keys.map(k=>'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-pref="'+k+'"'+(prefs[k]?' checked':'')+' style="width:20px;height:20px"> '+PREF_LABEL[k]+'</label>').join('')
+    +'<div class="row"><button class="gbtn" id="pushoff">이 기기 알림 끄기</button></div>';
+  else if(isIOSdev&&!standalone)h+='<p class="mut" style="margin:0">아이폰은 <b>홈 화면에 추가한 앱</b>에서만 알림을 받을 수 있어요. 홈 화면에 추가한 뒤, 그 앱에서 알림을 켜 주세요.</p><div class="row"><button class="gbtn" id="pushinst">홈 화면에 추가하는 법</button></div>';
+  else if(!pushSupported())h+='<p class="mut" style="margin:0">이 브라우저는 알림을 지원하지 않습니다. 크롬이나 사파리(홈 화면 앱)에서 열어 주세요.</p>';
+  else if(Notification.permission==='denied')h+='<p class="mut" style="margin:0">알림이 차단되어 있습니다. 휴대폰 설정 → 알림에서 이 앱(또는 브라우저)의 알림을 허용한 뒤 다시 눌러 주세요.</p><div class="row"><button class="pbtn" id="pushon">알림 켜기</button></div>';
+  else h+='<p class="mut" style="margin:0">'+(adminView?'새 질문과 목사님께만 온 기도제목을 휴대폰 알림으로 받습니다.':'답변, 기도제목 소식을 휴대폰 알림으로 받습니다.')+' 밤 11시~아침 7시에는 보내지 않고 아침에 모아서 보냅니다.</p><div class="row"><button class="pbtn" id="pushon">알림 켜기</button></div>';
+  return h+'<p class="msg">'+esc(nMsg)+'</p>';
+}
+function acctPanel(){
+  if(!user)return '';
+  if(!user.isAnonymous)return '<h3>👤 계정</h3><p class="mut" style="margin:0">구글 계정에 연결되어 있어요. 폰을 바꿔도 ‘구글로 들어오기’를 누르면 기록이 그대로 이어집니다.</p>';
+  return '<h3>👤 기록 지키기</h3><p class="mut" style="margin:0">지금 기록은 이 폰의 이 브라우저에만 묶여 있어요. 구글 계정을 연결해 두면 폰을 바꾸거나 기록이 지워져도 그대로 돌아옵니다. (선택 사항)</p>'
+   +'<div class="row"><button class="pbtn" id="glink">구글 계정 연결하기</button>'+(pendingCred?'<button class="gbtn" id="gswitch">연결된 기록으로 들어가기</button>':'')+'</div><p class="msg">'+esc(aMsg)+'</p>';
+}
+const foot=()=>'<div class="wrap foot">'+(member?'<div class="one" style="padding-block:0 20px;text-align:left"><details id="acct" class="panel"'+((nMsg||aMsg)?' open':'')+'><summary>알림 · 계정 설정</summary><div style="margin-top:10px">'+pushPanel(false)+'</div><div style="margin-top:16px">'+acctPanel()+'</div></details></div>':'')+'<a href="#admin">관리</a></div>';
+function bindAcct(){
+  const $=id=>document.getElementById(id);
+  if($('pushon'))$('pushon').onclick=enablePush;
+  if($('pushoff'))$('pushoff').onclick=disablePush;
+  if($('pushinst'))$('pushinst').onclick=()=>window.TFTYInstall&&window.TFTYInstall.open();
+  document.querySelectorAll('[data-pref]').forEach(c=>c.onchange=()=>setPref(c.dataset.pref,c.checked));
+  if($('glink'))$('glink').onclick=linkGoogle;
+  if($('gswitch'))$('gswitch').onclick=async()=>{try{await fb.signInWithCredential(fb.auth,pendingCred);pendingCred=null;aMsg=''}catch(e){aMsg='들어가지 못했습니다: '+(e.code||'')}render()};
+  if($('glogin2'))$('glogin2').onclick=googleIn;
+}
+let swReg=null;
+async function getMsg(){
+  const m=await import(G+'firebase-messaging.js');
+  if(!(await m.isSupported()))throw {code:'unsupported'};
+  swReg=swReg||await navigator.serviceWorker.register('firebase-messaging-sw.js',{scope:'./'});
+  await navigator.serviceWorker.ready;
+  return [m,m.getMessaging(fb.app)];
+}
+async function enablePush(){
+  nMsg='알림을 켜는 중…';render();
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){nMsg='알림이 허용되지 않았습니다.';return render()}
+    const [m,msg]=await getMsg();
+    const tok=await m.getToken(msg,{vapidKey,serviceWorkerRegistration:swReg});
+    if(!tok)throw {code:'no-token'};
+    lset('fcmTok',tok);
+    const tokens=[...new Set(((tokDoc&&tokDoc.tokens)||[]).filter(t=>t!==tok).concat(tok))].slice(-5);
+    await fb.setDoc(fb.doc(fb.db,'tokens',user.uid),{tokens,prefs:{...defPrefs(),...((tokDoc&&tokDoc.prefs)||{})},at:Date.now()});
+    nMsg='알림을 켰습니다.';
+  }catch(e){nMsg=e&&e.code==='unsupported'?'이 브라우저에서는 알림을 받을 수 없습니다.':'알림을 켜지 못했습니다. 잠시 후 다시 시도해 주세요. ('+((e&&(e.code||e.message))||'')+')'}
+  render();
+}
+async function disablePush(){
+  const tok=myTok();
+  try{await fb.setDoc(fb.doc(fb.db,'tokens',user.uid),{tokens:((tokDoc&&tokDoc.tokens)||[]).filter(t=>t!==tok),prefs:(tokDoc&&tokDoc.prefs)||defPrefs(),at:Date.now()});
+    try{const [m,msg]=await getMsg();await m.deleteToken(msg)}catch(e){}
+    lset('fcmTok','');nMsg='이 기기의 알림을 껐습니다.'}catch(e){nMsg='끄지 못했습니다.'}
+  render();
+}
+async function setPref(k,v){
+  if(!tokDoc)return;
+  try{await fb.setDoc(fb.doc(fb.db,'tokens',user.uid),{tokens:tokDoc.tokens||[],prefs:{...defPrefs(),...(tokDoc.prefs||{}),[k]:v},at:Date.now()});nMsg='저장했습니다.'}catch(e){nMsg='저장하지 못했습니다.'}
+  render();
+}
+const popupErr=e=>['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported','auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code);
+async function linkGoogle(){
+  if(inKakao){aMsg='카카오톡 안에서는 구글 연결이 되지 않습니다. 사파리나 크롬에서 열어 주세요.';return render()}
+  try{await fb.linkWithPopup(fb.auth.currentUser,new fb.GoogleAuthProvider());user=fb.auth.currentUser;aMsg='구글 계정을 연결했습니다.'}
+  catch(e){
+    if(e.code==='auth/credential-already-in-use'){pendingCred=fb.GoogleAuthProvider.credentialFromError(e);aMsg='이 구글 계정은 이미 다른 기록과 연결되어 있습니다. 그 기록으로 들어가려면 오른쪽 버튼을 누르세요. (지금 이 폰의 기록과는 합쳐지지 않습니다)'}
+    else if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')aMsg='';
+    else aMsg=popupErr(e)?'이 화면에서는 구글 창을 열 수 없습니다. 사파리나 크롬에서 열어 다시 눌러 주세요.':'연결하지 못했습니다: '+(e.code||'');
+  }
+  render();
+}
+async function googleIn(){
+  if(inKakao){joinMsg='카카오톡 안에서는 구글 로그인이 되지 않습니다. 사파리나 크롬에서 열어 주세요.';return render()}
+  try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider());joinMsg=''}
+  catch(e){joinMsg=e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'?'':popupErr(e)?'이 화면에서는 구글 창을 열 수 없습니다. 사파리나 크롬에서 열어 주세요.':'들어오지 못했습니다: '+(e.code||'')}
+  render();
+}
 
 function bindRead(){
   const $=id=>document.getElementById(id);
   document.querySelectorAll('.day').forEach(b=>b.onclick=()=>{day=+b.dataset.d;renderRead();window.scrollTo({top:0,behavior:'smooth'})});
   if($('wk'))$('wk').onchange=e=>{wk=e.target.value;day=pickDay(wk);watchChecks()};
   if($('join'))$('join').onclick=join;
+  bindAcct();
   if($('done'))$('done').onclick=()=>{const my=checks.find(c=>c.uid===user.uid&&c.day===day+1);my?unmark():mark($('note').value)};
   if($('savenote'))$('savenote').onclick=()=>mark($('note').value,true);
   if($('qsend'))$('qsend').onclick=sendQ;
@@ -395,6 +504,7 @@ function renderAdmin0(){
   if(!draft){
     app.innerHTML=head+'<div class="wrap" style="padding-block:24px 60px">'
      +(allQ.some(q=>!q.answer)?inbox():'')
+     +'<div class="panel">'+pushPanel(true)+'</div>'
      +'<div class="panel"><h3>입장 코드</h3><p class="mut" style="margin:0">함대원들이 처음 들어올 때 넣는 코드입니다. 바꾸면 새로 들어오는 사람만 새 코드를 쓰고, 이미 들어온 함대원은 그대로입니다.</p><label for="scode">현재 코드</label><input type="text" id="scode" value="'+esc(secretCode)+'" placeholder="예: 함대2026"><div class="row"><button class="pbtn" id="savecode">코드 저장</button></div></div>'
      +'<div class="panel"><h3>주간 묵상</h3><div class="row"><button class="pbtn" id="newwk">＋ 새 주 만들기</button><label class="gbtn" style="margin:0;display:inline-flex;align-items:center">JSON 파일 가져오기<input type="file" id="jsonfile" accept=".json,application/json" hidden></label></div>'
      +seeds.filter(id=>!weeks.some(w=>w.id===id)).map(id=>'<div class="row"><button class="pbtn" data-seed="'+esc(id)+'">준비된 묵상 가져오기: '+md(new Date(id+'T12:00:00'))+' 주일</button></div>').join('')
@@ -415,7 +525,7 @@ function renderAdmin0(){
      +'<div class="row"><button class="pbtn" id="hitems">점검표 저장</button></div></div>'
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
-    bindPray();
+    bindPray();bindAcct();
     $('pcsave').onclick=async()=>{const v={};for(const k of Object.keys(DEF_PC)){const n=Math.round(+$('pc_'+k).value);if(!(n>=1&&n<=3650)){adminMsg='기간은 1~3650일 사이 숫자로 넣어 주세요.';return renderAdmin()}v[k]=n}
       if(!(v.pastDays<v.hideDays&&v.hideDays<v.deleteDays&&v.answeredDays<v.deleteDays)){adminMsg='‘지난 기도제목’ < ‘자동으로 내리기’ < ‘완전 삭제’ 순서가 되게 넣어 주세요.';return renderAdmin()}
       try{await fb.setDoc(fb.doc(fb.db,'config','prayers'),v);prayCfgDoc=v;Object.keys(DEF_PC).forEach(k=>delete $('pc_'+k).dataset.dirty);adminMsg='정리 기간을 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
@@ -509,7 +619,7 @@ function render(){
   const wait=isAdmin?allQ.filter(q=>!q.answer).length:0;
   document.title=(wait?'('+wait+') 답변 대기 · ':'')+'1TFTY 묵상';
 }
-window.addEventListener('hashchange',()=>{draft=null;adminMsg='';render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{draft=null;adminMsg='';nMsg='';aMsg='';render();window.scrollTo(0,0)});
 
 /* ---------- 시작 ---------- */
 (async()=>{
@@ -517,7 +627,7 @@ window.addEventListener('hashchange',()=>{draft=null;adminMsg='';render();window
   try{
     const [a,au,fs]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
     const fapp=a.initializeApp(firebaseConfig);
-    fb={...au,...fs,auth:au.getAuth(fapp),db:fs.getFirestore(fapp)};
+    fb={...au,...fs,app:fapp,auth:au.getAuth(fapp),db:fs.getFirestore(fapp)};
   }catch(e){err='인터넷 연결을 확인해 주세요.';loaded=true;return render()}
   render();
   fb.onSnapshot(fb.doc(fb.db,'config','habits'),s=>{const d=s.exists()?s.data():null;habitItems=d&&Array.isArray(d.items)?d.items.filter(x=>x&&x.id&&x.label):null;satNote=d&&typeof d.satNote==='string'?d.satNote:'';render()},()=>{});

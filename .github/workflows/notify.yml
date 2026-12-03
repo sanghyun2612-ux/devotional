@@ -1,0 +1,37 @@
+name: 푸시 알림 보내기
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: notify
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 준비
+        working-directory: notify
+        run: npm install --no-audit --no-fund --loglevel=error
+      - name: 알림 보내기
+        working-directory: notify
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: node notify.mjs
+      # 공개 저장소의 예약 작업은 60일 동안 활동이 없으면 GitHub가 멈춥니다. 45일마다 빈 기록을 남겨 막습니다.
+      - name: 예약 작업 유지
+        if: github.event_name == 'schedule'
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 45*86400 )) ]; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --allow-empty -m "알림 예약 작업 유지"
+            git push
+          fi

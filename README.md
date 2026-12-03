@@ -25,3 +25,9 @@
 
 ## 매주 할 일
 `/#admin`에서 Google로 로그인한 뒤 새 주를 만들거나 JSON을 가져와 게시합니다. 이미 올린 주를 수정하면 같은 주에 덮어쓰고, 함대원의 체크와 나눔은 그대로 남습니다.
+
+## 푸시 알림
+- `firebase-messaging-sw.js` — 앱이 닫혀 있을 때 알림을 띄우는 서비스 워커
+- `notify/notify.mjs` + `.github/workflows/notify.yml` — GitHub Actions가 5분마다 새 답변·질문·기도제목·기도했어요를 찾아 알림을 보냄 (밤 11시~아침 7시는 모아서 아침에)
+- 필요한 값: `config.js`의 `vapidKey`(공개 키), GitHub 저장소 비밀 값 `FIREBASE_SERVICE_ACCOUNT`(서비스 계정 JSON), `ADMIN_EMAIL`
+- `tokens/{uid}` — 기기별 알림 토큰과 알림 종류 설정 (본인만), `server/notify` — 알림 서버 상태 (앱에서 접근 불가)
