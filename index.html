@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1청년함대 평일묵상</title>
+<meta name="theme-color" content="#0f5c4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="평일묵상">
+<meta property="og:title" content="1청년함대 평일묵상">
+<meta property="og:description" content="주일 말씀을 월요일부터 금요일까지 함께 곱씹습니다">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#13221f;--mut:#5b6d69;--field:#0f5c4d;--fink:#f2fbf8;--soft:#e8f3ef;--line:#d5e4df;--acc:#ff6b4a;--card:#fff;--ok:#0f5c4d}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1615;--ink:#e4eeeb;--mut:#9cb0ab;--field:#0c3a32;--soft:#15282a;--line:#24403a;--card:#121e1c;--ok:#7fd6c0}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+.top{background:var(--field);color:var(--fink);padding-top:calc(env(safe-area-inset-top) + 28px);padding-bottom:72px}
+.top.slim{padding-bottom:32px}
+.top h1{font:700 clamp(30px,5vw,46px)/1.1 "Gowun Batang",serif;letter-spacing:-.02em;margin:0 0 10px}
+.sub{opacity:.85;margin:0;font-size:15px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.sermon{margin-top:22px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline}
+.sermon b{font:700 20px/1.3 "Gowun Batang",serif}
+.sermon span{opacity:.85;font-size:15px}
+.sum{margin:10px 0 0;max-width:62ch;opacity:.92;font-size:15px}
+button,input,textarea,select{font:inherit}
+select.wk{background:#ffffff14;color:var(--fink);border:1px solid #ffffff60;border-radius:8px;padding:8px 10px;min-height:40px;max-width:100%}
+select.wk option{color:#111}
+.tbtn{background:transparent;color:var(--fink);border:1px solid #ffffff70;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:-46px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px 12px;text-align:center;cursor:pointer;color:var(--ink);position:relative;min-height:84px}
+.day .d{font:700 22px/1.2 "Gowun Batang",serif;display:block}
+.day .dt{font-size:13px;color:var(--mut)}
+.day.on{border:2px solid var(--field);box-shadow:0 2px 0 var(--field)}
+.day .today{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;white-space:nowrap}
+.day .ck{display:block;font-size:12px;color:var(--ok);font-weight:700;margin-top:2px;min-height:18px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding-block:26px 60px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.page{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,40px)}
+.page h2{font:700 clamp(26px,4vw,34px)/1.2 "Gowun Batang",serif;letter-spacing:-.02em;margin:4px 0 14px}
+.ref{display:inline-block;background:var(--soft);border-radius:8px;padding:6px 12px;font-weight:700;color:var(--ok)}
+.read{color:var(--mut);font-size:15px;margin:10px 0 18px}
+.body p{font:400 18px/1.85 "Gowun Batang",serif;margin:0 0 16px}
+.box{border-left:3px solid var(--field);background:var(--soft);padding:14px 16px;border-radius:0 10px 10px 0;margin-top:18px}
+.box.act{border-color:var(--acc)}
+.box h3{margin:0 0 4px;font-size:15px}
+.box p{margin:0;white-space:pre-line}
+.pray{margin-top:22px;font:italic 17px/1.8 "Gowun Batang",serif;color:var(--mut);white-space:pre-line}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.panel+.panel{margin-top:16px}
+.panel h3{font-size:17px;margin:0 0 10px}
+.done{width:100%;min-height:48px;border-radius:10px;border:2px solid var(--field);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.done.yes{background:var(--field);color:#fff}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
+input[type=text],input[type=date],input[type=password],textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:16px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pbtn{background:var(--field);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.pbtn:disabled{opacity:.5}
+.gbtn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 14px;cursor:pointer;min-height:44px}
+.who{list-style:none;padding:0;margin:8px 0 0}
+.who li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.who li:first-child{border-top:0}
+.who b{display:block}
+.who q{display:block;color:var(--mut);quotes:none;white-space:pre-line}
+.count{font:700 34px/1 "Gowun Batang",serif;color:var(--ok)}
+.mut{color:var(--mut);font-size:14px}
+.msg{font-size:14px;color:var(--acc);min-height:20px;margin:8px 0 0}
+.empty{text-align:center;padding:48px 20px;margin-top:-46px}
+.empty h2{font:700 26px/1.3 "Gowun Batang",serif;margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px}
+.dayed{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.dayed h3{margin:0;font:700 20px "Gowun Batang",serif}
+.foot{padding-block:0 40px;text-align:center}
+.foot a{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"><header class="top"><div class="wrap"><h1>1청년함대 평일묵상</h1><p class="sub">불러오는 중…</p></div></header></div>
+<noscript><div class="wrap"><p>이 페이지는 브라우저의 자바스크립트가 켜져 있어야 보입니다.</p></div></noscript>
+
+<script type="module">
+import {firebaseConfig} from './config.js';
+const V='10.12.2', G='https://www.gstatic.com/firebasejs/'+V+'/';
+const app=document.getElementById('app');
+const DN=['월','화','수','목','금'];
+const FIELDS=['title','ref','read','body','question','action','prayer'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paras=s=>String(s||'').split(/\n+/).filter(x=>x.trim()).map(p=>'<p>'+esc(p)+'</p>').join('');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(id,n)=>{const d=new Date(id+'T12:00:00');d.setDate(d.getDate()+n);return d};
+const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+const lastSunday=()=>{const d=new Date();d.setDate(d.getDate()-d.getDay());return iso(d)};
+const todayIdx=id=>{const t=iso(new Date());for(let i=0;i<5;i++)if(iso(addDays(id,i+1))===t)return i;return -1};
+const pickDay=id=>{const i=todayIdx(id);if(i>=0)return i;return new Date()>addDays(id,5)?4:0};
+const isAdminView=()=>location.hash==='#admin';
+
+let fb=null, user=null, member=null, isAdmin=false;
+let weeks=[], wk=null, day=0, checks=[], unsubChecks=null, loaded=false, err='';
+let draft=null, adminMsg='', joinMsg='', secretCode='';
+
+/* ---------- 리더 화면 ---------- */
+function renderRead(){
+  const w=weeks.find(x=>x.id===wk);
+  let head='<header class="top"><div class="wrap"><div class="hrow"><div><h1>1청년함대 평일묵상</h1><p class="sub">주일 말씀을 월요일부터 금요일까지 함께 곱씹습니다</p></div>'
+   +(weeks.length>1?'<select class="wk" id="wk" aria-label="주 선택">'+weeks.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===wk?' selected':'')+'>'+md(new Date(x.id+'T12:00:00'))+' 주일 · '+esc(x.title)+'</option>').join('')+'</select>':'')
+   +'</div>';
+  if(w)head+='<div class="sermon"><b>'+esc(w.title)+'</b><span>'+esc(w.passage)+' · '+md(new Date(w.id+'T12:00:00'))+' 주일 설교</span></div>'+(w.summary?'<p class="sum">'+esc(w.summary)+'</p>':'');
+  head+='</div></header>';
+  if(!w){
+    app.innerHTML=head+'<div class="wrap"><div class="page empty"><h2>'+(err?'연결하지 못했습니다':!loaded?'불러오는 중…':'아직 올라온 묵상이 없습니다')+'</h2><p class="mut">'+esc(err||(loaded?'목사님이 이번 주 묵상을 올리면 여기에 나타납니다.':''))+'</p></div></div>'+foot();
+    bindRead();return;
+  }
+  const ti=todayIdx(w.id);
+  const mineDays=new Set(checks.filter(c=>user&&c.uid===user.uid).map(c=>c.day));
+  const strip='<nav class="days">'+DN.map((n,i)=>'<button class="day'+(i===day?' on':'')+'" data-d="'+i+'">'+(i===ti?'<span class="today">오늘</span>':'')+'<span class="d">'+n+'</span><span class="dt">'+md(addDays(w.id,i+1))+'</span><span class="ck">'+(mineDays.has(i+1)?'✓ 묵상함':'')+'</span></button>').join('')+'</nav>';
+  const d=(w.days||[])[day]||{};
+  const page='<article class="page"><span class="mut">'+DN[day]+'요일 · '+md(addDays(w.id,day+1))+'</span><h2>'+esc(d.title)+'</h2>'
+   +(d.ref?'<span class="ref">'+esc(d.ref)+'</span>':'')+(d.read?'<p class="read">'+esc(d.read)+'</p>':'')
+   +'<div class="body">'+paras(d.body)+'</div>'
+   +(d.question?'<div class="box"><h3>돌아보기</h3><p>'+esc(d.question)+'</p></div>':'')
+   +(d.action?'<div class="box act"><h3>오늘의 한 걸음</h3><p>'+esc(d.action)+'</p></div>':'')
+   +(d.prayer?'<p class="pray">'+esc(d.prayer)+'</p>':'')+'</article>';
+  const today=checks.filter(c=>c.day===day+1).sort((a,b)=>(b.at||0)-(a.at||0));
+  const my=today.find(c=>user&&c.uid===user.uid);
+  let side;
+  if(member){
+    side='<div class="panel"><h3>'+esc(member.name)+' 님의 묵상</h3><button class="done'+(my?' yes':'')+'" id="done">'+(my?'✓ 오늘 묵상했어요':'오늘 묵상 완료하기')+'</button>'
+     +'<label for="note">한 줄 나눔 (선택)</label><textarea id="note" rows="2" maxlength="300" placeholder="오늘 붙든 한 문장, 기도제목">'+esc(my?my.note:'')+'</textarea>'
+     +'<div class="row"><button class="pbtn" id="savenote">나눔 저장</button></div><p class="msg" id="smsg"></p></div>'
+     +'<div class="panel"><h3>함께 묵상한 리더</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
+     +(today.map(c=>'<li><b>'+esc(c.name)+(user&&c.uid===user.uid?' (나)':'')+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">아직 아무도 체크하지 않았습니다. 첫 번째가 되어 주세요.</li>')+'</ul></div>';
+  }else{
+    side='<div class="panel"><h3>함께 묵상하기</h3><p class="mut" style="margin:0">처음 한 번만 이름과 입장 코드를 넣으면, 묵상 완료 체크와 한 줄 나눔을 남기고 다른 리더의 나눔도 볼 수 있습니다.</p>'
+     +'<label for="jname">이름</label><input type="text" id="jname" maxlength="20" autocomplete="name" placeholder="예: 김은혜">'
+     +'<label for="jcode">입장 코드</label><input type="password" id="jcode" autocomplete="off" placeholder="목사님께 받은 코드">'
+     +'<div class="row"><button class="pbtn" id="join"'+(user?'':' disabled')+'>입장하기</button></div><p class="msg">'+esc(joinMsg)+'</p></div>';
+  }
+  const oldNote=document.getElementById('note'),keep=oldNote&&document.activeElement===oldNote?oldNote.value:null;
+  app.innerHTML=head+'<div class="wrap">'+strip+'<div class="main">'+page+'<aside>'+side+'</aside></div></div>'+foot();
+  if(keep!==null){const n=document.getElementById('note');n.value=keep;n.focus()}
+  bindRead();
+}
+const foot=()=>'<div class="wrap foot"><a href="#admin">관리</a></div>';
+
+function bindRead(){
+  const $=id=>document.getElementById(id);
+  document.querySelectorAll('.day').forEach(b=>b.onclick=()=>{day=+b.dataset.d;renderRead();window.scrollTo({top:0,behavior:'smooth'})});
+  if($('wk'))$('wk').onchange=e=>{wk=e.target.value;day=pickDay(wk);watchChecks()};
+  if($('join'))$('join').onclick=join;
+  if($('done'))$('done').onclick=()=>{const my=checks.find(c=>c.uid===user.uid&&c.day===day+1);my?unmark():mark($('note').value)};
+  if($('savenote'))$('savenote').onclick=()=>mark($('note').value,true);
+}
+
+async function join(){
+  const name=document.getElementById('jname').value.trim(), code=document.getElementById('jcode').value.trim();
+  if(!name||!code){joinMsg='이름과 입장 코드를 모두 넣어 주세요.';return renderRead()}
+  try{
+    const m={name:name.slice(0,20),code,joinedAt:Date.now()};
+    await fb.setDoc(fb.doc(fb.db,'members',user.uid),m);
+    member=m;joinMsg='';watchChecks();
+  }catch(e){joinMsg=e.code==='permission-denied'?'입장 코드가 맞지 않습니다.':'입장하지 못했습니다. 잠시 후 다시 시도해 주세요.';renderRead()}
+}
+async function mark(note,fromSave){
+  const id=wk+'_'+(day+1)+'_'+user.uid;
+  try{await fb.setDoc(fb.doc(fb.db,'checks',id),{uid:user.uid,name:member.name,week:wk,day:day+1,note:String(note||'').slice(0,300),at:Date.now()});
+    if(fromSave){const s=document.getElementById('smsg');if(s)s.textContent='저장했습니다.'}}
+  catch(e){const s=document.getElementById('smsg');if(s)s.textContent='저장하지 못했습니다. 다시 시도해 주세요.'}
+}
+async function unmark(){
+  try{await fb.deleteDoc(fb.doc(fb.db,'checks',wk+'_'+(day+1)+'_'+user.uid))}catch(e){}
+}
+function watchChecks(){
+  if(unsubChecks){unsubChecks();unsubChecks=null}
+  checks=[];
+  if(!wk||!(member||isAdmin)){return render()}
+  unsubChecks=fb.onSnapshot(fb.query(fb.collection(fb.db,'checks'),fb.where('week','==',wk)),s=>{checks=s.docs.map(x=>x.data());render()},()=>{render()});
+  render();
+}
+
+/* ---------- 관리 화면 ---------- */
+function renderAdmin(){
+  const $=id=>document.getElementById(id);
+  const head='<header class="top slim"><div class="wrap"><h1>관리</h1><p class="sub">묵상 올리기 · 수정 · 입장 코드</p><div class="row"><a class="tbtn" href="#">← 묵상 화면</a>'+(isAdmin?'<button class="tbtn" id="logout">로그아웃</button>':'')+'</div></div></header>';
+  if(!isAdmin){
+    app.innerHTML=head+'<div class="wrap" style="padding-block:24px 60px"><div class="panel"><h3>목사님 로그인</h3><p class="mut">구글 계정으로 로그인합니다. 카카오톡 안에서는 로그인 창이 열리지 않으니 사파리나 크롬에서 열어 주세요.</p><div class="row"><button class="pbtn" id="glogin">Google로 로그인</button></div><p class="msg">'+esc(adminMsg)+'</p></div></div>';
+    $('glogin').onclick=async()=>{try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider())}catch(e){adminMsg='로그인하지 못했습니다: '+(e.code||'');renderAdmin()}};
+    return;
+  }
+  if(!draft){
+    app.innerHTML=head+'<div class="wrap" style="padding-block:24px 60px">'
+     +'<div class="panel"><h3>입장 코드</h3><p class="mut" style="margin:0">리더들이 처음 들어올 때 넣는 코드입니다. 바꾸면 새로 들어오는 사람만 새 코드를 쓰고, 이미 들어온 리더는 그대로입니다.</p><label for="scode">현재 코드</label><input type="text" id="scode" value="'+esc(secretCode)+'" placeholder="예: 함대2026"><div class="row"><button class="pbtn" id="savecode">코드 저장</button></div></div>'
+     +'<div class="panel"><h3>주간 묵상</h3><div class="row"><button class="pbtn" id="newwk">＋ 새 주 만들기</button><label class="gbtn" style="margin:0;display:inline-flex;align-items:center">JSON 파일 가져오기<input type="file" id="jsonfile" accept=".json,application/json" hidden></label></div>'
+     +'<label for="jsontext">또는 JSON 붙여 넣기</label><textarea id="jsontext" rows="3" placeholder=\'{"id":"2026-12-06","title":"…","days":[…]}\'></textarea><div class="row"><button class="gbtn" id="jsonload">붙여 넣은 내용 불러오기</button></div>'
+     +'<ul class="who" style="margin-top:14px">'+(weeks.map(w=>'<li><b>'+md(new Date(w.id+'T12:00:00'))+' 주일 · '+esc(w.title)+'</b><span class="mut">'+esc(w.passage)+'</span><div class="row"><button class="gbtn" data-edit="'+esc(w.id)+'">수정</button></div></li>').join('')||'<li class="mut">아직 올린 주가 없습니다.</li>')+'</ul></div>'
+     +'<p class="msg">'+esc(adminMsg)+'</p></div>';
+    $('logout').onclick=logout;
+    $('savecode').onclick=async()=>{const c=$('scode').value.trim();if(!c){adminMsg='코드를 넣어 주세요.';return renderAdmin()}try{await fb.setDoc(fb.doc(fb.db,'config','secret'),{code:c});secretCode=c;adminMsg='입장 코드를 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
+    $('newwk').onclick=()=>{draft={id:lastSunday(),title:'',passage:'',summary:'',days:DN.map(()=>Object.fromEntries(FIELDS.map(f=>[f,''])))};draft.isNew=true;adminMsg='';renderAdmin()};
+    document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const w=weeks.find(x=>x.id===b.dataset.edit);draft=normalize(JSON.parse(JSON.stringify(w)));adminMsg='';renderAdmin()});
+    const loadJson=t=>{try{const o=JSON.parse(t);draft=normalize(o);draft.isNew=!weeks.some(w=>w.id===draft.id);adminMsg='불러왔습니다. 확인하고 게시해 주세요.'}catch(e){adminMsg='JSON 형식이 올바르지 않습니다.'}renderAdmin()};
+    $('jsonload').onclick=()=>loadJson($('jsontext').value);
+    $('jsonfile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(loadJson)};
+    return;
+  }
+  const d=draft;
+  app.innerHTML=head+'<div class="wrap" style="padding-block:24px 60px">'
+   +'<div class="grid2"><div><label for="f_id">주일 날짜</label><input type="date" id="f_id" value="'+esc(d.id)+'"'+(d.isNew?'':' disabled')+'></div><div><label for="f_title">설교 제목</label><input type="text" id="f_title" value="'+esc(d.title)+'"></div><div><label for="f_passage">본문</label><input type="text" id="f_passage" value="'+esc(d.passage)+'" placeholder="예: 사도행전 13:21-23"></div></div>'
+   +'<label for="f_sum">한 줄 요약</label><input type="text" id="f_sum" value="'+esc(d.summary)+'">'
+   +(d.isNew?'':'<p class="mut">이미 올린 주라서 날짜는 바꿀 수 없습니다. 날짜가 틀렸다면 새 주로 다시 올리고 이 주를 삭제해 주세요.</p>')
+   +d.days.map((x,i)=>'<div class="dayed"><h3>'+DN[i]+'요일 · '+md(addDays(d.id,i+1))+'</h3><div class="grid2"><div><label>제목</label><input type="text" data-i="'+i+'" data-k="title" value="'+esc(x.title)+'"></div><div><label>본문 (장절)</label><input type="text" data-i="'+i+'" data-k="ref" value="'+esc(x.ref)+'"></div></div>'
+     +'<label>읽기 안내</label><input type="text" data-i="'+i+'" data-k="read" value="'+esc(x.read)+'">'
+     +'<label>묵상</label><textarea rows="8" data-i="'+i+'" data-k="body">'+esc(x.body)+'</textarea>'
+     +'<label>돌아보기 질문</label><textarea rows="2" data-i="'+i+'" data-k="question">'+esc(x.question)+'</textarea>'
+     +'<label>오늘의 한 걸음</label><textarea rows="2" data-i="'+i+'" data-k="action">'+esc(x.action)+'</textarea>'
+     +'<label>기도</label><textarea rows="2" data-i="'+i+'" data-k="prayer">'+esc(x.prayer)+'</textarea></div>').join('')
+   +'<div class="row" style="margin-top:18px"><button class="pbtn" id="pub">리더들에게 게시</button><button class="gbtn" id="cancel">취소</button>'+(d.isNew?'':'<button class="gbtn" id="del">이 주 삭제</button>')+'</div><p class="msg">'+esc(adminMsg)+'</p></div>';
+  const pull=()=>{if(d.isNew)d.id=$('f_id').value;d.title=$('f_title').value.trim();d.passage=$('f_passage').value.trim();d.summary=$('f_sum').value.trim();document.querySelectorAll('[data-k]').forEach(el=>{d.days[+el.dataset.i][el.dataset.k]=el.value})};
+  $('logout').onclick=logout;
+  $('cancel').onclick=()=>{draft=null;adminMsg='';renderAdmin()};
+  if($('f_id'))$('f_id').onchange=()=>{pull();renderAdmin()};
+  $('pub').onclick=async()=>{pull();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d.id)||!d.title){adminMsg='주일 날짜와 설교 제목을 넣어 주세요.';return renderAdmin()}
+    if(new Date(d.id+'T12:00:00').getDay()!==0){adminMsg='주일 날짜는 일요일이어야 합니다.';return renderAdmin()}
+    if(d.isNew&&weeks.some(w=>w.id===d.id)&&!confirmOverwrite){confirmOverwrite=true;adminMsg='이 날짜에 이미 올린 주가 있습니다. 한 번 더 누르면 덮어씁니다.';return renderAdmin()}
+    try{await fb.setDoc(fb.doc(fb.db,'weeks',d.id),{title:d.title,passage:d.passage,summary:d.summary,days:d.days.slice(0,5),updatedAt:Date.now()});confirmOverwrite=false;wk=d.id;day=pickDay(d.id);draft=null;adminMsg='게시했습니다. 리더들 화면에 바로 반영됩니다.'}
+    catch(e){adminMsg='게시하지 못했습니다: '+(e.code||'')}
+    renderAdmin()};
+  if($('del'))$('del').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제됩니다';return}
+    try{await fb.deleteDoc(fb.doc(fb.db,'weeks',d.id));draft=null;adminMsg='삭제했습니다.'}catch(err){adminMsg='삭제하지 못했습니다: '+(err.code||'')}renderAdmin()};
+}
+let confirmOverwrite=false;
+function normalize(o){
+  const days=Array.isArray(o.days)?o.days.slice(0,5):[];while(days.length<5)days.push({});
+  return {id:String(o.id||lastSunday()),title:String(o.title||''),passage:String(o.passage||''),summary:String(o.summary||''),days:days.map(x=>Object.fromEntries(FIELDS.map(f=>[f,String((x||{})[f]||'')])))};
+}
+async function logout(){await fb.signOut(fb.auth);isAdmin=false;draft=null;adminMsg='';await fb.signInAnonymously(fb.auth).catch(()=>{})}
+
+function render(){isAdminView()?renderAdmin():renderRead()}
+window.addEventListener('hashchange',()=>{draft=null;adminMsg='';render()});
+
+/* ---------- 시작 ---------- */
+(async()=>{
+  if(!firebaseConfig.projectId){err='앱 설정(config.js)이 아직 비어 있습니다.';loaded=true;return render()}
+  try{
+    const [a,au,fs]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
+    const fapp=a.initializeApp(firebaseConfig);
+    fb={...au,...fs,auth:au.getAuth(fapp),db:fs.getFirestore(fapp)};
+  }catch(e){err='인터넷 연결을 확인해 주세요.';loaded=true;return render()}
+  render();
+  fb.onSnapshot(fb.collection(fb.db,'weeks'),s=>{
+    weeks=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.id.localeCompare(a.id));loaded=true;err='';
+    if(!weeks.find(x=>x.id===wk)&&weeks[0]){wk=weeks[0].id;day=pickDay(wk);watchChecks()}else render();
+  },()=>{err='묵상을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';loaded=true;render()});
+  fb.onAuthStateChanged(fb.auth,async u=>{
+    user=u;member=null;isAdmin=false;
+    if(!u){fb.signInAnonymously(fb.auth).catch(()=>{err='연결하지 못했습니다. 잠시 후 새로고침해 주세요.';render()});return}
+    if(!u.isAnonymous){try{const s=await fb.getDoc(fb.doc(fb.db,'config','secret'));isAdmin=true;secretCode=s.exists()?s.data().code:''}catch(e){isAdmin=false;adminMsg='이 계정은 관리자 계정이 아닙니다.'}}
+    try{const m=await fb.getDoc(fb.doc(fb.db,'members',u.uid));if(m.exists())member=m.data()}catch(e){}
+    watchChecks();
+  });
+})();
+</script>
+</body>
+</html>

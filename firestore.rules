@@ -1,0 +1,54 @@
+rules_version = '2';
+// 1청년함대 평일묵상 - Firestore 보안 규칙
+// Firebase 콘솔 > Firestore Database > 규칙 탭에 붙여 넣기 전에
+// 아래 ADMIN_EMAIL 을 목사님 구글 계정 이메일로 바꿔 주세요. (이 파일 자체에는 이메일을 적지 마세요)
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == "ADMIN_EMAIL"
+        && request.auth.token.email_verified == true;
+    }
+    function isMember() {
+      return signedIn() && exists(/databases/$(db)/documents/members/$(request.auth.uid));
+    }
+    function codeOk(c) {
+      return c == get(/databases/$(db)/documents/config/secret).data.code;
+    }
+
+    // 묵상 본문: 누구나 읽기, 목사님만 쓰기
+    match /weeks/{w} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 입장 코드: 목사님만
+    match /config/secret {
+      allow read, write: if isAdmin();
+    }
+
+    // 리더 명단: 입장 코드를 맞게 넣은 사람만 자기 자리 생성
+    match /members/{uid} {
+      allow read: if isMember() || isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && codeOk(request.resource.data.code)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 20;
+      allow delete: if isAdmin();
+    }
+
+    // 묵상 완료 + 한 줄 나눔: 리더끼리 읽기, 자기 것만 쓰기
+    match /checks/{id} {
+      allow read: if isMember() || isAdmin();
+      allow create, update: if isMember()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.week + '_' + string(request.resource.data.day) + '_' + request.auth.uid
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 300
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 20;
+      allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
+    }
+  }
+}
