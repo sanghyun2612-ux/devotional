@@ -220,7 +220,8 @@ function watchChecks(){
 }
 
 /* ---------- 관리 화면 ---------- */
-function renderAdmin(){
+function renderAdmin(){keep(renderAdmin0)}
+function renderAdmin0(){
   const $=id=>document.getElementById(id);
   const head='<header class="top slim"><div class="wrap"><h1>관리</h1><p class="sub">묵상 올리기 · 수정 · 입장 코드</p><div class="row"><a class="tbtn" href="#">← 묵상 화면</a>'+(isAdmin?'<button class="tbtn" id="logout">로그아웃</button>':'')+'</div></div></header>';
   if(!isAdmin){
@@ -230,17 +231,18 @@ function renderAdmin(){
   }
   if(!draft){
     app.innerHTML=head+'<div class="wrap" style="padding-block:24px 60px">'
+     +(allQ.some(q=>!q.answer)?inbox():'')
      +'<div class="panel"><h3>입장 코드</h3><p class="mut" style="margin:0">리더들이 처음 들어올 때 넣는 코드입니다. 바꾸면 새로 들어오는 사람만 새 코드를 쓰고, 이미 들어온 리더는 그대로입니다.</p><label for="scode">현재 코드</label><input type="text" id="scode" value="'+esc(secretCode)+'" placeholder="예: 함대2026"><div class="row"><button class="pbtn" id="savecode">코드 저장</button></div></div>'
      +'<div class="panel"><h3>주간 묵상</h3><div class="row"><button class="pbtn" id="newwk">＋ 새 주 만들기</button><label class="gbtn" style="margin:0;display:inline-flex;align-items:center">JSON 파일 가져오기<input type="file" id="jsonfile" accept=".json,application/json" hidden></label></div>'
      +seeds.filter(id=>!weeks.some(w=>w.id===id)).map(id=>'<div class="row"><button class="pbtn" data-seed="'+esc(id)+'">준비된 묵상 가져오기: '+md(new Date(id+'T12:00:00'))+' 주일</button></div>').join('')
      +'<label for="jsontext">또는 JSON 붙여 넣기</label><textarea id="jsontext" rows="3" placeholder=\'{"id":"2026-12-06","title":"…","days":[…]}\'></textarea><div class="row"><button class="gbtn" id="jsonload">붙여 넣은 내용 불러오기</button></div>'
      +'<ul class="who" style="margin-top:14px">'+(weeks.map(w=>'<li><b>'+md(new Date(w.id+'T12:00:00'))+' 주일 · '+esc(w.title)+'</b><span class="mut">'+esc(w.passage)+'</span><div class="row"><button class="gbtn" data-edit="'+esc(w.id)+'">수정</button></div></li>').join('')||'<li class="mut">아직 올린 주가 없습니다.</li>')+'</ul></div>'
      +shares()
-     +inbox()
+     +(allQ.some(q=>!q.answer)?'':inbox())
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
     document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=async()=>{const id=b.dataset.qs,ta=document.querySelector('[data-qa="'+id+'"]');
-      try{await fb.updateDoc(fb.doc(fb.db,'questions',id),{answer:ta.value.trim(),answeredAt:Date.now()});adminMsg='답변을 저장했습니다.'}catch(e){adminMsg='답변을 저장하지 못했습니다: '+(e.code||'')}renderAdmin()});
+      try{await fb.updateDoc(fb.doc(fb.db,'questions',id),{answer:ta.value.trim(),answeredAt:Date.now()});delete ta.dataset.dirty;adminMsg='답변을 저장했습니다.'}catch(e){adminMsg='답변을 저장하지 못했습니다: '+(e.code||'')}renderAdmin()});
     document.querySelectorAll('[data-qd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제';return}
       try{await fb.deleteDoc(fb.doc(fb.db,'questions',b.dataset.qd))}catch(e){adminMsg='삭제하지 못했습니다.';renderAdmin()}});
     $('savecode').onclick=async()=>{const c=$('scode').value.trim();if(!c){adminMsg='코드를 넣어 주세요.';return renderAdmin()}try{await fb.setDoc(fb.doc(fb.db,'config','secret'),{code:c});secretCode=c;adminMsg='입장 코드를 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
@@ -305,7 +307,20 @@ function normalize(o){
 }
 async function logout(){await fb.signOut(fb.auth);isAdmin=false;draft=null;adminMsg='';await fb.signInAnonymously(fb.auth).catch(()=>{})}
 
-function render(){isAdminView()?renderAdmin():renderRead()}
+const fkey=el=>el.id||(el.dataset.qa?'qa:'+el.dataset.qa:'')||(el.dataset.k?'d:'+el.dataset.i+':'+el.dataset.k:'');
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('input,textarea'))t.dataset.dirty='1'});
+function keep(fn){
+  const saved={},act=document.activeElement,actKey=act&&act.matches&&act.matches('input,textarea')?fkey(act):'',sel=actKey&&act.selectionStart!=null?[act.selectionStart,act.selectionEnd]:null;
+  document.querySelectorAll('textarea[data-qa][data-dirty]').forEach(el=>{const k=fkey(el);if(k)saved[k]=el.type==='checkbox'?el.checked:el.value});
+  fn();
+  document.querySelectorAll('input,textarea').forEach(el=>{const k=fkey(el);if(k in saved){if(el.type==='checkbox')el.checked=saved[k];else el.value=saved[k];el.dataset.dirty='1'}
+    if(actKey&&k===actKey){el.focus();if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}});
+}
+function render(){
+  isAdminView()?renderAdmin():renderRead();
+  const wait=isAdmin?allQ.filter(q=>!q.answer).length:0;
+  document.title=(wait?'('+wait+') 답변 대기 · ':'')+'1TFTY 묵상';
+}
 window.addEventListener('hashchange',()=>{draft=null;adminMsg='';render()});
 
 /* ---------- 시작 ---------- */
