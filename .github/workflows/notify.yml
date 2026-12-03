@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '1-59/5 * * * *'
   workflow_dispatch:
+    inputs:
+      test:
+        description: '시험 알림 보내기 (최근 30분 안에 알림을 켠 기기에만)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -25,6 +30,7 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          TEST: ${{ inputs.test }}
         run: node notify.mjs
       # 공개 저장소의 예약 작업은 60일 동안 활동이 없으면 GitHub가 멈춥니다. 45일마다 빈 기록을 남겨 막습니다.
       - name: 예약 작업 유지

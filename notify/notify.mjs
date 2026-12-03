@@ -9,6 +9,21 @@ const db = admin.firestore(), fcm = admin.messaging();
 const SITE = 'https://sanghyun2612-ux.github.io/devotional/';
 const now = Date.now();
 
+// 시험 모드: 최근 30분 안에 알림을 켠 기기에만 시험 알림을 보냅니다 (조용한 시간과 상관없이).
+if (process.env.TEST === 'true') {
+  const docs = (await db.collection('tokens').get()).docs;
+  console.log('알림 켠 사람 ' + docs.filter(d => (d.data().tokens || []).length).length + '명');
+  let ok = 0, fail = 0;
+  for (const d of docs.filter(d => (d.data().at || 0) > now - 30 * 60e3)) {
+    for (const token of d.data().tokens || []) {
+      try { await fcm.send({ token, webpush: { notification: { title: '🔔 알림 시험', body: '1TFTY 묵상 알림이 잘 도착했어요!', icon: SITE + 'icon-192.png' }, fcmOptions: { link: SITE } } }); ok++; }
+      catch (e) { fail++; console.log('시험 실패:', e.code || 'unknown'); }
+    }
+  }
+  console.log(`시험 알림 보냄 ${ok}, 실패 ${fail}`);
+  process.exit(0);
+}
+
 // 밤 10시 ~ 아침 8시(한국 시간)에는 보내지 않고, 상태를 그대로 두어 아침에 모아서 보냅니다.
 const kstHour = new Date(now + 9 * 3600e3).getUTCHours();
 if (kstHour >= 22 || kstHour < 8) { console.log('조용한 시간이라 건너뜁니다.'); process.exit(0); }
