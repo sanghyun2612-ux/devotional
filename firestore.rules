@@ -128,6 +128,15 @@ service cloud.firestore {
         && request.resource.data.tokens.size() <= 5
         && request.resource.data.prefs is map;
     }
+    // 관리 요청(비밀번호 새로 만들기, 이름 바꾸기): 목사님만. 처리는 알림 서버가 합니다.
+    match /adminTasks/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['type','uid','newName','status','at'])
+        && request.resource.data.type in ['reset','rename']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.uid is string;
+    }
     // server/* 는 알림 서버 전용 (앱에서는 읽기·쓰기 모두 불가: 규칙이 없으면 기본 차단)
   }
 }

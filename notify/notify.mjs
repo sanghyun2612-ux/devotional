@@ -1,6 +1,7 @@
 // 5분마다 GitHub Actions 에서 실행: 새 답변·질문·기도제목·기도했어요를 찾아 푸시 알림을 보냅니다.
 // 이 저장소는 공개이므로 로그에는 이름이나 내용 같은 개인 정보를 절대 찍지 않습니다(개수만).
 import admin from 'firebase-admin';
+import { createHash, randomInt } from 'node:crypto';
 
 const SA = process.env.FIREBASE_SERVICE_ACCOUNT, ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 if (!SA || !ADMIN_EMAIL) { console.log('알림 설정(비밀 값)이 아직 없습니다. 건너뜁니다.'); process.exit(0); }
@@ -26,6 +27,41 @@ if (process.env.TEST === 'true') {
   process.exit(0);
 }
 
+// 관리 화면에서 요청한 일(비밀번호 새로 만들기, 이름 바꾸기)을 처리합니다. 결과는 adminTasks 문서에 적고, 목사님만 볼 수 있습니다.
+// 앱의 idEmail 과 똑같이 계산해야 합니다.
+const idEmail = name => 'm' + createHash('sha256').update('1tfty:' + name.normalize('NFC').replace(/\s+/g, '').toLowerCase()).digest('hex').slice(0, 24) + '@member.1tfty.app';
+const isPwMember = u => (u.email || '').endsWith('@member.1tfty.app');
+{
+  const pend = (await db.collection('adminTasks').where('status', '==', 'pending').get()).docs;
+  let done = 0;
+  for (const d of pend) {
+    const t = d.data(), fail = reason => d.ref.update({ status: 'fail', reason, doneAt: now });
+    let u = null; try { u = await admin.auth().getUser(t.uid); } catch (e) { await fail('nouser'); continue; }
+    if (t.type === 'reset') {
+      if (!isPwMember(u)) { await fail(u.email ? 'google' : 'nopw'); continue; }
+      const pin = String(randomInt(0, 1e6)).padStart(6, '0');
+      await admin.auth().updateUser(t.uid, { password: 'tfty#' + pin });
+      await d.ref.update({ status: 'done', pin, doneAt: now }); done++;
+    } else if (t.type === 'rename') {
+      const nn = String(t.newName || '').trim();
+      if (!nn || nn.length > 20) { await fail('badname'); continue; }
+      if (isPwMember(u)) {
+        try { await admin.auth().updateUser(t.uid, { email: idEmail(nn) }); }
+        catch (e) { await fail(e.code === 'auth/email-already-exists' ? 'samename' : 'error'); continue; }
+      }
+      await db.doc('members/' + t.uid).update({ name: nn });
+      for (const col of ['checks', 'prayers', 'questions']) {
+        const ds = (await db.collection(col).where('uid', '==', t.uid).get()).docs;
+        for (let i = 0; i < ds.length; i += 400) { const b = db.batch(); ds.slice(i, i + 400).forEach(x => b.update(x.ref, { name: nn })); await b.commit(); }
+      }
+      await d.ref.update({ status: 'done', doneAt: now }); done++;
+    } else await fail('unknown');
+  }
+  // 끝난 지 7일 지난 요청은 지웁니다(새 비밀번호가 오래 남지 않도록).
+  for (const d of (await db.collection('adminTasks').where('doneAt', '<', now - 7 * 864e5).get()).docs) await d.ref.delete();
+  if (pend.length) console.log(`관리 요청 처리 ${done}/${pend.length}`);
+}
+
 // 밤 10시 ~ 아침 8시(한국 시간)에는 보내지 않고, 상태를 그대로 두어 아침에 모아서 보냅니다.
 const kstHour = new Date(now + 9 * 3600e3).getUTCHours();
 if (kstHour >= 22 || kstHour < 8) { console.log('조용한 시간이라 건너뜁니다.'); process.exit(0); }
@@ -36,6 +72,10 @@ const since = (st.lastRun || now - 10 * 60e3) - 3 * 60e3; // 시계 차이를 �
 const sent = st.sent || {};
 const prayedSeen = st.prayedSeen || {};
 
+const q = (col, f) => db.collection(col).where(f, '>', since).get();
+const [qa, qq, pa, pp] = await Promise.all([q('questions', 'answeredAt'), q('questions', 'at'), q('prayers', 'at'), q('prayers', 'prayedAt')]);
+// 새 소식이 없으면 기기 목록은 읽지 않습니다(무료 사용량 절약).
+if (qa.empty && qq.empty && pa.empty && pp.empty) { await stRef.set({ lastRun: now, sent, prayedSeen }); console.log('새 소식 없음'); process.exit(0); }
 const toks = new Map((await db.collection('tokens').get()).docs.map(d => [d.id, d.data()]));
 let adminUids = [];
 const uids = [...toks.keys()];
@@ -52,16 +92,15 @@ const pref = (uid, k) => {
 const nim = n => { n = n || '함대원'; return n.endsWith('님') ? n : n + '님'; };
 const out = new Map();
 const add = (uid, key, msg) => { if (sent[key]) return; sent[key] = now; if (!out.has(uid)) out.set(uid, []); out.get(uid).push(msg); };
-const q = (col, f) => db.collection(col).where(f, '>', since).get();
 
-for (const d of (await q('questions', 'answeredAt')).docs) {
+for (const d of qa.docs) {
   const x = d.data();
   if (x.answer && pref(x.uid, 'answer')) add(x.uid, 'a:' + d.id + ':' + x.answeredAt, { title: '목사님이 질문에 답했어요', body: '묵상 화면에서 답변을 확인해 보세요.', link: SITE });
 }
-for (const d of (await q('questions', 'at')).docs) {
+for (const d of qq.docs) {
   for (const a of adminUids) if (pref(a, 'question')) add(a, 'q:' + d.id + ':' + a, { title: '새 질문이 들어왔어요', body: nim(d.data().name) + '이 말씀 질문을 남겼어요.', link: SITE + '#admin' });
 }
-for (const d of (await q('prayers', 'at')).docs) {
+for (const d of pa.docs) {
   const x = d.data();
   if (x.public) {
     for (const uid of toks.keys()) if (uid !== x.uid && pref(uid, 'prayer')) add(uid, 'p:' + d.id + ':' + uid, { title: '새 기도제목이 올라왔어요', body: nim(x.name) + '의 기도제목에 함께 기도해 주세요.', link: SITE + '#pray' });
@@ -69,7 +108,7 @@ for (const d of (await q('prayers', 'at')).docs) {
     for (const a of adminUids) if (pref(a, 'privatePrayer')) add(a, 'pp:' + d.id + ':' + a, { title: '목사님께만 온 기도제목', body: nim(x.name) + '이 기도제목을 보냈어요.', link: SITE + '#admin' });
   }
 }
-for (const d of (await q('prayers', 'prayedAt')).docs) {
+for (const d of pp.docs) {
   const x = d.data(), cur = Object.keys(x.prayed || {}), seen = new Set(prayedSeen[d.id] || []);
   const fresh = cur.filter(u => !seen.has(u) && u !== x.uid);
   prayedSeen[d.id] = cur;
