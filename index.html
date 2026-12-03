@@ -143,6 +143,8 @@ function renderRead(){
      +'<label for="jname">이름</label><input type="text" id="jname" maxlength="20" autocomplete="name" placeholder="예: 김은혜">'
      +'<label for="jcode">입장 코드</label><input type="password" id="jcode" autocomplete="off" placeholder="목사님께 받은 코드">'
      +'<div class="row"><button class="pbtn" id="join"'+(user?'':' disabled')+'>입장하기</button></div><p class="msg">'+esc(joinMsg)+'</p></div>';
+    if(isAdmin)side+='<div class="panel"><h3>함께 묵상한 리더</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
+     +(today.map(c=>'<li><b>'+esc(c.name)+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">이 요일에는 아직 체크한 리더가 없습니다.</li>')+'</ul></div>';
   }
   const keep={};['note','qtext'].forEach(id=>{const el=document.getElementById(id);if(el&&(document.activeElement===el||id==='qtext'))keep[id]=[el.value,document.activeElement===el]});
   const qpub=document.getElementById('qpub'),keepPub=qpub?qpub.checked:false;
@@ -232,6 +234,7 @@ function renderAdmin(){
      +seeds.filter(id=>!weeks.some(w=>w.id===id)).map(id=>'<div class="row"><button class="pbtn" data-seed="'+esc(id)+'">준비된 묵상 가져오기: '+md(new Date(id+'T12:00:00'))+' 주일</button></div>').join('')
      +'<label for="jsontext">또는 JSON 붙여 넣기</label><textarea id="jsontext" rows="3" placeholder=\'{"id":"2026-12-06","title":"…","days":[…]}\'></textarea><div class="row"><button class="gbtn" id="jsonload">붙여 넣은 내용 불러오기</button></div>'
      +'<ul class="who" style="margin-top:14px">'+(weeks.map(w=>'<li><b>'+md(new Date(w.id+'T12:00:00'))+' 주일 · '+esc(w.title)+'</b><span class="mut">'+esc(w.passage)+'</span><div class="row"><button class="gbtn" data-edit="'+esc(w.id)+'">수정</button></div></li>').join('')||'<li class="mut">아직 올린 주가 없습니다.</li>')+'</ul></div>'
+     +shares()
      +inbox()
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
@@ -273,6 +276,16 @@ function renderAdmin(){
     renderAdmin()};
   if($('del'))$('del').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제됩니다';return}
     try{await fb.deleteDoc(fb.doc(fb.db,'weeks',d.id));draft=null;adminMsg='삭제했습니다.'}catch(err){adminMsg='삭제하지 못했습니다: '+(err.code||'')}renderAdmin()};
+}
+function shares(){
+  const w=weeks.find(x=>x.id===wk);
+  if(!w)return '';
+  const names=[...new Set(checks.map(c=>c.uid))].length;
+  return '<div class="panel"><h3>이번 주 묵상 현황 · '+md(new Date(w.id+'T12:00:00'))+' 주일</h3><p class="mut" style="margin:0">한 번이라도 체크한 리더 '+names+'명</p>'
+   +DN.map((n,i)=>{const list=checks.filter(c=>c.day===i+1).sort((a,b)=>(a.at||0)-(b.at||0));
+     return '<div class="dayed"><h3>'+n+'요일 · '+md(addDays(w.id,i+1))+' <span class="mut" style="font:400 14px \'Noto Sans KR\'">'+list.length+'명</span></h3>'
+      +(list.length?'<ul class="who">'+list.map(c=>'<li><b>'+esc(c.name)+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'<span class="mut">체크만 함</span>')+'</li>').join('')+'</ul>':'<p class="mut" style="margin:8px 0 0">아직 없습니다.</p>')+'</div>'}).join('')
+   +'<p class="mut">다른 주를 보려면 묵상 화면에서 주를 바꾼 뒤 다시 관리로 오세요.</p></div>';
 }
 function inbox(){
   const list=allQ.slice().sort((a,b)=>(!!a.answer-!!b.answer)||((b.at||0)-(a.at||0)));
