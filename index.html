@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&text=1TFTY&display=block" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--ink:#111;--mut:#6b6b6b;--field:#111;--fink:#fff;--soft:#f3f3f3;--line:#e2e2e2;--acc:#111;--accink:#fff;--card:#fff;--ok:#111;--btn:#111;--btnink:#fff}
+:root{--bg:#fff;--ink:#111;--mut:#6b6b6b;--field:#111;--fink:#fff;--soft:#f3f3f3;--line:#e2e2e2;--acc:#111;--accink:#fff;--card:#fff;--ok:#111;--btn:#111;--btnink:#fff;--new:#ff6b4a}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--ink:#ededed;--mut:#9a9a9a;--field:#000;--soft:#1c1c1c;--line:#2e2e2e;--acc:#fff;--accink:#111;--card:#141414;--ok:#fff;--btn:#f2f2f2;--btnink:#111}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -84,7 +84,7 @@ textarea{resize:vertical}
 .tabs{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
 .tabs a{color:var(--fink);text-decoration:none;border:1px solid #ffffff55;border-radius:20px;padding:6px 14px;font-size:14px;font-weight:500;min-height:36px;display:inline-flex;align-items:center;gap:6px}
 .tabs a.on{background:#fff;color:#111;border-color:var(--fink);font-weight:700}
-.tabs .n{background:#fff;color:#111;box-shadow:0 0 0 1.5px #111;border-radius:10px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px}
+.tabs .n{background:var(--new);color:#fff;border-radius:10px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px}
 .one{max-width:720px;margin:0 auto;padding-block:24px 60px}
 .hi{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;margin-top:8px;cursor:pointer;text-align:left;font-weight:500}
 .hi i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;color:var(--btnink)}
@@ -239,7 +239,7 @@ function qPanel(){
    +'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="qpub" style="width:20px;height:20px"> 함대원 모두에게 보이기</label>'
    +'<div class="row"><button class="pbtn" id="qsend">질문 보내기</button></div><p class="msg" id="qmsg">'+esc(qMsg)+'</p>'
    +(list.length?'<ul class="who">'+list.map(q=>'<li><b>'+DN[(q.day||1)-1]+'요일 · '+esc(q.name)+(user&&q.uid===user.uid?' (나)':'')+'</b><span class="mut">'+(q.public?'함대원 모두에게 공개':'목사님께만')+'</span><q>'+esc(q.text)+'</q>'
-     +(q.answer?'<div class="box" style="margin-top:8px"><h3>'+(shownNewQ.has(q.id)?'<span class="n" style="background:var(--acc);color:var(--accink);border-radius:10px;font-size:12px;padding:0 7px;margin-right:6px">새 답변</span>':'')+'목사님 답변'+(q.week!==wk&&q.week?' · '+md(new Date(q.week+'T12:00:00'))+' 주일 묵상':'')+'</h3><p>'+esc(q.answer)+'</p></div>':'<span class="mut">답변을 기다리고 있어요</span>')+'</li>').join('')+'</ul>':'')+'</div>';
+     +(q.answer?'<div class="box" style="margin-top:8px"><h3>'+(shownNewQ.has(q.id)?'<span class="n" style="background:var(--new);color:#fff;border-radius:10px;font-size:12px;padding:0 7px;margin-right:6px">새 답변</span>':'')+'목사님 답변'+(q.week!==wk&&q.week?' · '+md(new Date(q.week+'T12:00:00'))+' 주일 묵상':'')+'</h3><p>'+esc(q.answer)+'</p></div>':'<span class="mut">답변을 기다리고 있어요</span>')+'</li>').join('')+'</ul>':'')+'</div>';
 }
 async function sendQ(){
   const t=document.getElementById('qtext'),pub=document.getElementById('qpub').checked,text=t.value.trim();
@@ -326,7 +326,7 @@ function prayList(list,empty){
     const st=pState(p);
     return '<li><b>'+esc(p.name)+(mine?' (나)':'')+'</b><span class="mut">'+md(new Date(p.at||0))+(p.public?'':' · 목사님께만')+(p.answered?' · 응답됨 🙌':'')+(st==='record'&&!p.answered?' · 목록에서 내림':'')+'</span><q>'+esc(p.text)+'</q>'
      +(mine&&st==='past'?'<div class="box" style="margin-top:8px"><h3>이 기도제목, 아직 기도가 필요한가요?</h3><div class="row"><button class="pbtn" data-prenew="'+esc(p.id)+'">계속 기도 부탁해요</button><button class="gbtn" data-pa="'+esc(p.id)+'">응답됐어요 🙌</button><button class="gbtn" data-plower="'+esc(p.id)+'">내릴게요</button></div></div>':'')
-     +(names.length?'<div class="prayed">'+(shownNewPr.has(p.id)?'<b style="display:inline;color:var(--acc)">새 기도 </b>':'')+'🙏 '+names.length+'명이 기도했어요 · '+names.map(esc).join(', ')+'</div>':(mine&&!p.answered?'<div class="mut" style="margin-top:6px">함대원이 기도하면 여기에 이름이 보입니다.</div>':''))
+     +(names.length?'<div class="prayed">'+(shownNewPr.has(p.id)?'<b style="display:inline;color:var(--new)">새 기도 </b>':'')+'🙏 '+names.length+'명이 기도했어요 · '+names.map(esc).join(', ')+'</div>':(mine&&!p.answered?'<div class="mut" style="margin-top:6px">함대원이 기도하면 여기에 이름이 보입니다.</div>':''))
      +'<div class="row">'+(!mine&&(p.public||isAdmin)?'<button class="'+(did?'gbtn':'pbtn')+'" data-pp="'+esc(p.id)+'">'+(did?'✓ 기도했어요':'🙏 기도했어요')+'</button>':'')
      +(mine&&st!=='past'?'<button class="gbtn" data-pa="'+esc(p.id)+'">'+(p.answered?'응답 표시 취소':'응답됐어요 🙌')+'</button>':'')
      +(mine&&st==='record'&&!p.answered?'<button class="gbtn" data-prenew="'+esc(p.id)+'">다시 기도 부탁하기</button>':'')
