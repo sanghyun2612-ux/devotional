@@ -103,6 +103,7 @@ const pickDay=id=>{const i=todayIdx(id);if(i>=0)return i;return new Date()>addDa
 const isAdminView=()=>location.hash==='#admin';
 
 let fb=null, user=null, member=null, isAdmin=false;
+let myQ=[], pubQ=[], allQ=[], qMsg='', unsubQ=[];
 let weeks=[], wk=null, day=0, checks=[], unsubChecks=null, loaded=false, err='';
 let draft=null, adminMsg='', joinMsg='', secretCode='';
 
@@ -136,17 +137,45 @@ function renderRead(){
      +'<label for="note">한 줄 나눔 (선택)</label><textarea id="note" rows="2" maxlength="300" placeholder="오늘 붙든 한 문장, 기도제목">'+esc(my?my.note:'')+'</textarea>'
      +'<div class="row"><button class="pbtn" id="savenote">나눔 저장</button></div><p class="msg" id="smsg"></p></div>'
      +'<div class="panel"><h3>함께 묵상한 리더</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
-     +(today.map(c=>'<li><b>'+esc(c.name)+(user&&c.uid===user.uid?' (나)':'')+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">아직 아무도 체크하지 않았습니다. 첫 번째가 되어 주세요.</li>')+'</ul></div>';
+     +(today.map(c=>'<li><b>'+esc(c.name)+(user&&c.uid===user.uid?' (나)':'')+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">아직 아무도 체크하지 않았습니다. 첫 번째가 되어 주세요.</li>')+'</ul></div>'+qPanel();
   }else{
     side='<div class="panel"><h3>함께 묵상하기</h3><p class="mut" style="margin:0">처음 한 번만 이름과 입장 코드를 넣으면, 묵상 완료 체크와 한 줄 나눔을 남기고 다른 리더의 나눔도 볼 수 있습니다.</p>'
      +'<label for="jname">이름</label><input type="text" id="jname" maxlength="20" autocomplete="name" placeholder="예: 김은혜">'
      +'<label for="jcode">입장 코드</label><input type="password" id="jcode" autocomplete="off" placeholder="목사님께 받은 코드">'
      +'<div class="row"><button class="pbtn" id="join"'+(user?'':' disabled')+'>입장하기</button></div><p class="msg">'+esc(joinMsg)+'</p></div>';
   }
-  const oldNote=document.getElementById('note'),keep=oldNote&&document.activeElement===oldNote?oldNote.value:null;
+  const keep={};['note','qtext'].forEach(id=>{const el=document.getElementById(id);if(el&&(document.activeElement===el||id==='qtext'))keep[id]=[el.value,document.activeElement===el]});
+  const qpub=document.getElementById('qpub'),keepPub=qpub?qpub.checked:false;
   app.innerHTML=head+'<div class="wrap">'+strip+'<div class="main">'+page+'<aside>'+side+'</aside></div></div>'+foot();
-  if(keep!==null){const n=document.getElementById('note');n.value=keep;n.focus()}
+  Object.entries(keep).forEach(([id,[v,f]])=>{const el=document.getElementById(id);if(el){el.value=v;if(f)el.focus()}});
+  if(document.getElementById('qpub'))document.getElementById('qpub').checked=keepPub;
   bindRead();
+}
+function qPanel(){
+  const map=new Map();myQ.concat(pubQ).filter(q=>q.week===wk).forEach(q=>map.set(q.id,q));
+  const list=[...map.values()].sort((a,b)=>(b.at||0)-(a.at||0));
+  return '<div class="panel"><h3>말씀 질문하기</h3><p class="mut" style="margin:0">묵상하다 생긴 궁금증을 남겨 주세요. 목사님이 답해 드립니다. 기본으로 목사님께만 보입니다.</p>'
+   +'<label for="qtext">질문</label><textarea id="qtext" rows="3" maxlength="1000" placeholder="예: 사울은 왜 끝까지 돌이키지 못했을까요?"></textarea>'
+   +'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="qpub" style="width:20px;height:20px"> 다른 리더에게도 보이기</label>'
+   +'<div class="row"><button class="pbtn" id="qsend">질문 보내기</button></div><p class="msg" id="qmsg">'+esc(qMsg)+'</p>'
+   +(list.length?'<ul class="who">'+list.map(q=>'<li><b>'+DN[(q.day||1)-1]+'요일 · '+esc(q.name)+(user&&q.uid===user.uid?' (나)':'')+'</b><span class="mut">'+(q.public?'리더들과 함께 보기':'목사님께만')+'</span><q>'+esc(q.text)+'</q>'
+     +(q.answer?'<div class="box" style="margin-top:8px"><h3>목사님 답변</h3><p>'+esc(q.answer)+'</p></div>':'<span class="mut">답변을 기다리고 있어요</span>')+'</li>').join('')+'</ul>':'')+'</div>';
+}
+async function sendQ(){
+  const t=document.getElementById('qtext'),pub=document.getElementById('qpub').checked,text=t.value.trim();
+  if(!text){qMsg='질문을 적어 주세요.';return renderRead()}
+  try{await fb.addDoc(fb.collection(fb.db,'questions'),{uid:user.uid,name:member.name,week:wk,day:day+1,text:text.slice(0,1000),public:!!pub,at:Date.now()});t.value='';document.getElementById('qpub').checked=false;qMsg='질문을 보냈습니다.'}
+  catch(e){qMsg='보내지 못했습니다. 잠시 후 다시 시도해 주세요.'}
+  renderRead();
+}
+function watchQ(){
+  unsubQ.forEach(f=>f());unsubQ=[];myQ=[];pubQ=[];allQ=[];
+  const snap=s=>s.docs.map(x=>({id:x.id,...x.data()}));
+  if(isAdmin)unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'questions'),s=>{allQ=snap(s);render()},()=>{}));
+  if(member&&user){
+    unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('uid','==',user.uid)),s=>{myQ=snap(s);render()},()=>{}));
+    if(wk)unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('week','==',wk),fb.where('public','==',true)),s=>{pubQ=snap(s);render()},()=>{}));
+  }
 }
 const foot=()=>'<div class="wrap foot"><a href="#admin">관리</a></div>';
 
@@ -157,6 +186,7 @@ function bindRead(){
   if($('join'))$('join').onclick=join;
   if($('done'))$('done').onclick=()=>{const my=checks.find(c=>c.uid===user.uid&&c.day===day+1);my?unmark():mark($('note').value)};
   if($('savenote'))$('savenote').onclick=()=>mark($('note').value,true);
+  if($('qsend'))$('qsend').onclick=sendQ;
 }
 
 async function join(){
@@ -180,6 +210,7 @@ async function unmark(){
 function watchChecks(){
   if(unsubChecks){unsubChecks();unsubChecks=null}
   checks=[];
+  watchQ();
   if(!wk||!(member||isAdmin)){return render()}
   unsubChecks=fb.onSnapshot(fb.query(fb.collection(fb.db,'checks'),fb.where('week','==',wk)),s=>{checks=s.docs.map(x=>x.data());render()},()=>{render()});
   render();
@@ -201,8 +232,13 @@ function renderAdmin(){
      +seeds.filter(id=>!weeks.some(w=>w.id===id)).map(id=>'<div class="row"><button class="pbtn" data-seed="'+esc(id)+'">준비된 묵상 가져오기: '+md(new Date(id+'T12:00:00'))+' 주일</button></div>').join('')
      +'<label for="jsontext">또는 JSON 붙여 넣기</label><textarea id="jsontext" rows="3" placeholder=\'{"id":"2026-12-06","title":"…","days":[…]}\'></textarea><div class="row"><button class="gbtn" id="jsonload">붙여 넣은 내용 불러오기</button></div>'
      +'<ul class="who" style="margin-top:14px">'+(weeks.map(w=>'<li><b>'+md(new Date(w.id+'T12:00:00'))+' 주일 · '+esc(w.title)+'</b><span class="mut">'+esc(w.passage)+'</span><div class="row"><button class="gbtn" data-edit="'+esc(w.id)+'">수정</button></div></li>').join('')||'<li class="mut">아직 올린 주가 없습니다.</li>')+'</ul></div>'
+     +inbox()
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
+    document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=async()=>{const id=b.dataset.qs,ta=document.querySelector('[data-qa="'+id+'"]');
+      try{await fb.updateDoc(fb.doc(fb.db,'questions',id),{answer:ta.value.trim(),answeredAt:Date.now()});adminMsg='답변을 저장했습니다.'}catch(e){adminMsg='답변을 저장하지 못했습니다: '+(e.code||'')}renderAdmin()});
+    document.querySelectorAll('[data-qd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제';return}
+      try{await fb.deleteDoc(fb.doc(fb.db,'questions',b.dataset.qd))}catch(e){adminMsg='삭제하지 못했습니다.';renderAdmin()}});
     $('savecode').onclick=async()=>{const c=$('scode').value.trim();if(!c){adminMsg='코드를 넣어 주세요.';return renderAdmin()}try{await fb.setDoc(fb.doc(fb.db,'config','secret'),{code:c});secretCode=c;adminMsg='입장 코드를 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
     $('newwk').onclick=()=>{draft={id:lastSunday(),title:'',passage:'',summary:'',days:DN.map(()=>Object.fromEntries(FIELDS.map(f=>[f,''])))};draft.isNew=true;adminMsg='';renderAdmin()};
     document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const w=weeks.find(x=>x.id===b.dataset.edit);draft=normalize(JSON.parse(JSON.stringify(w)));adminMsg='';renderAdmin()});
@@ -237,6 +273,15 @@ function renderAdmin(){
     renderAdmin()};
   if($('del'))$('del').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제됩니다';return}
     try{await fb.deleteDoc(fb.doc(fb.db,'weeks',d.id));draft=null;adminMsg='삭제했습니다.'}catch(err){adminMsg='삭제하지 못했습니다: '+(err.code||'')}renderAdmin()};
+}
+function inbox(){
+  const list=allQ.slice().sort((a,b)=>(!!a.answer-!!b.answer)||((b.at||0)-(a.at||0)));
+  const wait=list.filter(q=>!q.answer).length;
+  return '<div class="panel"><h3>질문함'+(wait?' · 답변 대기 '+wait+'개':'')+'</h3>'
+   +(list.length?'<ul class="who">'+list.map(q=>{const w=weeks.find(x=>x.id===q.week),dd=w&&w.days?w.days[(q.day||1)-1]:null;
+     return '<li><b>'+esc(q.name)+'</b><span class="mut">'+(q.week?md(new Date(q.week+'T12:00:00'))+' 주일 ':'')+DN[(q.day||1)-1]+'요일'+(dd?' · '+esc(dd.title):'')+' · '+(q.public?'리더들과 공개':'목사님께만')+'</span><q>'+esc(q.text)+'</q>'
+     +'<label>답변</label><textarea rows="3" data-qa="'+esc(q.id)+'">'+esc(q.answer||'')+'</textarea><div class="row"><button class="pbtn" data-qs="'+esc(q.id)+'">답변 저장</button><button class="gbtn" data-qd="'+esc(q.id)+'">삭제</button></div></li>'}).join('')+'</ul>'
+     :'<p class="mut" style="margin:0">아직 들어온 질문이 없습니다.</p>')+'</div>';
 }
 let confirmOverwrite=false, seeds=[];
 fetch('seed/index.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{seeds=Array.isArray(a)?a.map(String):[];if(isAdminView())render()}).catch(()=>{});

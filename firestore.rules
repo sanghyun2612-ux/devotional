@@ -50,5 +50,20 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 20;
       allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
     }
+    // 말씀 질문: 자기 질문과 공개 질문만 읽기, 답변은 목사님만
+    match /questions/{id} {
+      allow read: if isAdmin() || (isMember() && (resource.data.uid == request.auth.uid || resource.data.public == true));
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['uid','name','week','day','text','public','at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.public is bool
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 20;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
+    }
   }
 }
