@@ -128,7 +128,7 @@ let myQ=[], pubQ=[], allQ=[], qMsg='', unsubQ=[];
 let weeks=[], wk=null, day=0, checks=[], unsubChecks=null, loaded=false, err='';
 let draft=null, adminMsg='', joinMsg='', secretCode='';
 let habitOff=0, habitDoc=null, unsubHabit=null, habitItems=null, hEdit=null, hMsg='';
-let myP=[], pubP=[], allP=[], pMsg='';
+let myP=[], pubP=[], allP=[], pMsg='', allM=[];
 const WD=[0,1,2,3,4],ALL7=[0,1,2,3,4,5,6];
 const DEF_ITEMS=[{id:'w',label:'말씀 묵상',days:WD,devo:true},{id:'p',label:'기도 10분',days:[0,1,2,3,4,5]},{id:'a',label:'오늘의 한 걸음',days:WD},{id:'t',label:'감사 한 가지',days:ALL7},{id:'c',label:'함대원 한 명 위해 기도',days:WD},{id:'s',label:'주일 준비하기',days:[5]},{id:'u',label:'주일예배',days:[6]}];
 const DEF_SAT='내일 예배에서 부어주실 은혜를 사모하며 잠시 기도하고, 늦지 않게 잠자리에 들어요. 내일 아침의 나를 위한 선택입니다!';
@@ -164,9 +164,10 @@ const tabHead=(h,sub)=>'<header class="top slim"><div class="wrap">'+tabs()+'<h1
 /* ---------- 함대원 화면 ---------- */
 function renderRead(){keep(()=>{const t=tabOf();t==='habit'?renderHabit():t==='pray'?renderPray():renderDevo()})}
 function joinPanel(){
-  return '<div class="panel"><h3>함께 묵상하기</h3><p class="mut" style="margin:0">처음 한 번만 이름과 입장 코드를 넣으면, 묵상 완료 체크와 한 줄 나눔, 경건 점검표, 기도제목 나눔을 함께 쓸 수 있습니다.</p>'
-   +'<label for="jname">이름</label><input type="text" id="jname" maxlength="20" autocomplete="name" placeholder="예: 김은혜">'
-   +'<label for="jcode">입장 코드</label><input type="password" id="jcode" autocomplete="off" placeholder="목사님께 받은 코드">'
+  return '<div class="panel"><h3>함께 묵상하기</h3><p class="mut" style="margin:0">처음이면 이름·입장 코드·개인 비밀번호를 넣어 주세요. 다른 기기에서도 <b>같은 이름과 개인 비밀번호</b>로 들어오면 내 기록이 그대로 이어집니다.</p>'
+   +'<label for="jname">이름</label><input type="text" id="jname" data-keep maxlength="20" autocomplete="username" placeholder="예: 김은혜">'
+   +'<label for="jcode">입장 코드 <span class="mut">(처음 한 번만)</span></label><input type="password" id="jcode" data-keep autocomplete="off" placeholder="목사님께 받은 코드">'
+   +'<label for="jpw">개인 비밀번호 <span class="mut">(숫자 4자리 이상)</span></label><input type="password" id="jpw" inputmode="numeric" autocomplete="current-password" maxlength="20" placeholder="나만 아는 번호 (은행 비밀번호는 쓰지 마세요)">'
    +'<div class="row"><button class="pbtn" id="join"'+(user?'':' disabled')+'>입장하기</button></div><p class="msg">'+esc(joinMsg)+'</p>'
    +'<p class="mut" style="margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px">예전에 구글 계정을 연결해 두었나요?</p><div class="row"><button class="gbtn" id="glogin2"'+(user?'':' disabled')+'>구글로 들어오기</button></div></div>';
 }
@@ -195,7 +196,8 @@ function renderDevo(){
   const my=today.find(c=>user&&c.uid===user.uid);
   let side;
   if(member){
-    side='<div class="panel"><h3>'+esc(member.name)+' 님의 묵상</h3><button class="done'+(my?' yes':'')+'" id="done">'+(my?'✓ 오늘 묵상했어요':'오늘 묵상 완료하기')+'</button>'
+    side=(user&&user.isAnonymous&&Date.now()-lget('pwNudge',0)>3*864e5?'<div class="panel" style="border-color:var(--acc)"><h3>🔐 개인 비밀번호를 만들어 주세요</h3><p class="mut" style="margin:0">지금은 이 폰에만 기록이 묶여 있어서, 다른 기기나 다시 들어오면 새 사람으로 보여요. 한 번 만들어 두면 어디서든 내 기록이 이어집니다.</p><div class="row"><button class="pbtn" id="pwnudge">지금 만들기</button><button class="gbtn" id="pwnudgex">나중에</button></div></div>':'')
+     +'<div class="panel"><h3>'+esc(member.name)+' 님의 묵상</h3><button class="done'+(my?' yes':'')+'" id="done">'+(my?'✓ 오늘 묵상했어요':'오늘 묵상 완료하기')+'</button>'
      +'<label for="note">한 줄 나눔 (선택)</label><textarea id="note" rows="2" maxlength="300" placeholder="오늘 붙든 한 문장, 기도제목">'+esc(my?my.note:'')+'</textarea>'
      +'<div class="row"><button class="pbtn" id="savenote">나눔 저장</button></div><p class="msg" id="smsg"></p></div>'
      +'<div class="panel"><h3>함께 묵상한 함대원</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
@@ -236,7 +238,8 @@ function watchQ(){
   watchHabit();watchTok();
   const snap=s=>s.docs.map(x=>({id:x.id,...x.data()}));
   if(isAdmin){unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'questions'),s=>{allQ=snap(s);render()},()=>{}));
-    unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'prayers'),s=>{allP=snap(s);purge(allP);render()},()=>{}))}
+    unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'prayers'),s=>{allP=snap(s);purge(allP);render()},()=>{}));
+    unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'members'),s=>{allM=snap(s);render()},()=>{}))}
   if(member&&user){
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('uid','==',user.uid)),s=>{myQ=snap(s);render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'prayers'),fb.where('uid','==',user.uid)),s=>{myP=snap(s);purge(myP);render()},()=>{}));
@@ -358,7 +361,7 @@ async function sendPrayer(){
 const isIOSdev=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 const inKakao=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|DaumApps/i.test(navigator.userAgent);
-let tokDoc=null, unsubTok=null, nMsg='', aMsg='', pendingCred=null;
+let tokDoc=null, unsubTok=null, nMsg='', aMsg='', pendingCred=null, pMsg2='', pwSwitch=null;
 const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const myTok=()=>lget('fcmTok','');
 const pushOn=()=>!!(pushSupported()&&Notification.permission==='granted'&&myTok()&&tokDoc&&(tokDoc.tokens||[]).includes(myTok()));
@@ -385,11 +388,16 @@ function pushPanel(adminView){
 }
 function acctPanel(){
   if(!user)return '';
+  const prov=(user.providerData||[]).map(x=>x.providerId);
+  if(prov.includes('password'))return '<h3>👤 계정</h3><p class="mut" style="margin:0">개인 비밀번호가 설정되어 있어요. 다른 기기에서는 <b>'+esc(member?member.name:'')+'</b> 이름과 개인 비밀번호로 들어오면 기록이 이어집니다.</p>';
   if(!user.isAnonymous)return '<h3>👤 계정</h3><p class="mut" style="margin:0">구글 계정에 연결되어 있어요. 폰을 바꿔도 ‘구글로 들어오기’를 누르면 기록이 그대로 이어집니다.</p>';
-  return '<h3>👤 기록 지키기</h3><p class="mut" style="margin:0">지금 기록은 이 폰의 이 브라우저에만 묶여 있어요. 구글 계정을 연결해 두면 폰을 바꾸거나 기록이 지워져도 그대로 돌아옵니다. (선택 사항)</p>'
-   +'<div class="row"><button class="pbtn" id="glink">구글 계정 연결하기</button>'+(pendingCred?'<button class="gbtn" id="gswitch">연결된 기록으로 들어가기</button>':'')+'</div><p class="msg">'+esc(aMsg)+'</p>';
+  return '<h3 id="pwset">🔐 개인 비밀번호 만들기</h3><p class="mut" style="margin:0">지금 기록은 이 폰의 이 브라우저에만 묶여 있어요. 개인 비밀번호를 만들어 두면, 다른 기기나 다시 들어올 때 <b>'+esc(member?member.name:'')+'</b> 이름과 비밀번호로 내 기록이 그대로 이어집니다.</p>'
+   +'<label for="npw">개인 비밀번호 (숫자 4자리 이상)</label><input type="password" id="npw" data-keep inputmode="numeric" autocomplete="new-password" maxlength="20" placeholder="나만 아는 번호">'
+   +'<div class="row"><button class="pbtn" id="pwmake">비밀번호 만들기</button>'+(pwSwitch?'<button class="gbtn" id="pwgo">그 기록으로 들어가기</button>':'')+'</div><p class="msg">'+esc(pMsg2)+'</p>'
+   +'<p class="mut" style="margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px">또는 구글 계정으로 연결할 수도 있어요.</p>'
+   +'<div class="row"><button class="gbtn" id="glink">구글 계정 연결하기</button>'+(pendingCred?'<button class="gbtn" id="gswitch">연결된 기록으로 들어가기</button>':'')+'</div><p class="msg">'+esc(aMsg)+'</p>';
 }
-const foot=()=>'<div class="wrap foot">'+(member?'<div class="one" style="padding-block:0 20px;text-align:left"><details id="acct" class="panel"'+((nMsg||aMsg)?' open':'')+'><summary>알림 · 계정 설정</summary><div style="margin-top:10px">'+pushPanel(false)+'</div><div style="margin-top:16px">'+acctPanel()+'</div></details></div>':'')+'<a href="#admin">관리</a></div>';
+const foot=()=>'<div class="wrap foot">'+(member?'<div class="one" style="padding-block:0 20px;text-align:left"><details id="acct" class="panel"'+((nMsg||aMsg||pMsg2)?' open':'')+'><summary>알림 · 계정 설정</summary><div style="margin-top:10px">'+pushPanel(false)+'</div><div style="margin-top:16px">'+acctPanel()+'</div></details></div>':'')+'<a href="#admin">관리</a></div>';
 function bindAcct(){
   const $=id=>document.getElementById(id);
   if($('pushon'))$('pushon').onclick=enablePush;
@@ -397,6 +405,10 @@ function bindAcct(){
   if($('pushinst'))$('pushinst').onclick=()=>window.TFTYInstall&&window.TFTYInstall.open();
   document.querySelectorAll('[data-pref]').forEach(c=>c.onchange=()=>setPref(c.dataset.pref,c.checked));
   if($('glink'))$('glink').onclick=linkGoogle;
+  if($('pwmake'))$('pwmake').onclick=makePw;
+  if($('pwgo'))$('pwgo').onclick=async()=>{const c=pwSwitch;try{await fb.signInWithEmailAndPassword(fb.auth,c.email,c.pass);pwSwitch=null;pMsg2=''}catch(e){pMsg2=BADCRED.includes(e.code)?'비밀번호가 맞지 않습니다.':authErr(e)}render()};
+  if($('pwnudge'))$('pwnudge').onclick=()=>{const d=$('acct');if(d){d.open=true;d.dataset.touched='1';setTimeout(()=>{const h=$('pwset');(h||d).scrollIntoView({behavior:'smooth',block:'start'});const i=$('npw');if(i)i.focus()},50)}};
+  if($('pwnudgex'))$('pwnudgex').onclick=()=>{lset('pwNudge',Date.now());render()};
   if($('gswitch'))$('gswitch').onclick=async()=>{try{await fb.signInWithCredential(fb.auth,pendingCred);pendingCred=null;aMsg=''}catch(e){aMsg='들어가지 못했습니다: '+(e.code||'')}render()};
   if($('glogin2'))$('glogin2').onclick=googleIn;
 }
@@ -436,6 +448,17 @@ async function setPref(k,v){
   render();
 }
 const popupErr=e=>['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported','auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code);
+async function makePw(){
+  const el=document.getElementById('npw'),pin=(el.value||'').trim();
+  if(pin.length<4){pMsg2='4자리 이상으로 넣어 주세요.';return render()}
+  const email=await idEmail(member.name),pass=pwOf(pin);
+  try{await fb.linkWithCredential(fb.auth.currentUser,fb.EmailAuthProvider.credential(email,pass));user=fb.auth.currentUser;delete el.dataset.dirty;pMsg2='';aMsg='개인 비밀번호를 만들었습니다. 다른 기기에서는 이름과 이 비밀번호로 들어오세요.'}
+  catch(e){
+    if(e.code==='auth/email-already-in-use'||e.code==='auth/credential-already-in-use'){pwSwitch={email,pass};pMsg2='‘'+member.name+'’ 이름으로 만든 기록이 이미 있어요. 다른 기기에서 만든 내 기록이라면 ‘그 기록으로 들어가기’를 누르세요. (이 기기에서 쓴 기록은 그쪽으로 옮겨지지 않습니다) 동명이인이라면 목사님께 이름 변경을 요청해 주세요.'}
+    else pMsg2=authErr(e);
+  }
+  render();
+}
 async function linkGoogle(){
   if(inKakao){aMsg='카카오톡 안에서는 구글 연결이 되지 않습니다. 사파리나 크롬에서 열어 주세요.';return render()}
   try{await fb.linkWithPopup(fb.auth.currentUser,new fb.GoogleAuthProvider());user=fb.auth.currentUser;aMsg='구글 계정을 연결했습니다.'}
@@ -464,14 +487,39 @@ function bindRead(){
   if($('qsend'))$('qsend').onclick=sendQ;
 }
 
+const idEmail=async name=>{const n=name.normalize('NFC').replace(/\s+/g,'').toLowerCase();const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('1tfty:'+n));return 'm'+[...new Uint8Array(h)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')+'@member.1tfty.app'};
+const pwOf=pin=>'tfty#'+pin;
+const BADCRED=['auth/invalid-credential','auth/user-not-found','auth/wrong-password','auth/invalid-login-credentials'];
+const authErr=e=>e.code==='auth/too-many-requests'?'여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤에 다시 해 주세요.':e.code==='auth/operation-not-allowed'?'개인 비밀번호 기능을 준비 중입니다. 목사님께 알려 주세요.':e.code==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요.':'잠시 후 다시 시도해 주세요. ('+(e.code||'')+')';
+const SAMENAME='이 이름으로 만든 기록이 이미 있는데 비밀번호가 맞지 않아요. 다시 확인해 주세요. 동명이인이라면 이름 뒤에 구분 글자를 붙여 주세요. (예: 김은혜B)';
+async function ensureMember(name,code){
+  const ref=fb.doc(fb.db,'members',fb.auth.currentUser.uid),m=await fb.getDoc(ref).catch(()=>null);
+  if(m&&m.exists()){member=m.data();return true}
+  if(!code){joinMsg='처음 입장이라 입장 코드도 넣어 주세요.';return false}
+  const d={name:name.slice(0,20),code,joinedAt:Date.now()};
+  try{await fb.setDoc(ref,d);member=d;return true}catch(e){joinMsg=e.code==='permission-denied'?'입장 코드가 맞지 않습니다.':'입장하지 못했습니다. 잠시 후 다시 시도해 주세요.';return false}
+}
+let joining=false;
 async function join(){
-  const name=document.getElementById('jname').value.trim(), code=document.getElementById('jcode').value.trim();
-  if(!name||!code){joinMsg='이름과 입장 코드를 모두 넣어 주세요.';return renderRead()}
+  if(joining)return;
+  const name=document.getElementById('jname').value.trim(),code=document.getElementById('jcode').value.trim(),pin=document.getElementById('jpw').value.trim();
+  if(!name||!pin){joinMsg='이름과 개인 비밀번호를 넣어 주세요.';return renderRead()}
+  if(pin.length<4){joinMsg='개인 비밀번호는 4자리 이상으로 해 주세요.';return renderRead()}
+  joining=true;joinMsg='들어가는 중…';renderRead();
   try{
-    const m={name:name.slice(0,20),code,joinedAt:Date.now()};
-    await fb.setDoc(fb.doc(fb.db,'members',user.uid),m);
-    member=m;joinMsg='';watchChecks();
-  }catch(e){joinMsg=e.code==='permission-denied'?'입장 코드가 맞지 않습니다.':'입장하지 못했습니다. 잠시 후 다시 시도해 주세요.';renderRead()}
+    const email=await idEmail(name),pass=pwOf(pin);
+    let ok=false;
+    try{await fb.signInWithEmailAndPassword(fb.auth,email,pass);ok=true}
+    catch(e){
+      if(e.code==='auth/operation-not-allowed'){if(await ensureMember(name,code)){joinMsg='';watchChecks()}return}
+      if(!BADCRED.includes(e.code)){joinMsg=authErr(e);return}}
+    if(!ok){
+      try{await fb.linkWithCredential(fb.auth.currentUser,fb.EmailAuthProvider.credential(email,pass))}
+      catch(e){joinMsg=e.code==='auth/email-already-in-use'||e.code==='auth/credential-already-in-use'?SAMENAME:authErr(e);return}
+    }
+    user=fb.auth.currentUser;
+    if(await ensureMember(name,code)){joinMsg='';watchChecks()}
+  }finally{joining=false;renderRead()}
 }
 async function mark(note,fromSave){
   const id=wk+'_'+(day+1)+'_'+user.uid;
@@ -516,6 +564,7 @@ function renderAdmin0(){
      +'<details id="pcset" style="margin-top:12px"><summary>정리 기간 설정</summary>'
      +[['answeredDays','응답된 기도를 함께 보는 기간'],['pastDays','지난 기도제목으로 내려가는 때'],['hideDays','목록에서 자동으로 내리는 때'],['deleteDays','완전히 삭제하는 때']].map(([k,l])=>'<label for="pc_'+k+'">'+l+' (일)</label><input type="number" min="1" max="3650" id="pc_'+k+'" data-keep value="'+pc()[k]+'">').join('')
      +'<p class="mut">목록에서 내린 기도제목은 올린 사람의 ‘나의 기도 기록’에 남습니다. 완전 삭제는 마지막 활동(올리기·계속 기도 부탁·응답) 기준이며, 되살릴 수 없습니다.</p><div class="row"><button class="pbtn" id="pcsave">기간 저장</button></div></details></div>'
+     +memberPanel()
      +'<div class="panel"><h3>경건 점검표 항목</h3><p class="mut" style="margin:0">함대원 점검표에 보이는 항목입니다(최대 8개). 요일을 눌러 그 항목이 보일 날을 정합니다. 이름을 비우고 저장하면 그 항목이 빠집니다. 함대원 개인의 체크 기록은 목사님께도 보이지 않습니다.</p>'
      +(hEdit||hItems()).map(it=>'<div class="dayed" style="padding:12px"><input type="text" data-keep id="hl_'+esc(it.id)+'" value="'+esc(it.label)+'" maxlength="20" placeholder="항목 이름">'
        +'<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px">'+DN7.map((n,i)=>{const on=onDay(it,i);return '<button class="'+(on?'pbtn':'gbtn')+'" style="padding:6px 0;min-height:40px" data-hday="'+esc(it.id)+'" data-i="'+i+'" aria-pressed="'+on+'">'+n+'</button>'}).join('')+'</div>'
@@ -526,6 +575,10 @@ function renderAdmin0(){
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
     bindPray();bindAcct();
+    document.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제';return}
+      const uid=b.dataset.mdel;
+      try{const cs=await fb.getDocs(fb.query(fb.collection(fb.db,'checks'),fb.where('uid','==',uid)));for(const d of cs.docs)await fb.deleteDoc(d.ref);
+        await fb.deleteDoc(fb.doc(fb.db,'members',uid));adminMsg='삭제했습니다.'}catch(e){adminMsg='삭제하지 못했습니다: '+(e.code||'')}renderAdmin()});
     $('pcsave').onclick=async()=>{const v={};for(const k of Object.keys(DEF_PC)){const n=Math.round(+$('pc_'+k).value);if(!(n>=1&&n<=3650)){adminMsg='기간은 1~3650일 사이 숫자로 넣어 주세요.';return renderAdmin()}v[k]=n}
       if(!(v.pastDays<v.hideDays&&v.hideDays<v.deleteDays&&v.answeredDays<v.deleteDays)){adminMsg='‘지난 기도제목’ < ‘자동으로 내리기’ < ‘완전 삭제’ 순서가 되게 넣어 주세요.';return renderAdmin()}
       try{await fb.setDoc(fb.doc(fb.db,'config','prayers'),v);prayCfgDoc=v;Object.keys(DEF_PC).forEach(k=>delete $('pc_'+k).dataset.dirty);adminMsg='정리 기간을 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
@@ -576,6 +629,14 @@ function renderAdmin0(){
   if($('del'))$('del').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제됩니다';return}
     try{await fb.deleteDoc(fb.doc(fb.db,'weeks',d.id));draft=null;adminMsg='삭제했습니다.'}catch(err){adminMsg='삭제하지 못했습니다: '+(err.code||'')}renderAdmin()};
 }
+function memberPanel(){
+  const cnt={};allM.forEach(m=>{const k=(m.name||'').replace(/\s+/g,'');cnt[k]=(cnt[k]||0)+1});
+  const dup=Object.values(cnt).filter(n=>n>1).length;
+  const list=allM.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko')||((a.joinedAt||0)-(b.joinedAt||0)));
+  return '<div class="panel"><details id="mlist"'+(dup?' open':'')+'><summary>함대원 명단 '+allM.length+'명'+(dup?' · 같은 이름 '+dup+'건':'')+'</summary>'
+   +'<p class="mut" style="margin:0">같은 사람이 기기를 바꿔 두 번 들어오면 여기 두 줄로 보입니다. 안 쓰는 쪽(보통 예전에 들어온 쪽)을 삭제하면, 그 기기는 다시 입장해야 하고 그 기기에서 남긴 이번 주 체크·나눔도 함께 지워집니다.</p>'
+   +'<ul class="who">'+list.map(m=>{const d=cnt[(m.name||'').replace(/\s+/g,'')]>1;return '<li><b>'+esc(m.name)+(d?' <span style="color:var(--acc);font-weight:700">· 같은 이름</span>':'')+'</b><span class="mut">입장 '+(m.joinedAt?md(new Date(m.joinedAt))+' '+new Date(m.joinedAt).toTimeString().slice(0,5):'-')+' · 이번 주 체크 '+checks.filter(c=>c.uid===m.id).length+'개</span><div class="row"><button class="gbtn" data-mdel="'+esc(m.id)+'">삭제</button></div></li>'}).join('')+'</ul></details></div>';
+}
 function shares(){
   const w=weeks.find(x=>x.id===wk);
   if(!w)return '';
@@ -604,13 +665,14 @@ function normalize(o){
 async function logout(){await fb.signOut(fb.auth);isAdmin=false;draft=null;adminMsg='';await fb.signInAnonymously(fb.auth).catch(()=>{})}
 
 const fkey=el=>el.id||(el.dataset.qa?'qa:'+el.dataset.qa:'')||(el.dataset.k?'d:'+el.dataset.i+':'+el.dataset.k:'');
+document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('summary');if(sm&&sm.parentElement&&sm.parentElement.id)sm.parentElement.dataset.touched='1'},true);
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('input,textarea'))t.dataset.dirty='1'});
 function keep(fn){
   const saved={},act=document.activeElement,actKey=act&&act.matches&&act.matches('input,textarea')?fkey(act):'',sel=actKey&&act.selectionStart!=null?[act.selectionStart,act.selectionEnd]:null;
   document.querySelectorAll('textarea[data-qa][data-dirty],[data-keep][data-dirty]').forEach(el=>{const k=fkey(el);if(k)saved[k]=el.type==='checkbox'?el.checked:el.value});
-  const opened={};document.querySelectorAll('details[id]').forEach(d=>opened[d.id]=d.open);
+  const opened={};document.querySelectorAll('details[id][data-touched]').forEach(d=>opened[d.id]=d.open);
   fn();
-  document.querySelectorAll('details[id]').forEach(d=>{if(d.id in opened)d.open=opened[d.id]});
+  document.querySelectorAll('details[id]').forEach(d=>{if(d.id in opened){d.open=opened[d.id];d.dataset.touched='1'}});
   document.querySelectorAll('input,textarea').forEach(el=>{const k=fkey(el);if(k in saved){if(el.type==='checkbox')el.checked=saved[k];else el.value=saved[k];el.dataset.dirty='1'}
     if(actKey&&k===actKey){el.focus();if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}});
 }
@@ -639,7 +701,7 @@ window.addEventListener('hashchange',()=>{draft=null;adminMsg='';nMsg='';aMsg=''
   fb.onAuthStateChanged(fb.auth,async u=>{
     user=u;member=null;isAdmin=false;
     if(!u){fb.signInAnonymously(fb.auth).catch(()=>{err='연결하지 못했습니다. 잠시 후 새로고침해 주세요.';render()});return}
-    if(!u.isAnonymous){try{const s=await fb.getDoc(fb.doc(fb.db,'config','secret'));isAdmin=true;secretCode=s.exists()?s.data().code:''}catch(e){isAdmin=false;adminMsg='이 계정은 관리자 계정이 아닙니다.'}}
+    if(!u.isAnonymous&&(u.providerData||[]).some(x=>x.providerId==='google.com')){try{const s=await fb.getDoc(fb.doc(fb.db,'config','secret'));isAdmin=true;secretCode=s.exists()?s.data().code:''}catch(e){isAdmin=false;adminMsg='이 계정은 관리자 계정이 아닙니다.'}}
     try{const m=await fb.getDoc(fb.doc(fb.db,'members',u.uid));if(m.exists())member=m.data()}catch(e){}
     watchChecks();
   });
