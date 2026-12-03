@@ -99,8 +99,9 @@ textarea{resize:vertical}
 .prayed{font-size:14px;color:var(--ok);margin-top:6px}
 details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .foot{padding-block:0 40px;text-align:center}
-#splash{position:fixed;inset:0;z-index:100;background:#111;display:grid;place-items:center;transition:opacity .4s ease,visibility .4s}
-#splash img{width:min(58vw,300px);height:auto;animation:sp 1.6s ease-in-out infinite}
+#splash{position:fixed;inset:0;z-index:100;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s ease,visibility .4s}
+#splash .name{color:#fff;font:700 15px/1 "Noto Sans KR",system-ui,-apple-system,sans-serif;letter-spacing:.32em;margin-right:-.32em;opacity:.85}
+#splash img{width:min(40vw,200px);height:auto;animation:sp 1.6s ease-in-out infinite}
 #splash.hide{opacity:0;visibility:hidden}
 @keyframes sp{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){#splash img{animation:none}#splash{transition:none}}
@@ -108,7 +109,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="1TFTY 묵상을 여는 중"><img src="logo-white.png" alt="1TFTY"></div>
+<div id="splash" role="status" aria-label="1TFTY 묵상을 여는 중"><img src="logo-white.png" alt=""><span class="name">1TFTY</span></div>
 <div id="app"></div>
 <noscript><style>#splash{display:none}</style><div class="wrap"><p>이 페이지는 브라우저의 자바스크립트가 켜져 있어야 보입니다.</p></div></noscript>
 
