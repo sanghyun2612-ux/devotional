@@ -66,9 +66,10 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
     }
 
-    // 경건 점검표 항목: 누구나 읽기, 목사님만 쓰기
-    match /config/habits {
-      allow read: if true;
+    // 앱 설정(점검표 항목, 기도제목 정리 기간 등): 누구나 읽기, 목사님만 쓰기
+    // (입장 코드인 secret 은 위 규칙대로 목사님만 읽기)
+    match /config/{name} {
+      allow read: if name != 'secret';
       allow write: if isAdmin();
     }
 
@@ -109,8 +110,10 @@ service cloud.firestore {
         && request.resource.data.prayed == {}
         && request.resource.data.answered == false;
       allow update: if (signedIn() && resource.data.uid == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answered','answeredAt'])
-          && request.resource.data.answered is bool)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answered','answeredAt','renewedAt','lowered'])
+          && request.resource.data.answered is bool
+          && (!('lowered' in request.resource.data) || request.resource.data.lowered is bool)
+          && (!('renewedAt' in request.resource.data) || request.resource.data.renewedAt is number))
         || ((isAdmin() || (isMember() && resource.data.public == true)) && prayedOnlyMine());
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }

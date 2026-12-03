@@ -60,7 +60,7 @@ select.wk option{color:#111}
 .done{width:100%;min-height:48px;border-radius:10px;border:2px solid var(--field);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
 .done.yes{background:var(--field);color:#fff}
 label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
-input[type=text],input[type=date],input[type=password],textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:16px}
+input[type=text],input[type=date],input[type=password],input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:16px}
 textarea{resize:vertical}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pbtn{background:var(--field);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
@@ -139,7 +139,18 @@ const devoDone=d=>myChecks.some(c=>c.week&&c.day&&iso(addDays(c.week,c.day))===d
 const DN7=['월','화','수','목','금','토','일'];
 const monday=off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*off);return iso(d)};
 const tabOf=()=>location.hash==='#habit'?'habit':location.hash==='#pray'?'pray':'devo';
-const newPrayers=()=>member&&user?pubP.filter(p=>!p.answered&&p.uid!==user.uid&&!(p.prayed&&p.prayed[user.uid])).length:0;
+const DAY=864e5, DEF_PC={answeredDays:14,pastDays:30,hideDays:60,deleteDays:180};
+let prayCfgDoc=null,pcLoaded=false;const purged=new Set();
+const pc=()=>({...DEF_PC,...(prayCfgDoc||{})});
+const lastAct=p=>Math.max(p.at||0,p.renewedAt||0,p.answeredAt||0);
+const expired=p=>Date.now()-lastAct(p)>pc().deleteDays*DAY;
+function pState(p){const c=pc(),now=Date.now();
+  if(p.answered)return now-(p.answeredAt||p.at||0)<c.answeredDays*DAY?'answered':'record';
+  if(p.lowered)return 'record';
+  const age=now-Math.max(p.at||0,p.renewedAt||0);
+  return age<c.pastDays*DAY?'active':age<c.hideDays*DAY?'past':'record'}
+function purge(list){if(!pcLoaded)return;list.forEach(p=>{if(expired(p)&&!purged.has(p.id)&&user&&(isAdmin||p.uid===user.uid)){purged.add(p.id);fb.deleteDoc(fb.doc(fb.db,'prayers',p.id)).catch(()=>{})}})}
+const newPrayers=()=>member&&user?pubP.filter(p=>pState(p)==='active'&&!expired(p)&&p.uid!==user.uid&&!(p.prayed&&p.prayed[user.uid])).length:0;
 const tabs=()=>{const t=tabOf(),n=newPrayers();return '<nav class="tabs" aria-label="메뉴">'+[['devo','#','묵상'],['habit','#habit','경건 점검'],['pray','#pray','기도제목']].map(([k,h,l])=>'<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+l+(k==='pray'&&n?'<span class="n">'+n+'</span>':'')+'</a>').join('')+'</nav>'};
 const tabHead=(h,sub)=>'<header class="top slim"><div class="wrap">'+tabs()+'<h1>'+h+'</h1><p class="sub">'+sub+'</p></div></header>';
 
@@ -215,10 +226,10 @@ function watchQ(){
   watchHabit();
   const snap=s=>s.docs.map(x=>({id:x.id,...x.data()}));
   if(isAdmin){unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'questions'),s=>{allQ=snap(s);render()},()=>{}));
-    unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'prayers'),s=>{allP=snap(s);render()},()=>{}))}
+    unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'prayers'),s=>{allP=snap(s);purge(allP);render()},()=>{}))}
   if(member&&user){
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('uid','==',user.uid)),s=>{myQ=snap(s);render()},()=>{}));
-    unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'prayers'),fb.where('uid','==',user.uid)),s=>{myP=snap(s);render()},()=>{}));
+    unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'prayers'),fb.where('uid','==',user.uid)),s=>{myP=snap(s);purge(myP);render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'checks'),fb.where('uid','==',user.uid)),s=>{myChecks=s.docs.map(x=>x.data());if(tabOf()==='habit')render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'prayers'),fb.where('public','==',true)),s=>{pubP=snap(s);render()},()=>{}));
     if(wk)unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('week','==',wk),fb.where('public','==',true)),s=>{pubQ=snap(s);render()},()=>{}));
@@ -281,25 +292,31 @@ function prayList(list,empty){
   if(!list.length)return '<p class="mut" style="margin:8px 0 0">'+empty+'</p>';
   const me=user&&user.uid;
   return '<ul class="who">'+list.map(p=>{const mine=p.uid===me,names=Object.values(p.prayed||{}),did=!!(p.prayed&&me&&p.prayed[me]);
-    return '<li><b>'+esc(p.name)+(mine?' (나)':'')+'</b><span class="mut">'+md(new Date(p.at||0))+(p.public?'':' · 목사님께만')+(p.answered?' · 응답됨 🙌':'')+'</span><q>'+esc(p.text)+'</q>'
+    const st=pState(p);
+    return '<li><b>'+esc(p.name)+(mine?' (나)':'')+'</b><span class="mut">'+md(new Date(p.at||0))+(p.public?'':' · 목사님께만')+(p.answered?' · 응답됨 🙌':'')+(st==='record'&&!p.answered?' · 목록에서 내림':'')+'</span><q>'+esc(p.text)+'</q>'
+     +(mine&&st==='past'?'<div class="box" style="margin-top:8px"><h3>이 기도제목, 아직 기도가 필요한가요?</h3><div class="row"><button class="pbtn" data-prenew="'+esc(p.id)+'">계속 기도 부탁해요</button><button class="gbtn" data-pa="'+esc(p.id)+'">응답됐어요 🙌</button><button class="gbtn" data-plower="'+esc(p.id)+'">내릴게요</button></div></div>':'')
      +(names.length?'<div class="prayed">🙏 '+names.length+'명이 기도했어요 · '+names.map(esc).join(', ')+'</div>':(mine&&!p.answered?'<div class="mut" style="margin-top:6px">함대원이 기도하면 여기에 이름이 보입니다.</div>':''))
      +'<div class="row">'+(!mine&&(p.public||isAdmin)?'<button class="'+(did?'gbtn':'pbtn')+'" data-pp="'+esc(p.id)+'">'+(did?'✓ 기도했어요':'🙏 기도했어요')+'</button>':'')
-     +(mine?'<button class="gbtn" data-pa="'+esc(p.id)+'">'+(p.answered?'응답 표시 취소':'응답됐어요 🙌')+'</button>':'')
+     +(mine&&st!=='past'?'<button class="gbtn" data-pa="'+esc(p.id)+'">'+(p.answered?'응답 표시 취소':'응답됐어요 🙌')+'</button>':'')
+     +(mine&&st==='record'&&!p.answered?'<button class="gbtn" data-prenew="'+esc(p.id)+'">다시 기도 부탁하기</button>':'')
      +(mine||isAdmin?'<button class="gbtn" data-pdel="'+esc(p.id)+'">삭제</button>':'')+'</div></li>'}).join('')+'</ul>';
 }
-function prayerSrc(){const m=new Map();(isAdmin?allP:[]).concat(myP,pubP).forEach(p=>m.set(p.id,p));return [...m.values()].sort((a,b)=>(b.at||0)-(a.at||0))}
+function prayerSrc(){const m=new Map();(isAdmin?allP:[]).concat(myP,pubP).forEach(p=>m.set(p.id,p));return [...m.values()].filter(p=>!expired(p)).sort((a,b)=>Math.max(b.at||0,b.renewedAt||0)-Math.max(a.at||0,a.renewedAt||0))}
 function renderPray(){
   const head=tabHead('기도제목','너희가 짐을 서로 지라 — 갈라디아서 6:2');
   let html='';
   if(!member&&!isAdmin)html=joinPanel();
   else{
-    const src=prayerSrc(),act=src.filter(p=>!p.answered),done=src.filter(p=>p.answered);
+    const src=prayerSrc(),me=user&&user.uid,by=k=>src.filter(p=>pState(p)===k);
+    const act=by('active'),past=by('past'),done=by('answered'),rec=by('record').filter(p=>p.uid===me),c=pc();
     if(member)html+='<div class="panel"><h3>기도제목 올리기</h3><p class="mut" style="margin:0">기본으로 함대원 모두에게 보이고, 함께 기도합니다. 목사님께만 보내고 싶으면 아래에 체크해 주세요.</p>'
      +'<textarea id="ptext" data-keep rows="3" maxlength="500" style="margin-top:10px" placeholder="예: 다음 주 면접이 있어요. 담대함과 하나님의 인도하심을 구합니다."></textarea>'
      +'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="ppriv" style="width:20px;height:20px"> 목사님께만 보내기</label>'
      +'<div class="row"><button class="pbtn" id="psend">올리기</button></div><p class="msg">'+esc(pMsg)+'</p></div>';
     html+='<div class="panel"><h3>함께 기도해요</h3><p class="mut" style="margin:0">다른 사람의 기도제목 아래에 ‘🙏 기도했어요’ 버튼이 있습니다. 기도한 뒤 눌러 주세요. 내 기도제목에는 버튼 대신 누가 기도했는지가 보입니다.</p>'+prayList(act,'아직 올라온 기도제목이 없습니다. 첫 기도제목을 올려 주세요.')+'</div>';
-    if(done.length)html+='<div class="panel"><details><summary>응답된 기도 '+done.length+'개</summary>'+prayList(done,'')+'</details></div>';
+    if(done.length)html+='<div class="panel"><details id="dans" open><summary>응답된 기도 '+done.length+'개</summary><p class="mut" style="margin:0">응답된 기도는 '+c.answeredDays+'일 동안 함께 보고, 그 뒤엔 올린 사람의 기록으로 옮겨집니다.</p>'+prayList(done,'')+'</details></div>';
+    if(past.length)html+='<div class="panel"><details id="dpast"'+(past.some(p=>p.uid===me)?' open':'')+'><summary>지난 기도제목 '+past.length+'개</summary><p class="mut" style="margin:0">올린 지 '+c.pastDays+'일이 지난 기도제목입니다. 올린 사람이 계속 기도를 부탁하면 다시 위로 올라갑니다.</p>'+prayList(past,'')+'</details></div>';
+    if(rec.length)html+='<div class="panel"><details id="drec"><summary>나의 기도 기록 '+rec.length+'개</summary><p class="mut" style="margin:0">나에게만 보입니다. 마지막 활동 후 '+Math.round(c.deleteDays/30)+'개월이 지나면 완전히 삭제됩니다.</p>'+prayList(rec,'')+'</details></div>';
   }
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
   bindRead();bindPray();
@@ -313,6 +330,8 @@ function bindPray(){
     try{await fb.updateDoc(fb.doc(fb.db,'prayers',p.id),{['prayed.'+user.uid]:did?fb.deleteField():name})}catch(e){pMsg='반영하지 못했습니다. 다시 눌러 주세요.';render()}});
   document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{const p=find(b.dataset.pa);if(!p)return;
     try{await fb.updateDoc(fb.doc(fb.db,'prayers',p.id),{answered:!p.answered,answeredAt:Date.now()})}catch(e){pMsg='반영하지 못했습니다.';render()}});
+  document.querySelectorAll('[data-prenew]').forEach(b=>b.onclick=async()=>{try{await fb.updateDoc(fb.doc(fb.db,'prayers',b.dataset.prenew),{renewedAt:Date.now(),lowered:false});pMsg='다시 함께 기도합니다.'}catch(e){pMsg='반영하지 못했습니다.'}render()});
+  document.querySelectorAll('[data-plower]').forEach(b=>b.onclick=async()=>{try{await fb.updateDoc(fb.doc(fb.db,'prayers',b.dataset.plower),{lowered:true});pMsg='목록에서 내렸습니다. 나의 기도 기록에 남아 있습니다.'}catch(e){pMsg='반영하지 못했습니다.'}render()});
   document.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제';return}
     try{await fb.deleteDoc(fb.doc(fb.db,'prayers',b.dataset.pdel))}catch(e){pMsg='삭제하지 못했습니다.';render()}});
 }
@@ -383,7 +402,10 @@ function renderAdmin0(){
      +'<ul class="who" style="margin-top:14px">'+(weeks.map(w=>'<li><b>'+md(new Date(w.id+'T12:00:00'))+' 주일 · '+esc(w.title)+'</b><span class="mut">'+esc(w.passage)+'</span><div class="row"><button class="gbtn" data-edit="'+esc(w.id)+'">수정</button></div></li>').join('')||'<li class="mut">아직 올린 주가 없습니다.</li>')+'</ul></div>'
      +shares()
      +(allQ.some(q=>!q.answer)?'':inbox())
-     +'<div class="panel"><h3>함대원 기도제목</h3><p class="mut" style="margin:0">공개 기도제목과 목사님께만 보낸 기도제목이 모두 보입니다. ‘기도했어요’를 누르면 ‘목사님’으로 표시됩니다.</p>'+prayList(allP.filter(p=>!p.answered).sort((a,b)=>(!!a.public-!!b.public)||((b.at||0)-(a.at||0))),'아직 올라온 기도제목이 없습니다.')+'</div>'
+     +'<div class="panel"><h3>함대원 기도제목</h3><p class="mut" style="margin:0">공개 기도제목과 목사님께만 보낸 기도제목이 모두 보입니다. ‘기도했어요’를 누르면 ‘목사님’으로 표시됩니다.</p>'+prayList(allP.filter(p=>!expired(p)&&['active','past'].includes(pState(p))).sort((a,b)=>(!!a.public-!!b.public)||((b.at||0)-(a.at||0))),'아직 올라온 기도제목이 없습니다.')
+     +'<details id="pcset" style="margin-top:12px"><summary>정리 기간 설정</summary>'
+     +[['answeredDays','응답된 기도를 함께 보는 기간'],['pastDays','지난 기도제목으로 내려가는 때'],['hideDays','목록에서 자동으로 내리는 때'],['deleteDays','완전히 삭제하는 때']].map(([k,l])=>'<label for="pc_'+k+'">'+l+' (일)</label><input type="number" min="1" max="3650" id="pc_'+k+'" data-keep value="'+pc()[k]+'">').join('')
+     +'<p class="mut">목록에서 내린 기도제목은 올린 사람의 ‘나의 기도 기록’에 남습니다. 완전 삭제는 마지막 활동(올리기·계속 기도 부탁·응답) 기준이며, 되살릴 수 없습니다.</p><div class="row"><button class="pbtn" id="pcsave">기간 저장</button></div></details></div>'
      +'<div class="panel"><h3>경건 점검표 항목</h3><p class="mut" style="margin:0">함대원 점검표에 보이는 항목입니다(최대 8개). 요일을 눌러 그 항목이 보일 날을 정합니다. 이름을 비우고 저장하면 그 항목이 빠집니다. 함대원 개인의 체크 기록은 목사님께도 보이지 않습니다.</p>'
      +(hEdit||hItems()).map(it=>'<div class="dayed" style="padding:12px"><input type="text" data-keep id="hl_'+esc(it.id)+'" value="'+esc(it.label)+'" maxlength="20" placeholder="항목 이름">'
        +'<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px">'+DN7.map((n,i)=>{const on=onDay(it,i);return '<button class="'+(on?'pbtn':'gbtn')+'" style="padding:6px 0;min-height:40px" data-hday="'+esc(it.id)+'" data-i="'+i+'" aria-pressed="'+on+'">'+n+'</button>'}).join('')+'</div>'
@@ -394,6 +416,9 @@ function renderAdmin0(){
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
     bindPray();
+    $('pcsave').onclick=async()=>{const v={};for(const k of Object.keys(DEF_PC)){const n=Math.round(+$('pc_'+k).value);if(!(n>=1&&n<=3650)){adminMsg='기간은 1~3650일 사이 숫자로 넣어 주세요.';return renderAdmin()}v[k]=n}
+      if(!(v.pastDays<v.hideDays&&v.hideDays<v.deleteDays&&v.answeredDays<v.deleteDays)){adminMsg='‘지난 기도제목’ < ‘자동으로 내리기’ < ‘완전 삭제’ 순서가 되게 넣어 주세요.';return renderAdmin()}
+      try{await fb.setDoc(fb.doc(fb.db,'config','prayers'),v);prayCfgDoc=v;Object.keys(DEF_PC).forEach(k=>delete $('pc_'+k).dataset.dirty);adminMsg='정리 기간을 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
     const cloneItems=()=>(hEdit||hItems()).map(x=>({...x,days:Array.isArray(x.days)?x.days.slice():ALL7.slice()}));
     $('hadd').onclick=()=>{hEdit=cloneItems();if(hEdit.length<8)hEdit.push({id:'h'+Date.now().toString(36),label:'',days:ALL7.slice()});renderAdmin()};
     document.querySelectorAll('[data-hday]').forEach(b=>b.onclick=()=>{hEdit=cloneItems();const it=hEdit.find(x=>x.id===b.dataset.hday),i=+b.dataset.i;if(!it)return;
@@ -473,7 +498,9 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matche
 function keep(fn){
   const saved={},act=document.activeElement,actKey=act&&act.matches&&act.matches('input,textarea')?fkey(act):'',sel=actKey&&act.selectionStart!=null?[act.selectionStart,act.selectionEnd]:null;
   document.querySelectorAll('textarea[data-qa][data-dirty],[data-keep][data-dirty]').forEach(el=>{const k=fkey(el);if(k)saved[k]=el.type==='checkbox'?el.checked:el.value});
+  const opened={};document.querySelectorAll('details[id]').forEach(d=>opened[d.id]=d.open);
   fn();
+  document.querySelectorAll('details[id]').forEach(d=>{if(d.id in opened)d.open=opened[d.id]});
   document.querySelectorAll('input,textarea').forEach(el=>{const k=fkey(el);if(k in saved){if(el.type==='checkbox')el.checked=saved[k];else el.value=saved[k];el.dataset.dirty='1'}
     if(actKey&&k===actKey){el.focus();if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}});
 }
@@ -494,6 +521,7 @@ window.addEventListener('hashchange',()=>{draft=null;adminMsg='';render();window
   }catch(e){err='인터넷 연결을 확인해 주세요.';loaded=true;return render()}
   render();
   fb.onSnapshot(fb.doc(fb.db,'config','habits'),s=>{const d=s.exists()?s.data():null;habitItems=d&&Array.isArray(d.items)?d.items.filter(x=>x&&x.id&&x.label):null;satNote=d&&typeof d.satNote==='string'?d.satNote:'';render()},()=>{});
+  fb.onSnapshot(fb.doc(fb.db,'config','prayers'),s=>{prayCfgDoc=s.exists()?s.data():null;pcLoaded=true;purge(allP);purge(myP);render()},()=>{});
   fb.onSnapshot(fb.collection(fb.db,'weeks'),s=>{
     weeks=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.id.localeCompare(a.id));loaded=true;err='';
     if(!weeks.find(x=>x.id===wk)&&weeks[0]){wk=weeks[0].id;day=pickDay(wk);watchChecks()}else render();
