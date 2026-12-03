@@ -128,8 +128,14 @@ let weeks=[], wk=null, day=0, checks=[], unsubChecks=null, loaded=false, err='';
 let draft=null, adminMsg='', joinMsg='', secretCode='';
 let habitOff=0, habitDoc=null, unsubHabit=null, habitItems=null, hEdit=null, hMsg='';
 let myP=[], pubP=[], allP=[], pMsg='';
-const DEF_ITEMS=[{id:'w',label:'말씀 묵상'},{id:'p',label:'기도 10분'},{id:'a',label:'오늘의 한 걸음'},{id:'t',label:'감사 한 가지'}];
+const WD=[0,1,2,3,4],ALL7=[0,1,2,3,4,5,6];
+const DEF_ITEMS=[{id:'w',label:'말씀 묵상',days:WD,devo:true},{id:'p',label:'기도 10분',days:[0,1,2,3,4,5]},{id:'a',label:'오늘의 한 걸음',days:WD},{id:'t',label:'감사 한 가지',days:ALL7},{id:'c',label:'함대원 한 명 위해 기도',days:WD},{id:'s',label:'주일 준비하기',days:[5]},{id:'u',label:'주일예배',days:[6]}];
+const DEF_SAT='내일 예배에서 부어주실 은혜를 사모하며 잠시 기도하고, 늦지 않게 잠자리에 들어요. 내일 아침의 나를 위한 선택입니다!';
+let satNote='', myChecks=[];
 const hItems=()=>(habitItems&&habitItems.length?habitItems:DEF_ITEMS);
+const onDay=(it,i)=>!Array.isArray(it.days)||it.days.includes(i);
+const isDevo=it=>it.devo||it.id==='w';
+const devoDone=d=>myChecks.some(c=>c.week&&c.day&&iso(addDays(c.week,c.day))===d);
 const DN7=['월','화','수','목','금','토','일'];
 const monday=off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*off);return iso(d)};
 const tabOf=()=>location.hash==='#habit'?'habit':location.hash==='#pray'?'pray':'devo';
@@ -205,7 +211,7 @@ async function sendQ(){
   renderRead();
 }
 function watchQ(){
-  unsubQ.forEach(f=>f());unsubQ=[];myQ=[];pubQ=[];allQ=[];myP=[];pubP=[];allP=[];
+  unsubQ.forEach(f=>f());unsubQ=[];myQ=[];pubQ=[];allQ=[];myP=[];pubP=[];allP=[];myChecks=[];
   watchHabit();
   const snap=s=>s.docs.map(x=>({id:x.id,...x.data()}));
   if(isAdmin){unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'questions'),s=>{allQ=snap(s);render()},()=>{}));
@@ -213,6 +219,7 @@ function watchQ(){
   if(member&&user){
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('uid','==',user.uid)),s=>{myQ=snap(s);render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'prayers'),fb.where('uid','==',user.uid)),s=>{myP=snap(s);render()},()=>{}));
+    unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'checks'),fb.where('uid','==',user.uid)),s=>{myChecks=s.docs.map(x=>x.data());if(tabOf()==='habit')render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'prayers'),fb.where('public','==',true)),s=>{pubP=snap(s);render()},()=>{}));
     if(wk)unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('week','==',wk),fb.where('public','==',true)),s=>{pubQ=snap(s);render()},()=>{}));
   }
@@ -222,26 +229,27 @@ function renderHabit(){
   const head=tabHead('경건 점검','하루를 돌아보는 나만의 점검표');
   if(!member){app.innerHTML=head+'<div class="wrap one">'+joinPanel()+'</div>'+foot();return bindRead()}
   const mon=monday(habitOff),dates=DN7.map((_,i)=>iso(addDays(mon,i))),today=iso(new Date());
-  const marks=(habitDoc&&habitDoc.marks)||{},has=(d,id)=>(marks[d]||[]).includes(id);
+  const marks=(habitDoc&&habitDoc.marks)||{},byDevo=(d,it)=>isDevo(it)&&devoDone(d),has=(d,it)=>(marks[d]||[]).includes(it.id)||byDevo(d,it);
   let html='';
   if(habitOff===0){
     const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,act=ti>=0&&w.days&&w.days[ti]?w.days[ti].action:'';
     const di=dates.indexOf(today);
     html+='<div class="panel"><h3>오늘 · '+md(new Date())+' '+DN7[di]+'요일</h3>'
      +(act?'<div class="box act" style="margin-top:0"><h3>오늘의 한 걸음</h3><p>'+esc(act)+'</p></div>':'')
-     +hItems().map(it=>{const y=has(today,it.id);return '<button class="hi'+(y?' y':'')+'" data-hd="'+today+'" data-hk="'+esc(it.id)+'" aria-pressed="'+y+'"><i>'+(y?'✓':'')+'</i>'+esc(it.label)+'</button>'}).join('')
+     +(di===5?'<div class="box act" style="margin-top:0"><h3>주일을 준비하는 토요일</h3><p>'+esc(satNote||DEF_SAT)+'</p></div>':'')
+     +hItems().filter(it=>onDay(it,di)).map(it=>{const y=has(today,it),auto=byDevo(today,it);return '<button class="hi'+(y?' y':'')+'" data-hd="'+today+'" data-hk="'+esc(it.id)+'"'+(auto?' data-auto="1"':'')+' aria-pressed="'+y+'"><i>'+(y?'✓':'')+'</i><span>'+esc(it.label)+(auto?'<span class="mut" style="display:block;font-size:12px;font-weight:400">묵상 탭에서 완료했어요</span>':'')+'</span></button>'}).join('')
      +'<p class="mut" style="margin:12px 0 0">🔒 이 기록은 나만 볼 수 있습니다. 목사님께도 보이지 않습니다.</p></div>';
   }
   html+='<div class="panel"><div class="hrow" style="align-items:center"><h3 style="margin:0">'+(habitOff===0?'이번 주':md(addDays(mon,0))+' 주')+'</h3><div class="row" style="margin:0"><button class="gbtn" id="hprev">‹ 지난 주</button><button class="gbtn" id="hnext"'+(habitOff>=0?' disabled':'')+'>다음 주 ›</button></div></div>'
    +'<table class="hw"><thead><tr><th></th>'+dates.map((d,i)=>'<th'+(d===today?' class="t"':'')+'>'+DN7[i]+'<span>'+md(addDays(d,0))+'</span></th>').join('')+'</tr></thead><tbody>'
-   +hItems().map(it=>'<tr><td>'+esc(it.label)+'</td>'+dates.map(d=>{const y=has(d,it.id);return '<td><button class="'+(y?'y':'')+'" data-hd="'+d+'" data-hk="'+esc(it.id)+'"'+(d>today?' disabled':'')+' aria-label="'+esc(it.label)+' '+md(addDays(d,0))+'" aria-pressed="'+y+'">'+(y?'✓':'')+'</button></td>'}).join('')+'</tr>').join('')
-   +'</tbody></table><p class="grace">못 지킨 날도 은혜 안에 있습니다. 점수가 아니라, 하나님 앞에 다시 서는 연습입니다.</p></div>'
+   +hItems().map(it=>'<tr><td>'+esc(it.label)+'</td>'+dates.map((d,i)=>{if(!onDay(it,i))return '<td></td>';const y=has(d,it),auto=byDevo(d,it);return '<td><button class="'+(y?'y':'')+'" data-hd="'+d+'" data-hk="'+esc(it.id)+'"'+(auto?' data-auto="1"':'')+(d>today?' disabled':'')+' aria-label="'+esc(it.label)+' '+md(addDays(d,0))+'" aria-pressed="'+y+'">'+(y?'✓':'')+'</button></td>'}).join('')+'</tr>').join('')
+   +'</tbody></table><p class="grace">못 지킨 날도 은혜 안에 있습니다. 점수가 아니라, 하나님 앞에 다시 서는 연습입니다.</p>'+(hMsg&&hMsg.startsWith('묵상 탭')?'<p class="msg">'+esc(hMsg)+'</p>':'')+'</div>'
    +'<div class="panel"><h3>'+(habitOff===0?'이번 주':'그 주')+' 돌아보기</h3><p class="mut" style="margin:0">한 주 동안 하나님이 하신 일, 다음 주에 붙들 한 가지를 적어 보세요.</p>'
    +'<textarea id="hreflect" data-keep rows="3" maxlength="500" style="margin-top:10px" placeholder="예: 바쁜 한 주였지만 월요일 말씀이 계속 생각났다. 다음 주엔 아침 10분을 지키고 싶다.">'+esc((habitDoc&&habitDoc.reflect)||'')+'</textarea>'
-   +'<div class="row"><button class="pbtn" id="hsave">저장</button></div><p class="msg">'+esc(hMsg)+'</p></div>';
+   +'<div class="row"><button class="pbtn" id="hsave">저장</button></div><p class="msg">'+esc(hMsg.startsWith('묵상 탭')?'':hMsg)+'</p></div>';
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
   bindRead();
-  document.querySelectorAll('[data-hd]').forEach(b=>b.onclick=()=>toggleHabit(b.dataset.hd,b.dataset.hk));
+  document.querySelectorAll('[data-hd]').forEach(b=>b.onclick=()=>{if(b.dataset.auto){hMsg='묵상 탭에서 완료한 기록입니다. 취소하려면 묵상 탭에서 눌러 주세요.';return render()}hMsg='';toggleHabit(b.dataset.hd,b.dataset.hk)});
   const go=n=>{habitOff+=n;hMsg='';const r=document.getElementById('hreflect');if(r)delete r.dataset.dirty;watchHabit();render()};
   document.getElementById('hprev').onclick=()=>go(-1);
   document.getElementById('hnext').onclick=()=>{if(habitOff<0)go(1)};
@@ -376,16 +384,24 @@ function renderAdmin0(){
      +shares()
      +(allQ.some(q=>!q.answer)?'':inbox())
      +'<div class="panel"><h3>함대원 기도제목</h3><p class="mut" style="margin:0">공개 기도제목과 목사님께만 보낸 기도제목이 모두 보입니다. ‘기도했어요’를 누르면 ‘목사님’으로 표시됩니다.</p>'+prayList(allP.filter(p=>!p.answered).sort((a,b)=>(!!a.public-!!b.public)||((b.at||0)-(a.at||0))),'아직 올라온 기도제목이 없습니다.')+'</div>'
-     +'<div class="panel"><h3>경건 점검표 항목</h3><p class="mut" style="margin:0">함대원 점검표에 보이는 항목입니다(최대 6개). 이름을 비우고 저장하면 그 항목이 빠집니다. 함대원 개인의 체크 기록은 목사님께도 보이지 않습니다.</p>'
-     +(hEdit||hItems()).map(it=>'<input type="text" data-keep id="hl_'+esc(it.id)+'" value="'+esc(it.label)+'" maxlength="20" style="margin-top:8px" placeholder="항목 이름">').join('')
-     +'<div class="row"><button class="gbtn" id="hadd"'+((hEdit||hItems()).length>=6?' disabled':'')+'>＋ 항목 추가</button><button class="pbtn" id="hitems">항목 저장</button></div></div>'
+     +'<div class="panel"><h3>경건 점검표 항목</h3><p class="mut" style="margin:0">함대원 점검표에 보이는 항목입니다(최대 8개). 요일을 눌러 그 항목이 보일 날을 정합니다. 이름을 비우고 저장하면 그 항목이 빠집니다. 함대원 개인의 체크 기록은 목사님께도 보이지 않습니다.</p>'
+     +(hEdit||hItems()).map(it=>'<div class="dayed" style="padding:12px"><input type="text" data-keep id="hl_'+esc(it.id)+'" value="'+esc(it.label)+'" maxlength="20" placeholder="항목 이름">'
+       +'<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px">'+DN7.map((n,i)=>{const on=onDay(it,i);return '<button class="'+(on?'pbtn':'gbtn')+'" style="padding:6px 0;min-height:40px" data-hday="'+esc(it.id)+'" data-i="'+i+'" aria-pressed="'+on+'">'+n+'</button>'}).join('')+'</div>'
+       +(isDevo(it)?'<p class="mut" style="margin:6px 0 0">묵상 탭의 ‘묵상 완료’와 자동으로 연결됩니다.</p>':'')+'</div>').join('')
+     +'<div class="row"><button class="gbtn" id="hadd"'+((hEdit||hItems()).length>=8?' disabled':'')+'>＋ 항목 추가</button></div>'
+     +'<label for="hsat">토요일 안내 문구</label><textarea id="hsat" data-keep rows="3" maxlength="300">'+esc(satNote||DEF_SAT)+'</textarea>'
+     +'<div class="row"><button class="pbtn" id="hitems">점검표 저장</button></div></div>'
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
     bindPray();
-    $('hadd').onclick=()=>{hEdit=(hEdit||hItems()).map(x=>({...x}));if(hEdit.length<6)hEdit.push({id:'h'+Date.now().toString(36),label:''});renderAdmin()};
-    $('hitems').onclick=async()=>{const src=hEdit||hItems(),list=src.map(it=>{const el=$('hl_'+it.id);return {id:it.id,label:(el?el.value:it.label).trim().slice(0,20)}}).filter(x=>x.label);
+    const cloneItems=()=>(hEdit||hItems()).map(x=>({...x,days:Array.isArray(x.days)?x.days.slice():ALL7.slice()}));
+    $('hadd').onclick=()=>{hEdit=cloneItems();if(hEdit.length<8)hEdit.push({id:'h'+Date.now().toString(36),label:'',days:ALL7.slice()});renderAdmin()};
+    document.querySelectorAll('[data-hday]').forEach(b=>b.onclick=()=>{hEdit=cloneItems();const it=hEdit.find(x=>x.id===b.dataset.hday),i=+b.dataset.i;if(!it)return;
+      it.days=it.days.includes(i)?it.days.filter(x=>x!==i):it.days.concat(i).sort();renderAdmin()});
+    $('hitems').onclick=async()=>{const src=hEdit||hItems(),list=src.map(it=>{const el=$('hl_'+it.id),o={id:it.id,label:(el?el.value:it.label).trim().slice(0,20),days:Array.isArray(it.days)?it.days:ALL7};if(isDevo(it))o.devo=true;return o}).filter(x=>x.label&&x.days.length);
       if(!list.length){adminMsg='항목을 하나 이상 넣어 주세요.';return renderAdmin()}
-      try{await fb.setDoc(fb.doc(fb.db,'config','habits'),{items:list});src.forEach(it=>{const el=$('hl_'+it.id);if(el)delete el.dataset.dirty});hEdit=null;habitItems=list;adminMsg='점검표 항목을 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
+      const sat=($('hsat').value||'').trim().slice(0,300);
+      try{await fb.setDoc(fb.doc(fb.db,'config','habits'),{items:list,satNote:sat});src.forEach(it=>{const el=$('hl_'+it.id);if(el)delete el.dataset.dirty});delete $('hsat').dataset.dirty;hEdit=null;habitItems=list;satNote=sat;adminMsg='점검표 항목을 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
     document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=async()=>{const id=b.dataset.qs,ta=document.querySelector('[data-qa="'+id+'"]');
       try{await fb.updateDoc(fb.doc(fb.db,'questions',id),{answer:ta.value.trim(),answeredAt:Date.now()});delete ta.dataset.dirty;adminMsg='답변을 저장했습니다.'}catch(e){adminMsg='답변을 저장하지 못했습니다: '+(e.code||'')}renderAdmin()});
     document.querySelectorAll('[data-qd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제';return}
@@ -477,7 +493,7 @@ window.addEventListener('hashchange',()=>{draft=null;adminMsg='';render();window
     fb={...au,...fs,auth:au.getAuth(fapp),db:fs.getFirestore(fapp)};
   }catch(e){err='인터넷 연결을 확인해 주세요.';loaded=true;return render()}
   render();
-  fb.onSnapshot(fb.doc(fb.db,'config','habits'),s=>{const d=s.exists()?s.data():null;habitItems=d&&Array.isArray(d.items)?d.items.filter(x=>x&&x.id&&x.label):null;render()},()=>{});
+  fb.onSnapshot(fb.doc(fb.db,'config','habits'),s=>{const d=s.exists()?s.data():null;habitItems=d&&Array.isArray(d.items)?d.items.filter(x=>x&&x.id&&x.label):null;satNote=d&&typeof d.satNote==='string'?d.satNote:'';render()},()=>{});
   fb.onSnapshot(fb.collection(fb.db,'weeks'),s=>{
     weeks=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.id.localeCompare(a.id));loaded=true;err='';
     if(!weeks.find(x=>x.id===wk)&&weeks[0]){wk=weeks[0].id;day=pickDay(wk);watchChecks()}else render();
