@@ -1097,7 +1097,8 @@ function bindCell(){
 }
 /* 관리 화면: 목장 관리 */
 function cellAdminPanel(){
-  const mopt=(sel,excl)=>allM.slice().sort(byName).filter(m=>!excl||!excl.has(m.id)).map(m=>'<option value="'+esc(m.id)+'"'+(m.id===sel?' selected':'')+'>'+esc(m.name)+'</option>').join('');
+  const dupN=n=>allM.filter(x=>x.name===n).length>1;
+  const mopt=(sel,excl)=>allM.slice().sort(byName).filter(m=>!excl||!excl.has(m.id)).map(m=>'<option value="'+esc(m.id)+'"'+(m.id===sel?' selected':'')+'>'+esc(m.name)+(dupN(m.name)?' ('+(m.joinedAt?md(new Date(m.joinedAt))+' 입장 · ':'')+m.id.slice(-4)+')':'')+'</option>').join('');
   let h='<div class="panel"><details id="cellmgr"'+(cEdit||cMsg?' open':'')+'><summary>🏠 목장 관리 · '+allCells.length+'개 목장</summary>'
    +'<p class="mut" style="margin:0">목장을 만들고 목자와 목원을 정합니다. 목자에게는 앱에 ‘목장’ 탭이 생기고, 보고서에 목장·이름·목원 명단이 미리 채워집니다. <a href="#cell">목장보고서 보기 →</a></p>';
   if(cEdit){const inC=new Set(cEdit.members.map(m=>m.k));
@@ -1107,7 +1108,7 @@ function cellAdminPanel(){
      +'<div class="row"><select id="ce_addm" class="gbtn" style="flex:1"><option value="">함대원 추가…</option>'+mopt('',inC)+'</select><button class="gbtn" id="ce_addbtn">추가</button></div>'
      +'<div class="row"><input type="text" id="ce_addn" maxlength="20" placeholder="앱에 없는 목원은 이름만" style="flex:1"><button class="gbtn" id="ce_addnbtn">이름으로 추가</button></div>'
      +'<div class="row"><button class="pbtn" id="ce_save">목장 저장</button><button class="gbtn" id="ce_cancel">취소</button>'+(cEdit.id?'<button class="gbtn" id="ce_del">목장 삭제</button>':'')+'</div></div>';
-  }else h+='<ul class="who">'+allCells.map(c=>'<li><b>'+esc(c.name)+'</b><span class="mut">목자 '+esc(c.leaderName||'-')+' · 목원 '+(c.members||[]).length+'명</span><div class="row"><button class="gbtn" data-cedit="'+esc(c.id)+'">수정</button></div></li>').join('')+'</ul><div class="row"><button class="pbtn" id="ce_new">＋ 새 목장</button></div>';
+  }else h+='<ul class="who">'+allCells.map(c=>'<li><b>'+esc(c.name)+'</b><span class="mut">목자 '+esc(c.leaderName||'-')+' · 목원 '+(c.members||[]).length+'명</span>'+(c.leaderUid&&allM.length&&!allM.some(m=>m.id===c.leaderUid)?'<span style="color:var(--new);font-size:14px;display:block">⚠ 지정된 목자 계정이 명단에 없어요. 수정에서 목자를 다시 골라 주세요.</span>':'')+'<div class="row"><button class="gbtn" data-cedit="'+esc(c.id)+'">수정</button></div></li>').join('')+'</ul><div class="row"><button class="pbtn" id="ce_new">＋ 새 목장</button></div>';
   h+='<p class="msg">'+esc(cMsg)+'</p>'
    +'<h4>보고서를 볼 수 있는 사람</h4><p class="mut" style="margin:0">목사님 외에 모든 목장보고서를 볼 수 있는 사람(예: 양육국장)입니다. 함대원으로 입장한 사람 중에서 고르면, 그 사람 앱에 ‘목장’ 탭이 생깁니다.</p>'
    +'<ul class="who">'+roles.filter(r=>r.role==='viewer').map(r=>'<li style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+esc(r.name||'')+'</span><button class="gbtn" data-rdel="'+esc(r.id)+'" style="min-height:36px;padding:4px 10px">해제</button></li>').join('')+'</ul>'
