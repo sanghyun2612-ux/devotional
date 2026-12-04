@@ -186,6 +186,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 </head>
 <body>
 <div id="splash" role="status" aria-label="1TFTY를 여는 중"><img class="bg" src="splash-bg.jpg" alt="" onerror="this.remove()"><img class="logo" src="logo-white.png" alt=""><span class="name">1TFTY</span><span class="copy">© 2027 1TFTY</span></div>
+<script>try{if(sessionStorage.getItem('quick')){sessionStorage.removeItem('quick');document.getElementById('splash').remove()}}catch(e){}</script>
 <div id="app"></div>
 <noscript><style>#splash{display:none}</style><div class="wrap"><p>이 페이지는 브라우저의 자바스크립트가 켜져 있어야 보입니다.</p></div></noscript>
 
@@ -922,8 +923,8 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04n';
-async function hardReload(){try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
+const APP_VER='2026.12.04o';
+async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(!standalone||!('ontouchstart' in window))return;
@@ -934,7 +935,11 @@ async function hardReload(){try{await Promise.all(['./','index.html'].map(u=>fet
   addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(window.scrollY>0){y0=null;dy=0}
     const d=Math.min(MAX,dy*.5);ind.style.transform='translate(-50%,'+(d-50)+'px) rotate('+(d*3)+'deg)';ind.style.opacity=Math.min(1,d/GO);ind.classList.toggle('ready',d>=GO)},{passive:true});
   addEventListener('touchend',()=>{if(y0==null)return;y0=null;const d=Math.min(MAX,dy*.5);
-    if(d>=GO){busy=true;ind.classList.add('spin');ind.style.transform='translate(-50%,24px)';hardReload()}
+    if(d>=GO){busy=true;ind.classList.add('spin');ind.style.transform='translate(-50%,24px)';
+      (async()=>{let v=null;try{const t=await (await fetch('index.html',{cache:'no-store'})).text(),m=t.match(/const APP_VER='([^']+)'/);v=m&&m[1]}catch(e){}
+        if(v&&v!==APP_VER)return hardReload();
+        try{otDocs=null;noteKey=null;rjImgs={};if(typeof watchRj==='function'&&fb)watchRj();render()}catch(e){}
+        setTimeout(()=>{ind.classList.remove('spin');ind.style.transform='translate(-50%,-50px)';ind.style.opacity=0;busy=false},450)})()}
     else{ind.style.transform='translate(-50%,-50px)';ind.style.opacity=0}},{passive:true});
 })();
 (async()=>{try{const t=await (await fetch('index.html',{cache:'no-store'})).text(),m=t.match(/const APP_VER='([^']+)'/);
