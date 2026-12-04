@@ -141,7 +141,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .hlinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .hlink{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;color:var(--ink);background:var(--card);text-decoration:none;font-weight:500;font-size:15px}
 .hlink svg{width:20px;height:20px}
-.setl{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.setl+.setl{margin-top:14px}
+.setl{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.setl .seg button{padding:8px 12px}.setl+.setl{margin-top:14px}
 .sets .panel{margin-bottom:14px}.sets h3{display:flex;align-items:center;gap:8px}.sets h3 svg{width:20px;height:20px}
 #gate{position:fixed;inset:0;z-index:50;background:#111;color:#fff;overflow-y:auto;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 30px)}
 #gate .bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) blur(2px);opacity:.18;pointer-events:none}
@@ -888,7 +888,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04b';
+const APP_VER='2026.12.04c';
 (async()=>{try{const t=await (await fetch('index.html',{cache:'no-store'})).text(),m=t.match(/const APP_VER='([^']+)'/);
   if(m&&m[1]!==APP_VER&&sessionStorage.getItem('vr')!==m[1]){sessionStorage.setItem('vr',m[1]);await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));location.reload()}}catch(e){}})();
 const hLinks=t=>String(t||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(([l,u])=>l&&/^https?:\/\/\S+$/i.test(u||'')).slice(0,6);
@@ -964,7 +964,7 @@ function renderSettings(){
   if(member||isAdmin)h+='<div class="panel">'+fl(pushPanel(false))+'</div>';
   h+='<div class="panel"><h3>'+ico('sun')+'화면</h3>'
    +'<div class="setl"><span>테마</span>'+seg('th',th,[['auto','기기 설정'],['light','라이트'],['dark','다크']])+'</div>'
-   +'<div class="setl"><span>읽는 글씨 크기</span>'+seg('rs',rs,[['1','보통'],['1.12','크게'],['1.25','아주 크게']])+'</div>'
+   +'<div class="setl"><span>읽는 글씨 크기</span>'+seg('rs',rs,[['0.9','작게'],['1','보통'],['1.12','크게'],['1.25','아주 크게']])+'</div>'
    +'<div class="body" style="margin-top:14px"><p style="margin:0">묵상 글은 이 크기로 보여요.</p></div></div>';
   if(member||isAdmin)h+='<div class="panel">'+(member?'<p style="margin:0 0 12px"><b>'+esc(member.name)+'</b> 님으로 들어와 있어요.</p>':'')+fl(acctPanel())
    +'<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">'+(prov.length?'<button class="gbtn" id="slogout">로그아웃</button>':'<p class="mut" style="margin:0;font-size:14px">비밀번호를 만든 뒤에 로그아웃할 수 있어요. 지금 로그아웃하면 이 기록으로 다시 들어올 수 없어요.</p>')+'</div></div>';
