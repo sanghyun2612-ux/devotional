@@ -19,7 +19,7 @@ if (process.env.TEST === 'true') {
   const targets = reg.length <= 1 ? reg : reg.filter(d => (d.data().at || 0) > now - 30 * 60e3);
   for (const d of targets) {
     for (const token of d.data().tokens || []) {
-      try { await fcm.send({ token, webpush: { notification: { title: '🔔 알림 시험', body: '1TFTY 묵상 알림이 잘 도착했어요!', icon: SITE + 'icon-192.png' }, fcmOptions: { link: SITE } } }); ok++; }
+      try { await fcm.send({ token, webpush: { notification: { title: '🔔 알림 시험', body: '1TFTY 알림이 잘 도착했어요!', icon: SITE + 'icon-192.png' }, fcmOptions: { link: SITE } } }); ok++; }
       catch (e) { fail++; console.log('시험 실패:', e.code || 'unknown'); }
     }
   }
@@ -114,7 +114,7 @@ const add = (uid, key, msg) => { if (sent[key]) return; sent[key] = now; if (!ou
 
 for (const d of qa.docs) {
   const x = d.data();
-  if (x.answer && pref(x.uid, 'answer')) add(x.uid, 'a:' + d.id + ':' + x.answeredAt, { title: '목사님이 질문에 답했어요', body: '묵상 화면에서 답변을 확인해 보세요.', link: SITE });
+  if (x.answer && pref(x.uid, 'answer')) add(x.uid, 'a:' + d.id + ':' + x.answeredAt, { title: '목사님이 질문에 답했어요', body: '묵상 화면에서 답변을 확인해 보세요.', link: SITE + '#devo' });
 }
 for (const d of qq.docs) {
   for (const a of adminUids) if (pref(a, 'question')) add(a, 'q:' + d.id + ':' + a, { title: '새 질문이 들어왔어요', body: nim(d.data().name) + '이 말씀 질문을 남겼어요.', link: SITE + '#admin' });
