@@ -814,7 +814,7 @@ const ICON={
 const ico=k=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[k]+'</svg>';
 function renderHome(){
   const c=homeCfg||{};
-  const head='<header class="top hero"><img class="herobg" src="splash-bg.jpg" alt="" onerror="this.remove()"><div class="wrap">'+tabs()
+  const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg" alt="" onerror="this.remove()"><div class="wrap">'+tabs()
    +'<img class="hlogo" src="logo-white.png" alt="1TFTY"><h1>'+esc(c.title||'1청년함대')+'</h1>'+(c.tagline?'<p class="sub">'+esc(c.tagline)+'</p>':'')+'</div></header>';
   let html='';
   const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,dd=w&&ti>=0&&w.days?w.days[ti]:null;
