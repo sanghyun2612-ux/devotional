@@ -901,7 +901,7 @@ function renderHome(){
   const links=hLinks(c.links);
   if(links.length)html+='<div class="hlinks">'+links.map(([l,u])=>'<a class="hlink" href="'+esc(u)+'" target="_blank" rel="noopener">'+brandIco(linkIco(u))+esc(l)+'</a>').join('')+'</div>';
   if(c.intro)html+='<div class="panel hintro"><h3>'+esc(c.introTitle||'1청년함대를 소개합니다')+'</h3><p class="pre" style="margin:0">'+esc(c.intro)+'</p></div>';
-  const lines=String(c.info||'').split('\n').map(l=>l.trim()).filter(Boolean),isNote=l=>!l.includes('|')&&!/^[\p{Script=Hangul}A-Za-z0-9]/u.test(l),pairs=lines.filter(l=>!isNote(l)).map(l=>l.includes('|')?l.split('|').map(x=>x.trim()):(m=>m?[m[1],m[2]]:[l,''])(l.match(/^(\S+)\s+(.+)$/))),notes=lines.filter(isNote),info=lines;
+  const lines=String(c.info||'').split('\n').map(l=>l.trim()).filter(Boolean),isNote=l=>!l.includes('|')&&!/^[\p{Script=Hangul}A-Za-z0-9]/u.test(l),pairs=lines.filter(l=>!isNote(l)).map(l=>l.replace(/\s*[ㅣ｜│]\s*|\s+[Il]\s+/,'|')).map(l=>l.includes('|')?l.split('|').map(x=>x.trim()):(m=>m?[m[1],m[2]]:[l,''])(l.match(/^(\S+)\s+(.+)$/))),notes=lines.filter(isNote),info=lines;
   if(lines.length)html+='<div class="panel">'+(pairs.length?'<dl class="hinfo">'+pairs.map(([a,b])=>'<dt>'+esc(a)+'</dt>'+(b?'<span class="sep" aria-hidden="true">|</span><dd>'+esc(b)+'</dd>':'<dd style="grid-column:span 2"></dd>')).join('')+'</dl>':'')+(notes.length?'<ul class="hnote"'+(pairs.length?' style="margin-top:14px"':'')+'>'+notes.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+'</div>';
   if(!c.intro&&!info.length&&isAdmin)html+='<div class="panel"><p class="mut" style="margin:0">관리 화면의 ‘첫 화면 · 함대 소개’에서 소개 글과 모임 안내를 넣어 주세요.</p></div>';
   if(!member&&!isAdmin)html+=joinPanel();
@@ -929,7 +929,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.05a';
+const APP_VER='2026.12.05b';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
