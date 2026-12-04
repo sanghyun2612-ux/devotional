@@ -15,7 +15,7 @@
 <meta property="og:description" content="주일 말씀을 월요일부터 금요일까지 함께 곱씹습니다">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&text=1TFTY&display=block" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=block" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <script>try{var t=JSON.parse(localStorage.getItem("theme")),r=JSON.parse(localStorage.getItem("rs"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(r)document.documentElement.style.setProperty("--rs",r)}catch(e){}</script>
 <style>
@@ -28,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR"
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
 .top{background:var(--field);color:var(--fink);padding-top:calc(env(safe-area-inset-top) + 28px);padding-bottom:72px}
 .top.slim{padding-bottom:32px}
+.eyebrow{display:block;font:400 13px/1.2 Montserrat,"Noto Sans KR",sans-serif;letter-spacing:.06em;opacity:.85;margin:0 0 8px}
 .top h1{font:700 clamp(30px,5vw,46px)/1.1 "Gowun Batang",serif;letter-spacing:-.02em;margin:0 0 10px}
 .sub{opacity:.85;margin:0;font-size:15px}
 .hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
@@ -249,7 +250,8 @@ const newPrayers=()=>(member&&user?pubP.filter(p=>pState(p)==='active'&&!expired
 const tabs=()=>{const t=tabOf(),n=newPrayers(),na=t==='devo'?0:newAnswers();return '<nav class="bnav" aria-label="메뉴">'+[['home','#','홈'],['devo','#devo','묵상'],['rj','#rj','리딩지저스'],['pray','#pray','기도'],['habit','#habit','경건']].concat(cellTabOn()?[['cell','#cell','목장']]:[]).map(([k,h,l])=>{const c=k==='pray'?n:k==='devo'?na:k==='cell'&&t!=='cell'?cellBadge():0;return '<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+ico(k)+'<span>'+l+'</span>'+(c?'<span class="n">'+c+'</span>':'')+'</a>'}).join('')+'</nav>'};
 const TABIMG={devo:1,rj:1,pray:1,habit:1,cell:1};
 const tabBg=()=>{const t=tabOf();return TABIMG[t]?'<img class="herobg" src="tab-'+t+'.jpg" alt="" onerror="this.remove()">':''};
-const tabHead=(h,sub)=>'<header class="top slim tphoto">'+tabBg()+'<div class="wrap">'+tabs()+'<h1>'+h+'</h1><p class="sub">'+sub+'</p></div></header>';
+const TABEN={'경건 점검':'Daily Walk','기도제목':'Prayer Request','설정':'Settings','리딩지저스':'Reading Jesus','목장보고서':'Cell Report'};
+const tabHead=(h,sub)=>'<header class="top slim tphoto">'+tabBg()+'<div class="wrap">'+tabs()+(TABEN[h]?'<span class="eyebrow">'+TABEN[h]+'</span>':'')+'<h1>'+h+'</h1><p class="sub">'+sub+'</p></div></header>';
 
 /* ---------- 함대원 화면 ---------- */
 let preview=!!lget('preview',false);
@@ -271,7 +273,7 @@ function joinPanel(){
 }
 function renderDevo(){
   const w=weeks.find(x=>x.id===wk);
-  let head='<header class="top tphoto">'+tabBg()+'<div class="wrap">'+tabs()+'<div class="hrow"><div><h1>1청년함대 평일묵상</h1><p class="sub">주일 말씀을 월요일부터 금요일까지 함께 곱씹습니다</p></div>'
+  let head='<header class="top tphoto">'+tabBg()+'<div class="wrap">'+tabs()+'<div class="hrow"><div><span class="eyebrow">Everyday like Sunday</span><h1>평일묵상</h1><p class="sub">주일 말씀을 월요일부터 금요일까지 함께 곱씹습니다</p></div>'
    +(shownWeeks().length>1?'<select class="wk" id="wk" aria-label="주 선택">'+shownWeeks().map(x=>'<option value="'+esc(x.id)+'"'+(x.id===wk?' selected':'')+'>'+md(new Date(x.id+'T12:00:00'))+' 주일 · '+esc(x.title)+'</option>').join('')+'</select>':'')
    +'</div>';
   if(w)head+='<div class="sermon"><b>'+esc(w.title)+'</b><span>'+esc(w.passage)+' · '+md(new Date(w.id+'T12:00:00'))+' 주일 설교</span></div>'+(w.summary?'<p class="sum">'+esc(w.summary)+'</p>':'');
@@ -926,7 +928,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04u';
+const APP_VER='2026.12.04v';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
