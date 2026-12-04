@@ -120,7 +120,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 body.bn{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .hero{position:relative;overflow:hidden;padding-bottom:40px}.hero .wrap{position:relative}
-.tphoto{position:relative;overflow:hidden}.tphoto>.wrap{position:relative}
+.tphoto{position:relative;overflow:hidden}.tphoto h1{color:#ff7a5c}.tphoto>.wrap{position:relative}
 .herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.28}
 .hlogo{width:min(36vw,150px);height:auto;display:block;margin:6px 0 18px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:16px}
@@ -133,7 +133,6 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .rjbody{margin-top:14px}.rjbody h4{font-size:15px;margin:18px 0 4px}.rjbody h4:first-child{margin-top:0}.rjbody .pre{font-size:calc(16px*var(--rs,1));line-height:1.8}.rjbody .pre+.pre,.rjbody .pre+h4{margin-top:12px}
 .otdays .day{min-height:52px}
 .note{margin-top:14px}.note h3{display:flex;align-items:center;gap:8px}.note h3 svg{width:20px;height:20px}
-.rjc h2{color:var(--acct)}
 .rjc+.rjc{margin-top:14px}.rjc .rbadge{margin-bottom:4px}
 .yt{position:relative;aspect-ratio:16/9;margin-top:14px;border-radius:12px;overflow:hidden;background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rjimgs{display:grid;gap:10px;margin-top:14px}.rjimg{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in;min-height:60px}.rjimg img{display:block;width:100%;height:auto}
@@ -899,7 +898,7 @@ function renderHome(){
   const links=hLinks(c.links);
   if(links.length)html+='<div class="hlinks">'+links.map(([l,u])=>'<a class="hlink" href="'+esc(u)+'" target="_blank" rel="noopener">'+ico(linkIco(u))+esc(l)+'</a>').join('')+'</div>';
   if(c.intro)html+='<div class="panel hintro"><h3>'+esc(c.introTitle||'1청년함대를 소개합니다')+'</h3><p class="pre" style="margin:0">'+esc(c.intro)+'</p></div>';
-  const lines=String(c.info||'').split('\n').map(l=>l.trim()).filter(Boolean),isNote=l=>!l.includes('|')&&!/^[\p{Script=Hangul}A-Za-z0-9]/u.test(l),pairs=lines.filter(l=>!isNote(l)).map(l=>l.split('|').map(x=>x.trim())),notes=lines.filter(isNote),info=lines;
+  const lines=String(c.info||'').split('\n').map(l=>l.trim()).filter(Boolean),isNote=l=>!l.includes('|')&&!/^[\p{Script=Hangul}A-Za-z0-9]/u.test(l),pairs=lines.filter(l=>!isNote(l)).map(l=>l.includes('|')?l.split('|').map(x=>x.trim()):(m=>m?[m[1],m[2]]:[l,''])(l.match(/^(\S+)\s+(.+)$/))),notes=lines.filter(isNote),info=lines;
   if(lines.length)html+='<div class="panel">'+(pairs.length?'<dl class="hinfo">'+pairs.map(([a,b])=>'<dt>'+esc(a)+'</dt><dd>'+esc(b||'')+'</dd>').join('')+'</dl>':'')+(notes.length?'<ul class="hnote"'+(pairs.length?' style="margin-top:14px"':'')+'>'+notes.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+'</div>';
   if(!c.intro&&!info.length&&isAdmin)html+='<div class="panel"><p class="mut" style="margin:0">관리 화면의 ‘첫 화면 · 함대 소개’에서 소개 글과 모임 안내를 넣어 주세요.</p></div>';
   if(!member&&!isAdmin)html+=joinPanel();
@@ -927,7 +926,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04s';
+const APP_VER='2026.12.04t';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
