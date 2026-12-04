@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=block" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<script>try{var t=JSON.parse(localStorage.getItem("theme")),r=JSON.parse(localStorage.getItem("rs"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(r)document.documentElement.style.setProperty("--rs",r)}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem("theme")),r=JSON.parse(localStorage.getItem("rs"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(r)document.documentElement.style.setProperty("--rs",Math.min(r,1.12))}catch(e){}</script>
 <style>
 :root{--bg:#fff;--ink:#111;--mut:#6b6b6b;--field:#111;--fink:#fff;--soft:#f3f3f3;--line:#e2e2e2;--acc:#111;--accink:#fff;--card:#fff;--ok:#111;--btn:#111;--btnink:#fff;--new:#ff6b4a;--acct:#e0471f}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0b0b;--ink:#ededed;--mut:#9a9a9a;--field:#000;--soft:#1c1c1c;--line:#2e2e2e;--acc:#fff;--accink:#111;--card:#141414;--ok:#fff;--btn:#f2f2f2;--btnink:#111;--acct:#ff7a5c}}
@@ -932,7 +932,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.05d';
+const APP_VER='2026.12.05e';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1021,7 +1021,7 @@ async function gateSignup(){
 }
 function renderSettings(){
   const head=tabHead('설정','알림 · 화면 · 계정');
-  const th=lget('theme','auto'),rs=String(lget('rs',1));
+  const th=lget('theme','auto'),rs=String(Math.min(lget('rs',1),1.12));
   const seg=(attr,cur,opts)=>'<div class="seg">'+opts.map(([v,l])=>'<button data-'+attr+'="'+v+'" class="'+(cur===v?'on off':'')+'" aria-pressed="'+(cur===v)+'">'+l+'</button>').join('')+'</div>';
   const fl=h=>h.replace(/<h3( id="\w+")?>(🔔|👤|🔐) /,(x,id,e)=>'<h3'+(id||'')+'>'+ico(e==='🔔'?'bell':'user'));
   const prov=user?(user.providerData||[]).map(x=>x.providerId):[];
@@ -1029,7 +1029,7 @@ function renderSettings(){
   if(member||isAdmin)h+='<div class="panel">'+fl(pushPanel(false))+'</div>';
   h+='<div class="panel"><h3>'+ico('sun')+'화면</h3>'
    +'<div class="setl"><span>테마</span>'+seg('th',th,[['auto','기기 설정'],['light','라이트'],['dark','다크']])+'</div>'
-   +'<div class="setl"><span>읽는 글씨 크기</span>'+seg('rs',rs,[['0.9','작게'],['1','보통'],['1.12','크게'],['1.25','아주 크게']])+'</div>'
+   +'<div class="setl"><span>읽는 글씨 크기</span>'+seg('rs',rs,[['0.8','아주 작게'],['0.9','작게'],['1','크게'],['1.12','아주 크게']])+'</div>'
    +'<div class="body" style="margin-top:14px"><p style="margin:0">묵상 글은 이 크기로 보여요.</p></div></div>';
   const ic=lget('icon','dark'),ilink=location.origin+location.pathname+'?icon='+ic+'&install=1';
   h+='<div class="panel"><h3>'+ico('sun')+'앱 아이콘</h3>'
