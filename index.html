@@ -19,9 +19,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <script>try{var t=JSON.parse(localStorage.getItem("theme")),r=JSON.parse(localStorage.getItem("rs"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(r)document.documentElement.style.setProperty("--rs",r)}catch(e){}</script>
 <style>
-:root{--bg:#fff;--ink:#111;--mut:#6b6b6b;--field:#111;--fink:#fff;--soft:#f3f3f3;--line:#e2e2e2;--acc:#111;--accink:#fff;--card:#fff;--ok:#111;--btn:#111;--btnink:#fff;--new:#ff6b4a}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0b0b;--ink:#ededed;--mut:#9a9a9a;--field:#000;--soft:#1c1c1c;--line:#2e2e2e;--acc:#fff;--accink:#111;--card:#141414;--ok:#fff;--btn:#f2f2f2;--btnink:#111}}
-:root[data-theme=dark]{--bg:#0b0b0b;--ink:#ededed;--mut:#9a9a9a;--field:#000;--soft:#1c1c1c;--line:#2e2e2e;--acc:#fff;--accink:#111;--card:#141414;--ok:#fff;--btn:#f2f2f2;--btnink:#111}
+:root{--bg:#fff;--ink:#111;--mut:#6b6b6b;--field:#111;--fink:#fff;--soft:#f3f3f3;--line:#e2e2e2;--acc:#111;--accink:#fff;--card:#fff;--ok:#111;--btn:#111;--btnink:#fff;--new:#ff6b4a;--acct:#e0471f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0b0b;--ink:#ededed;--mut:#9a9a9a;--field:#000;--soft:#1c1c1c;--line:#2e2e2e;--acc:#fff;--accink:#111;--card:#141414;--ok:#fff;--btn:#f2f2f2;--btnink:#111;--acct:#ff7a5c}}
+:root[data-theme=dark]{--bg:#0b0b0b;--ink:#ededed;--mut:#9a9a9a;--field:#000;--soft:#1c1c1c;--line:#2e2e2e;--acc:#fff;--accink:#111;--card:#141414;--ok:#fff;--btn:#f2f2f2;--btnink:#111;--acct:#ff7a5c}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:hidden}
@@ -127,7 +127,8 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .hcard{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);text-decoration:none}
 .hic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
 .hnote{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.7;color:var(--mut)}.hnote li+li{margin-top:4px}
-.hinfo{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}.hinfo dt{font-weight:700}.hinfo dd{margin:0;color:var(--mut)}
+.hinfo{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}.hinfo dt{font-weight:700;color:var(--acct)}
+.hintro h3{color:var(--acct)}.hinfo dd{margin:0;color:var(--mut)}
 .rjseg{margin:0 0 12px}
 .rjdays{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px}.rjdays .day{min-height:78px}.rjdays .day .d{font-size:20px}.rjdays .ck{font-size:11px}
 .rjbody{margin-top:14px}.rjbody h4{font-size:15px;margin:18px 0 4px}.rjbody h4:first-child{margin-top:0}.rjbody .pre{font-size:calc(16px*var(--rs,1));line-height:1.8}.rjbody .pre+.pre,.rjbody .pre+h4{margin-top:12px}
@@ -146,7 +147,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .motto .my{display:inline-block;font-size:12px;letter-spacing:.12em;color:var(--mut);margin-bottom:10px}
 .motto{padding:18px 16px 16px}.motto .my{margin-bottom:6px}
 .motto .mt{font:700 17px/1.5 "Noto Sans KR",sans-serif;margin:0}
-.motto .acc{font-style:normal;color:var(--new);letter-spacing:.06em}
+.motto .acc{font-style:normal;color:var(--acct);letter-spacing:.06em}
 .motto .ms{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--ink);opacity:.85}
 .motto .mr{margin:6px 0 0;font-size:12px;color:var(--mut)}
 .hlinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -897,7 +898,7 @@ function renderHome(){
    +'</div>';
   const links=hLinks(c.links);
   if(links.length)html+='<div class="hlinks">'+links.map(([l,u])=>'<a class="hlink" href="'+esc(u)+'" target="_blank" rel="noopener">'+ico(linkIco(u))+esc(l)+'</a>').join('')+'</div>';
-  if(c.intro)html+='<div class="panel"><h3>'+esc(c.introTitle||'1청년함대를 소개합니다')+'</h3><p class="pre" style="margin:0">'+esc(c.intro)+'</p></div>';
+  if(c.intro)html+='<div class="panel hintro"><h3>'+esc(c.introTitle||'1청년함대를 소개합니다')+'</h3><p class="pre" style="margin:0">'+esc(c.intro)+'</p></div>';
   const lines=String(c.info||'').split('\n').map(l=>l.trim()).filter(Boolean),isNote=l=>!l.includes('|')&&!/^[\p{Script=Hangul}A-Za-z0-9]/u.test(l),pairs=lines.filter(l=>!isNote(l)).map(l=>l.split('|').map(x=>x.trim())),notes=lines.filter(isNote),info=lines;
   if(lines.length)html+='<div class="panel">'+(pairs.length?'<dl class="hinfo">'+pairs.map(([a,b])=>'<dt>'+esc(a)+'</dt><dd>'+esc(b||'')+'</dd>').join('')+'</dl>':'')+(notes.length?'<ul class="hnote"'+(pairs.length?' style="margin-top:14px"':'')+'>'+notes.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+'</div>';
   if(!c.intro&&!info.length&&isAdmin)html+='<div class="panel"><p class="mut" style="margin:0">관리 화면의 ‘첫 화면 · 함대 소개’에서 소개 글과 모임 안내를 넣어 주세요.</p></div>';
@@ -926,7 +927,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04p';
+const APP_VER='2026.12.04q';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
