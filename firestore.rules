@@ -153,6 +153,21 @@ service cloud.firestore {
         && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
     }
 
+    // 리딩지저스 묵상노트: 기본은 본인만, '함대원에게도 보이기'를 고른 글만 함대원이 읽기 (목사님도 비공개 글은 볼 수 없음)
+    match /notes/{id} {
+      allow read: if signedIn() && (resource == null || resource.data.uid == request.auth.uid
+        || (resource.data.public == true && (isMember() || isAdmin())));
+      allow create, update: if isMember()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.key + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','key','text','public','at'])
+        && request.resource.data.key is string && request.resource.data.key.size() <= 60
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && request.resource.data.public is bool;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
     // 목장보고서 열람 권한(양육국장 등): 목사님만 지정, 본인은 자기 것만 확인
     match /roles/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);

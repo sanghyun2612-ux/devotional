@@ -132,6 +132,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .rjdays{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px}.rjdays .day{min-height:78px}.rjdays .day .d{font-size:20px}.rjdays .ck{font-size:11px}
 .rjbody{margin-top:14px}.rjbody h4{font-size:15px;margin:18px 0 4px}.rjbody h4:first-child{margin-top:0}.rjbody .pre{font-size:calc(16px*var(--rs,1));line-height:1.8}.rjbody .pre+.pre,.rjbody .pre+h4{margin-top:12px}
 .otdays .day{min-height:52px}
+.note{margin-top:14px}.note h3{display:flex;align-items:center;gap:8px}.note h3 svg{width:20px;height:20px}
 .rjc+.rjc{margin-top:14px}.rjc .rbadge{margin-bottom:4px}
 .yt{position:relative;aspect-ratio:16/9;margin-top:14px;border-radius:12px;overflow:hidden;background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rjimgs{display:grid;gap:10px;margin-top:14px}.rjimg{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in;min-height:60px}.rjimg img{display:block;width:100%;height:auto}
@@ -843,6 +844,7 @@ const ICON={
   rj:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M10 13l4 2.5-4 2.5z"/>',
   pray:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   habit:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   play:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>',
   insta:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>',
@@ -896,7 +898,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04j';
+const APP_VER='2026.12.04k';
 async function hardReload(){try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1049,10 +1051,10 @@ function renderRj(){
   const d=docOf(rjDay);
   if(locked(rjDay))html+='<article class="page empty"><h2>🔒 '+md(addDays(mon,rjDay))+' '+RJD[rjDay]+'요일에 열려요</h2><p class="mut">통독 자료는 그날이 되면 열립니다.</p></article>';
   else if(!d||!(d.items||[]).length)html+='<article class="page empty"><p class="mut" style="margin:0">'+md(addDays(mon,rjDay))+' '+RJD[rjDay]+'요일 자료가 아직 없습니다.</p></article>';
-  else html+=d.items.map(rjItem).join('');
+  else html+=d.items.map(rjItem).join('')+noteBox(d.id);
   if(rjBox)html+='<div class="zoom" id="zoom" role="dialog" aria-label="사진 크게 보기"><button class="tbtn" id="zoomx">닫기 ✕</button><img src="'+rjBox+'" alt=""></div>';
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
-  bindRead();
+  bindRead();bindNote();
   const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-rjt]').forEach(b=>b.onclick=()=>{rjT=b.dataset.rjt;render()});
   document.querySelectorAll('[data-rjd]').forEach(b=>b.onclick=()=>{rjDay=+b.dataset.rjd;render()});
@@ -1060,6 +1062,38 @@ function renderRj(){
   $('rjnext').onclick=()=>{rjOff++;rjDay=0;watchRj();render()};
   document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{const s=rjImgs[b.dataset.zoom];if(s&&s.length>4){rjBox=s;render()}});
   if($('zoomx'))$('zoomx').onclick=()=>{rjBox=null;render()};
+}
+/* 묵상노트: 기본은 나만, 고르면 함대원에게도 */
+let noteKey=null, noteMine=undefined, notePub=[], noteUnsub=null, noteMsg='';
+function noteWatch(key){
+  if(noteKey===key||!fb||!user)return;noteKey=key;noteMine=undefined;notePub=[];noteMsg='';
+  if(noteUnsub){noteUnsub();noteUnsub=null}
+  fb.getDoc(fb.doc(fb.db,'notes',key+'_'+user.uid)).then(d=>{if(noteKey===key){noteMine=d.exists()?d.data():null;render()}}).catch(()=>{noteMine=null;render()});
+  noteUnsub=fb.onSnapshot(fb.query(fb.collection(fb.db,'notes'),fb.where('key','==',key),fb.where('public','==',true)),q=>{if(noteKey===key){notePub=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.at||0)-(b.at||0));render()}},()=>{});
+}
+function noteBox(key){
+  noteWatch(key);
+  const m=noteMine,pubs=notePub;
+  let h='<div class="panel note"><h3>'+ico('pen')+'묵상노트</h3>';
+  if(!member)h+='<p class="mut" style="margin:0;font-size:14px">함대원으로 들어오면 묵상노트를 쓸 수 있어요.</p>';
+  else if(m===undefined)h+='<p class="mut" style="margin:0">불러오는 중…</p>';
+  else h+='<textarea id="nt_text_'+key+'" data-keep rows="4" maxlength="2000" placeholder="오늘 붙든 말씀, 깨달은 것, 기도…">'+esc(m?m.text:'')+'</textarea>'
+    +'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="nt_pub_'+key+'" data-keep'+(m&&m.public?' checked':'')+' style="width:20px;height:20px"> 함대원에게도 보이기</label>'
+    +'<p class="mut" style="margin:2px 0 0;font-size:13px">체크하지 않으면 나만 볼 수 있어요. 목사님도 볼 수 없습니다.</p>'
+    +'<div class="row"><button class="pbtn" id="nt_save">저장</button>'+(m?'<button class="gbtn" id="nt_del">지우기</button>':'')+'</div><p class="msg">'+esc(noteMsg)+'</p>';
+  if(pubs.length)h+='<h4 style="margin:18px 0 6px;font-size:15px">함께 나눈 묵상 <span class="mut">'+pubs.length+'</span></h4><ul class="who">'+pubs.map(n=>'<li><b>'+esc(n.name)+(user&&n.uid===user.uid?' (나)':'')+'</b><q>'+esc(n.text)+'</q>'+(isAdmin&&user&&n.uid!==user.uid?'<div class="row" style="margin-top:4px"><button class="gbtn" data-ntdel="'+esc(n.id)+'" style="min-height:32px;padding:2px 10px;font-size:13px">이 글 내리기</button></div>':'')+'</li>').join('')+'</ul>';
+  return h+'</div>';
+}
+function bindNote(){
+  const $=id=>document.getElementById(id),key=noteKey;if(!key)return;
+  if($('nt_save'))$('nt_save').onclick=async()=>{const text=$('nt_text_'+key).value.trim(),pub=$('nt_pub_'+key).checked;
+    if(!text){noteMsg='내용을 적어 주세요.';return render()}
+    const v={uid:user.uid,name:member.name,key,text:text.slice(0,2000),public:!!pub,at:Date.now()};
+    try{await fb.setDoc(fb.doc(fb.db,'notes',key+'_'+user.uid),v);noteMine=v;['nt_text_','nt_pub_'].forEach(i=>{const el=$(i+key);if(el)delete el.dataset.dirty});noteMsg=pub?'저장했어요. 함대원에게도 보입니다.':'저장했어요. 나만 볼 수 있어요.'}
+    catch(e){noteMsg='저장하지 못했습니다: '+(e.code||'')+(e.code==='permission-denied'?' (보안 규칙에 묵상노트 부분을 넣었는지 확인해 주세요)':'')}render()};
+  if($('nt_del'))$('nt_del').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 지워집니다';return}
+    try{await fb.deleteDoc(fb.doc(fb.db,'notes',key+'_'+user.uid));noteMine=null;const t=$('nt_text_'+key);if(t){t.value='';delete t.dataset.dirty}const c=$('nt_pub_'+key);if(c){c.checked=false;delete c.dataset.dirty}noteMsg='지웠습니다.'}catch(err){noteMsg='지우지 못했습니다: '+(err.code||'')}render()};
+  document.querySelectorAll('[data-ntdel]').forEach(b=>b.onclick=async()=>{try{await fb.deleteDoc(fb.doc(fb.db,'notes',b.dataset.ntdel));noteMsg='내렸습니다.'}catch(e){noteMsg='내리지 못했습니다: '+(e.code||'')}render()});
 }
 /* 구약: 책 → 주차 → 개관·1~6일차·나눔지 */
 const OT_BOOKS='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기'.split(' ');
@@ -1085,10 +1119,11 @@ function renderOt(head,ts,pre){
    +'<select id="otwk" class="gbtn" aria-label="주차 선택">'+wks.map(x=>'<option value="'+x.wk+'"'+(x===d?' selected':'')+'>'+x.wk+'주차'+(x.title?' · '+esc(x.title):'')+'</option>').join('')+'</select></div>';
   html+='<nav class="days rjdays otdays" style="grid-template-columns:repeat('+slots.length+',minmax(0,1fr));margin-top:0">'+slots.map(k=>'<button class="day'+(k===slot?' on':'')+'" data-ots="'+k+'"><span class="d" style="font-size:'+(k.length>2||k==='o'||k==='s'?'15':'18')+'px">'+slotName(k)+'</span></button>').join('')+'</nav>';
   html+=(d.items||[]).filter(x=>slotOf(x)===slot).map(rjItem).join('');
+  if(/^d\d+$/.test(slot))html+=noteBox(d.id+'_'+slot);
   if(isAdmin)html+='<div class="row"><button class="gbtn" id="otdel">이 주차 지우기 (관리자)</button></div><p class="msg">'+esc(otMsg)+'</p>';
   if(rjBox)html+='<div class="zoom" id="zoom" role="dialog" aria-label="사진 크게 보기"><button class="tbtn" id="zoomx">닫기 ✕</button><img src="'+rjBox+'" alt=""></div>';
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
-  bindRead();
+  bindRead();bindNote();
   const $=id=>document.getElementById(id),go=o=>{otSel={...otSel,...o};lset('otSel',otSel);render();window.scrollTo({top:0,behavior:'smooth'})};
   document.querySelectorAll('[data-rjt]').forEach(b=>b.onclick=()=>{rjT=b.dataset.rjt;render()});
   $('otbook').onchange=e=>go({book:e.target.value,wk:null,slot:null});
