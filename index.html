@@ -168,6 +168,8 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 #gate .gbtn{color:#ddd;border-color:#4a4a4a}
 #gate .msg{color:#ffb4a3}
 #gate .gfoot{text-align:center;margin-top:22px;font-size:13px}#gate .gfoot a,#gate .lnk{color:#a8a8a8;background:none;border:0;text-decoration:underline;cursor:pointer;font-size:13px;padding:6px}
+.pvbar{position:sticky;top:0;z-index:45;background:var(--new);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
+.pvbar button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;min-height:32px;cursor:pointer}
 #ptr{position:fixed;top:env(safe-area-inset-top);left:50%;z-index:60;width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50px);opacity:0;pointer-events:none;transition:opacity .15s}
 #ptr.ready{color:var(--new)}#ptr.spin svg{animation:ptrs .8s linear infinite}@keyframes ptrs{to{transform:rotate(360deg)}}
 #splash{position:fixed;inset:0;z-index:100;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s}
@@ -248,7 +250,15 @@ const tabBg=()=>{const t=tabOf();return TABIMG[t]?'<img class="herobg" src="tab-
 const tabHead=(h,sub)=>'<header class="top slim tphoto">'+tabBg()+'<div class="wrap">'+tabs()+'<h1>'+h+'</h1><p class="sub">'+sub+'</p></div></header>';
 
 /* ---------- 함대원 화면 ---------- */
-function renderRead(){keep(()=>{const t=tabOf();({habit:renderHabit,pray:renderPray,cell:renderCell,rj:renderRj,devo:renderDevo,home:renderHome,settings:renderSettings})[t]()})}
+let preview=!!lget('preview',false);
+function renderRead(){const realA=isAdmin,realM=member,pv=preview&&realA&&tabOf()!=='settings';
+  if(pv){isAdmin=false;if(!member)member={name:'미리보기'}}
+  try{keep(()=>{const t=tabOf();({habit:renderHabit,pray:renderPray,cell:renderCell,rj:renderRj,devo:renderDevo,home:renderHome,settings:renderSettings})[t]()})}
+  finally{isAdmin=realA;member=realM}
+  if(pv&&app.firstChild)app.insertAdjacentHTML('afterbegin','<div class="pvbar">👀 함대원 화면으로 보는 중 <button id="pvoff">관리자 화면으로</button></div>');
+  const b=document.getElementById('pvoff');if(b)b.onclick=()=>{preview=false;lset('preview',false);render()};
+  document.body.classList.toggle('pv',pv);
+}
 function joinPanel(){
   return '<div class="panel"><h3>함께 묵상하기</h3><p class="mut" style="margin:0">처음이면 이름·입장 코드·개인 비밀번호를 넣어 주세요. 다른 기기에서도 <b>같은 이름과 개인 비밀번호</b>로 들어오면 내 기록이 그대로 이어집니다.</p>'
    +'<label for="jname">이름</label><input type="text" id="jname" data-keep maxlength="20" autocomplete="username" placeholder="예: 김은혜">'
@@ -912,7 +922,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04m';
+const APP_VER='2026.12.04n';
 async function hardReload(){try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1006,12 +1016,14 @@ function renderSettings(){
    +'<div class="body" style="margin-top:14px"><p style="margin:0">묵상 글은 이 크기로 보여요.</p></div></div>';
   if(member||isAdmin)h+='<div class="panel">'+(member?'<p style="margin:0 0 12px"><b>'+esc(member.name)+'</b> 님으로 들어와 있어요.</p>':'')+fl(acctPanel())
    +'<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">'+(prov.length?'<button class="gbtn" id="slogout">로그아웃</button>':'<p class="mut" style="margin:0;font-size:14px">비밀번호를 만든 뒤에 로그아웃할 수 있어요. 지금 로그아웃하면 이 기록으로 다시 들어올 수 없어요.</p>')+'</div></div>';
+  if(isAdmin)h+='<div class="panel"><h3>'+ico('user')+'관리자</h3><div class="setl"><span>함대원 화면으로 보기</span>'+seg('pv',preview?'1':'0',[['0','끄기'],['1','켜기']])+'</div><p class="mut" style="margin:8px 0 0;font-size:14px">켜면 홈과 각 탭이 일반 함대원에게 보이는 모습으로 나와요(잠긴 요일, 숨긴 리딩지저스 등). 미리보기 중에는 글을 저장하지 마세요.</p></div>';
   h+='<div class="panel"><h3>'+ico('info')+'앱 정보</h3><p class="mut" style="margin:0">1TFTY · 버전 '+APP_VER+'</p><p class="mut" style="margin:6px 0 0;font-size:14px">새 기능이 안 보이면 아래 버튼을 눌러 주세요.</p>'
    +'<div class="row"><button class="gbtn" id="sreload">최신 버전으로 새로고침</button>'+(window.TFTYInstall?'<button class="gbtn" id="sinst">홈 화면에 추가하는 법</button>':'')+'</div></div></div>';
   app.innerHTML=head+'<div class="wrap one">'+h+'</div>'+foot();
   bindRead();
   const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const t=b.dataset.th;lset('theme',t);const r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;render()});
+  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{preview=b.dataset.pv==='1';lset('preview',preview);if(preview)location.hash='#';else render()});
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{lset('rs',+b.dataset.rs);document.documentElement.style.setProperty('--rs',b.dataset.rs);render()});
   if($('sreload'))$('sreload').onclick=()=>{$('sreload').textContent='불러오는 중…';hardReload()};
   if($('sinst'))$('sinst').onclick=()=>window.TFTYInstall.open();
