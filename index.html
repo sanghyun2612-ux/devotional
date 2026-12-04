@@ -123,6 +123,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .hero{position:relative;overflow:hidden;padding-bottom:40px}.hero .wrap{position:relative}
 .tphoto{position:relative;overflow:hidden}.tphoto h1{color:#ff7a5c}.tphoto>.wrap{position:relative}
 .herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.28}
+.hero h1.lat{font:300 clamp(30px,8vw,44px)/1.1 Jost,sans-serif;letter-spacing:.22em;margin-right:-.22em}
 .hlogo{width:min(36vw,150px);height:auto;display:block;margin:6px 0 18px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:16px}
 .hcard{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);text-decoration:none}
@@ -886,7 +887,7 @@ function mottoHtml(t){const L=String(t).split('\n').map(x=>x.trim()).filter(Bool
 function renderHome(){
   const c=homeCfg||{};
   const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+(member||isAdmin?'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a>':'')
-   +'<img class="hlogo" src="logo-white.png" alt="1TFTY"><h1>'+esc(c.title||'1청년함대')+'</h1>'+(c.tagline?'<p class="sub">'+esc(c.tagline)+'</p>':'')+'</div></header>';
+   +'<img class="hlogo" src="logo-white.png" alt="1TFTY"><h1'+(/\p{Script=Hangul}/u.test(c.title||'1청년함대')?'':' class="lat"')+'>'+esc(c.title||'1청년함대')+'</h1>'+(c.tagline?'<p class="sub">'+esc(c.tagline)+'</p>':'')+'</div></header>';
   let html=c.motto?'<div class="motto">'+(c.mottoYear?'<span class="my">'+esc(c.mottoYear)+'</span>':'')+mottoHtml(c.motto)+(c.mottoRef?'<p class="mr">'+esc(c.mottoRef)+'</p>':'')+'</div>':'';
   const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,dd=w&&ti>=0&&w.days?w.days[ti]:null;
   const rjt=rjOff===0?rjDocs.filter(x=>x.date===iso(new Date())&&rjShown().includes(x.t)):[];
@@ -928,7 +929,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04y';
+const APP_VER='2026.12.04z';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
