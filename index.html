@@ -220,7 +220,8 @@ const WD=[0,1,2,3,4],ALL7=[0,1,2,3,4,5,6];
 const DEF_ITEMS=[{id:'w',label:'말씀 묵상',days:WD,devo:true},{id:'p',label:'기도 10분',days:[0,1,2,3,4,5]},{id:'a',label:'오늘의 한 걸음',days:WD},{id:'t',label:'감사 한 가지',days:ALL7},{id:'c',label:'함대원 한 명 위해 기도',days:WD},{id:'s',label:'주일 준비하기',days:[5]},{id:'u',label:'주일예배',days:[6]}];
 const DEF_SAT='내일 예배에서 부어주실 은혜를 사모하며 잠시 기도하고, 늦지 않게 잠자리에 들어요. 내일 아침의 나를 위한 선택입니다!';
 let satNote='', myChecks=[];
-const hItems=()=>(habitItems&&habitItems.length?habitItems:DEF_ITEMS);
+const hItemsAll=()=>(habitItems&&habitItems.length?habitItems:DEF_ITEMS);
+const hItems=()=>hItemsAll().filter(it=>!it.rj||(rjCfg&&rjCfg.open));
 const onDay=(it,i)=>!Array.isArray(it.days)||it.days.includes(i);
 const isDevo=it=>it.devo||it.id==='w';
 const devoDone=d=>myChecks.some(c=>c.week&&c.day&&iso(addDays(c.week,c.day))===d);
@@ -690,10 +691,10 @@ function renderAdmin0(){
      +rjAdminPanel()
      +cellAdminPanel()
      +'<div class="panel"><h3>경건 점검표 항목</h3><p class="mut" style="margin:0">함대원 점검표에 보이는 항목입니다(최대 8개). 요일을 눌러 그 항목이 보일 날을 정합니다. 이름을 비우고 저장하면 그 항목이 빠집니다. 함대원 개인의 체크 기록은 목사님께도 보이지 않습니다.</p>'
-     +(hEdit||hItems()).map(it=>'<div class="dayed" style="padding:12px"><input type="text" data-keep id="hl_'+esc(it.id)+'" value="'+esc(it.label)+'" maxlength="20" placeholder="항목 이름">'
+     +(hEdit||hItemsAll()).map(it=>'<div class="dayed" style="padding:12px"><input type="text" data-keep id="hl_'+esc(it.id)+'" value="'+esc(it.label)+'" maxlength="20" placeholder="항목 이름">'
        +'<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px">'+DN7.map((n,i)=>{const on=onDay(it,i);return '<button class="'+(on?'pbtn':'gbtn')+'" style="padding:6px 0;min-height:40px" data-hday="'+esc(it.id)+'" data-i="'+i+'" aria-pressed="'+on+'">'+n+'</button>'}).join('')+'</div>'
-       +(isDevo(it)?'<p class="mut" style="margin:6px 0 0">묵상 탭의 ‘묵상 완료’와 자동으로 연결됩니다.</p>':'')+'</div>').join('')
-     +'<div class="row"><button class="gbtn" id="hadd"'+((hEdit||hItems()).length>=8?' disabled':'')+'>＋ 항목 추가</button></div>'
+       +(isDevo(it)?'<p class="mut" style="margin:6px 0 0">묵상 탭의 ‘묵상 완료’와 자동으로 연결됩니다.</p>':'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0 0;font-size:14px"><input type="checkbox" data-hrj="'+esc(it.id)+'"'+(it.rj?' checked':'')+' style="width:18px;height:18px"> 리딩지저스를 연 뒤에만 보이기</label>')+'</div>').join('')
+     +'<div class="row"><button class="gbtn" id="hadd"'+((hEdit||hItemsAll()).length>=8?' disabled':'')+'>＋ 항목 추가</button>'+((hEdit||hItemsAll()).some(x=>x.rj)?'':'<button class="gbtn" id="haddrj"'+((hEdit||hItemsAll()).length>=8?' disabled':'')+'>＋ 리딩지저스 항목</button>')+'</div>'
      +'<label for="hsat">토요일 안내 문구</label><textarea id="hsat" data-keep rows="3" maxlength="300">'+esc(satNote||DEF_SAT)+'</textarea>'
      +'<div class="row"><button class="pbtn" id="hitems">점검표 저장</button></div></div>'
      +'<div class="panel"><h3>💾 백업</h3><p class="mut" style="margin:0">묵상 본문, 질문·답변, 기도제목, 함대원 명단, 묵상 체크·나눔, 앱 설정을 파일 하나(JSON)로 내려받습니다. 입장 코드, 알림 기기 정보, 각자의 경건 점검 기록(본인만 보는 것)은 넣지 않습니다. 한 달에 한 번쯤 컴퓨터에서 받아 두시길 권해요.</p><div class="row"><button class="gbtn" id="backup">백업 내려받기</button></div></div>'
@@ -720,11 +721,13 @@ function renderAdmin0(){
     $('pcsave').onclick=async()=>{const v={};for(const k of Object.keys(DEF_PC)){const n=Math.round(+$('pc_'+k).value);if(!(n>=1&&n<=3650)){adminMsg='기간은 1~3650일 사이 숫자로 넣어 주세요.';return renderAdmin()}v[k]=n}
       if(!(v.pastDays<v.hideDays&&v.hideDays<v.deleteDays&&v.answeredDays<v.deleteDays)){adminMsg='‘지난 기도제목’ < ‘자동으로 내리기’ < ‘완전 삭제’ 순서가 되게 넣어 주세요.';return renderAdmin()}
       try{await fb.setDoc(fb.doc(fb.db,'config','prayers'),v);prayCfgDoc=v;Object.keys(DEF_PC).forEach(k=>delete $('pc_'+k).dataset.dirty);adminMsg='정리 기간을 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
-    const cloneItems=()=>(hEdit||hItems()).map(x=>({...x,days:Array.isArray(x.days)?x.days.slice():ALL7.slice()}));
+    const cloneItems=()=>(hEdit||hItemsAll()).map(x=>({...x,days:Array.isArray(x.days)?x.days.slice():ALL7.slice()}));
+    if($('haddrj'))$('haddrj').onclick=()=>{hEdit=cloneItems();if(hEdit.length<8)hEdit.push({id:'rj',label:'리딩지저스 통독',days:[0,1,2,3,4,5],rj:true});renderAdmin()};
+    document.querySelectorAll('[data-hrj]').forEach(c=>c.onchange=()=>{hEdit=cloneItems();const it=hEdit.find(x=>x.id===c.dataset.hrj);if(it){if(c.checked)it.rj=true;else delete it.rj}renderAdmin()});
     $('hadd').onclick=()=>{hEdit=cloneItems();if(hEdit.length<8)hEdit.push({id:'h'+Date.now().toString(36),label:'',days:ALL7.slice()});renderAdmin()};
     document.querySelectorAll('[data-hday]').forEach(b=>b.onclick=()=>{hEdit=cloneItems();const it=hEdit.find(x=>x.id===b.dataset.hday),i=+b.dataset.i;if(!it)return;
       it.days=it.days.includes(i)?it.days.filter(x=>x!==i):it.days.concat(i).sort();renderAdmin()});
-    $('hitems').onclick=async()=>{const src=hEdit||hItems(),list=src.map(it=>{const el=$('hl_'+it.id),o={id:it.id,label:(el?el.value:it.label).trim().slice(0,20),days:Array.isArray(it.days)?it.days:ALL7};if(isDevo(it))o.devo=true;return o}).filter(x=>x.label&&x.days.length);
+    $('hitems').onclick=async()=>{const src=hEdit||hItemsAll(),list=src.map(it=>{const el=$('hl_'+it.id),o={id:it.id,label:(el?el.value:it.label).trim().slice(0,20),days:Array.isArray(it.days)?it.days:ALL7};if(isDevo(it))o.devo=true;if(it.rj)o.rj=true;return o}).filter(x=>x.label&&x.days.length);
       if(!list.length){adminMsg='항목을 하나 이상 넣어 주세요.';return renderAdmin()}
       const sat=($('hsat').value||'').trim().slice(0,300);
       try{await fb.setDoc(fb.doc(fb.db,'config','habits'),{items:list,satNote:sat});src.forEach(it=>{const el=$('hl_'+it.id);if(el)delete el.dataset.dirty});delete $('hsat').dataset.dirty;hEdit=null;habitItems=list;satNote=sat;adminMsg='점검표 항목을 저장했습니다.'}catch(e){adminMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
@@ -923,7 +926,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04o';
+const APP_VER='2026.12.04p';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
