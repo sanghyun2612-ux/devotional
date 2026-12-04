@@ -130,6 +130,8 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .hinfo{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}.hinfo dt{font-weight:700}.hinfo dd{margin:0;color:var(--mut)}
 .rjseg{margin:0 0 12px}
 .rjdays{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px}.rjdays .day{min-height:78px}.rjdays .day .d{font-size:20px}.rjdays .ck{font-size:11px}
+.rjbody{margin-top:14px}.rjbody h4{font-size:15px;margin:18px 0 4px}.rjbody h4:first-child{margin-top:0}.rjbody .pre{font-size:calc(16px*var(--rs,1));line-height:1.8}.rjbody .pre+.pre,.rjbody .pre+h4{margin-top:12px}
+.otdays .day{min-height:52px}
 .rjc+.rjc{margin-top:14px}.rjc .rbadge{margin-bottom:4px}
 .yt{position:relative;aspect-ratio:16/9;margin-top:14px;border-radius:12px;overflow:hidden;background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rjimgs{display:grid;gap:10px;margin-top:14px}.rjimg{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in;min-height:60px}.rjimg img{display:block;width:100%;height:auto}
@@ -862,7 +864,7 @@ function renderHome(){
   const card=(href,k,label,title,sub)=>'<a class="hcard" href="'+href+'"><span class="hic">'+ico(k)+'</span><span><span class="mut" style="display:block;font-size:13px">'+label+'</span><b>'+title+'</b>'+(sub?'<span class="mut" style="display:block;font-size:13px">'+sub+'</span>':'')+'</span></a>';
   html+='<div class="hcards">'
    +card('#devo','devo','오늘의 묵상',dd&&dd.title?esc(dd.title):w?esc(w.title):'이번 주 묵상',dd&&dd.ref?esc(dd.ref):w?esc(w.passage||''):'')
-   +card('#rj','rj','오늘의 리딩지저스',rjt.length?esc(rjt[0].items&&rjt[0].items[0]&&(rjt[0].items[0].title||rjt[0].items[0].range)||'오늘 읽을 말씀'):'통독 자료 보기',rjt.length&&rjt[0].items&&rjt[0].items[0]&&rjt[0].items[0].range&&rjt[0].items[0].title?esc(rjt[0].items[0].range):'')
+   +(!rjOpen()&&!isAdmin?'':card('#rj','rj','오늘의 리딩지저스',rjt.length?esc(rjt[0].items&&rjt[0].items[0]&&(rjt[0].items[0].title||rjt[0].items[0].range)||'오늘 읽을 말씀'):'통독 자료 보기',rjt.length&&rjt[0].items&&rjt[0].items[0]&&rjt[0].items[0].range&&rjt[0].items[0].title?esc(rjt[0].items[0].range):''))
    +card('#pray','pray','기도제목',newPrayers()?'새 기도제목 '+newPrayers()+'개':'함께 기도해요','')
    +(myCells.length?card('#cell','cell','목장보고서',myCells.every(x=>{const r=myReps.find(y=>y.id===x.id+'_'+repWeek());return r&&r.status==='submitted'})?'이번 주 제출했어요':'이번 주 보고서 쓰기','마감 목요일 밤 11시'):'')
    +'</div>';
@@ -894,7 +896,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04h';
+const APP_VER='2026.12.04j';
 async function hardReload(){try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1007,6 +1009,7 @@ let rjCfg=null, rjOff=0, rjDocs=[], rjDay=null, rjT=null, unsubRj=null, rjEdit=n
 const RJK=['개관','통독','나눔지','기타'], RJD=['월','화','수','목','금','토'];
 const rjShown=()=>{const s=(rjCfg&&rjCfg.show)||{nt:true,ot:false};return ['nt','ot'].filter(t=>s[t]||isAdmin)};
 const rjName={nt:'신약',ot:'구약'};
+const rjOpen=()=>!!(rjCfg&&rjCfg.open);
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);return m?m[1]:''};
 function watchRj(){
   if(unsubRj){unsubRj();unsubRj=null}rjDocs=[];
@@ -1019,19 +1022,23 @@ function rjImg(id){
   rjImgs[id]='…';fb.getDoc(fb.doc(fb.db,'rjImg',id)).then(d=>{rjImgs[id]=d.exists()?d.data().data:'x';render()}).catch(()=>{rjImgs[id]='x'});
   return '';
 }
+const rjBody=t=>'<div class="rjbody">'+String(t).split(/\n{2,}/).map(b=>{const L=b.split('\n');return L.map(l=>/^#\s*/.test(l)?'<h4>'+esc(l.replace(/^#+\s*/,''))+'</h4>':'').join('')+(L.filter(l=>!/^#/.test(l)).length?'<p class="pre">'+esc(L.filter(l=>!/^#/.test(l)).join('\n'))+'</p>':'')}).join('')+'</div>';
 function rjItem(it){
   const v=ytId(it.video),imgs=(it.img||[]).map(id=>{const s=rjImg(id);return s==='x'?'':'<button class="rjimg" data-zoom="'+esc(id)+'" aria-label="사진 크게 보기">'+(s?'<img src="'+s+'" alt="">':'<span class="mut">사진 불러오는 중…</span>')+'</button>'}).join('');
-  return '<article class="page rjc"><span class="rbadge'+(it.k==='개관'||it.k==='나눔지'?' ok':'')+'">'+esc(it.k||'통독')+'</span>'+(it.title?'<h2>'+esc(it.title)+'</h2>':'')
+  return '<article class="page rjc"><span class="rbadge'+(it.k==='개관'||it.k==='나눔지'?' ok':'')+'">'+esc(it.k==='통독'&&it.day?it.day+'일차':it.k==='나눔지'?'소그룹 나눔지':it.k||'통독')+'</span>'+(it.title?'<h2>'+esc(it.title)+'</h2>':'')
    +(it.range?'<span class="ref">📖 '+esc(it.range)+'</span>':'')
    +(v?'<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/'+v+'?rel=0&playsinline=1" title="'+esc(it.title||'영상')+'" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>':'')
    +(it.video?'<div class="row"><a class="gbtn" href="'+esc(v?'https://youtu.be/'+v:it.video)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">▶ 유튜브에서 보기</a></div>':'')
-   +(it.body?'<p class="pre" style="margin-top:14px">'+esc(it.body)+'</p>':'')+(imgs?'<div class="rjimgs">'+imgs+'</div>':'')+'</article>';
+   +(it.body?rjBody(it.body):'')+(imgs?'<div class="rjimgs">'+imgs+'</div>':'')+'</article>';
 }
 function renderRj(){
   const head=tabHead('리딩지저스','매일 함께 읽는 성경 통독');
   let html='';
   if(!member&&!isAdmin){app.innerHTML=head+'<div class="wrap one">'+joinPanel()+'</div>'+foot();return bindRead()}
+  if(!rjOpen()&&!isAdmin){app.innerHTML=head+'<div class="wrap one"><article class="page empty"><h2>준비 중이에요</h2><p class="mut">리딩지저스가 시작되면 화면이 보입니다.</p></article></div>'+foot();return bindRead()}
+  if(!rjOpen())html+='<p class="mut" style="margin:0 0 12px;font-size:14px">🔒 지금은 목사님만 보이는 화면이에요. 관리 화면에서 ‘함대원에게 열기’를 켜면 함대원에게도 보입니다.</p>';
   const ts=rjShown();if(!ts.includes(rjT))rjT=ts[0]||'nt';
+  if(rjT==='ot')return renderOt(head,ts,html);
   const mon=monday(rjOff),today=iso(new Date()),dates=RJD.map((_,i)=>iso(addDays(mon,i)));
   if(rjDay==null){const i=dates.indexOf(today);rjDay=i>=0?i:(today>dates[5]?5:0)}
   const locked=i=>!isAdmin&&dates[i]>today,docs=rjDocs.filter(x=>x.t===rjT),docOf=i=>docs.find(x=>x.date===dates[i]);
@@ -1053,6 +1060,44 @@ function renderRj(){
   $('rjnext').onclick=()=>{rjOff++;rjDay=0;watchRj();render()};
   document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{const s=rjImgs[b.dataset.zoom];if(s&&s.length>4){rjBox=s;render()}});
   if($('zoomx'))$('zoomx').onclick=()=>{rjBox=null;render()};
+}
+/* 구약: 책 → 주차 → 개관·1~6일차·나눔지 */
+const OT_BOOKS='창세기 출애굽기 레위기 민수기 신명기 여호수아 사사기 룻기 사무엘상 사무엘하 열왕기상 열왕기하 역대상 역대하 에스라 느헤미야 에스더 욥기 시편 잠언 전도서 아가 이사야 예레미야 예레미야애가 에스겔 다니엘 호세아 요엘 아모스 오바댜 요나 미가 나훔 하박국 스바냐 학개 스가랴 말라기'.split(' ');
+let otDocs=null, otSel=lget('otSel',{}), otMsg='';
+const otId=(bk,wk)=>'ot_'+String(bk).padStart(2,'0')+'_'+String(wk).padStart(2,'0');
+const slotOf=x=>x.k==='개관'?'o':x.k==='나눔지'?'s':x.k==='통독'&&x.day?'d'+x.day:'e';
+const slotName=k=>k==='o'?'개관':k==='s'?'나눔':k==='e'?'기타':k.slice(1)+'일';
+const slotOrder=k=>k==='o'?0:k==='s'?20:k==='e'?30:+k.slice(1);
+function loadOt(){if(otDocs!==null||!fb)return;otDocs='…';
+  fb.getDocs(fb.query(fb.collection(fb.db,'rj'),fb.where('t','==','ot'))).then(q=>{otDocs=q.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.book).sort((a,b)=>(a.bk-b.bk)||(a.wk-b.wk));render()}).catch(e=>{otDocs=[];otMsg='불러오지 못했습니다: '+(e.code||'');render()})}
+function renderOt(head,ts,pre){
+  let html=(pre||'')+(ts.length>1?'<div class="seg rjseg" role="tablist">'+ts.map(t=>'<button data-rjt="'+t+'" class="'+(t===rjT?'on':'')+'" role="tab" aria-selected="'+(t===rjT)+'">'+rjName[t]+'</button>').join('')+'</div>':'');
+  loadOt();
+  if(!Array.isArray(otDocs)||!otDocs.length){html+='<article class="page empty"><p class="mut" style="margin:0">'+(otMsg||(otDocs==='…'||otDocs===null?'불러오는 중…':'아직 올라온 구약 자료가 없습니다.'))+'</p></article>';
+    app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();bindRead();document.querySelectorAll('[data-rjt]').forEach(b=>b.onclick=()=>{rjT=b.dataset.rjt;render()});return}
+  const books=[...new Set(otDocs.map(x=>x.book))];
+  let book=books.includes(otSel.book)?otSel.book:books[0];
+  const wks=otDocs.filter(x=>x.book===book);
+  let d=wks.find(x=>x.wk===otSel.wk)||wks[0];
+  const slots=[...new Set((d.items||[]).map(slotOf))].sort((a,b)=>slotOrder(a)-slotOrder(b));
+  const slot=slots.includes(otSel.slot)?otSel.slot:slots[0];
+  html+='<div class="row" style="margin:0 0 10px"><select id="otbook" class="gbtn" aria-label="책 선택" style="flex:1">'+books.map(b=>'<option'+(b===book?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select>'
+   +'<select id="otwk" class="gbtn" aria-label="주차 선택">'+wks.map(x=>'<option value="'+x.wk+'"'+(x===d?' selected':'')+'>'+x.wk+'주차'+(x.title?' · '+esc(x.title):'')+'</option>').join('')+'</select></div>';
+  html+='<nav class="days rjdays otdays" style="grid-template-columns:repeat('+slots.length+',minmax(0,1fr));margin-top:0">'+slots.map(k=>'<button class="day'+(k===slot?' on':'')+'" data-ots="'+k+'"><span class="d" style="font-size:'+(k.length>2||k==='o'||k==='s'?'15':'18')+'px">'+slotName(k)+'</span></button>').join('')+'</nav>';
+  html+=(d.items||[]).filter(x=>slotOf(x)===slot).map(rjItem).join('');
+  if(isAdmin)html+='<div class="row"><button class="gbtn" id="otdel">이 주차 지우기 (관리자)</button></div><p class="msg">'+esc(otMsg)+'</p>';
+  if(rjBox)html+='<div class="zoom" id="zoom" role="dialog" aria-label="사진 크게 보기"><button class="tbtn" id="zoomx">닫기 ✕</button><img src="'+rjBox+'" alt=""></div>';
+  app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
+  bindRead();
+  const $=id=>document.getElementById(id),go=o=>{otSel={...otSel,...o};lset('otSel',otSel);render();window.scrollTo({top:0,behavior:'smooth'})};
+  document.querySelectorAll('[data-rjt]').forEach(b=>b.onclick=()=>{rjT=b.dataset.rjt;render()});
+  $('otbook').onchange=e=>go({book:e.target.value,wk:null,slot:null});
+  $('otwk').onchange=e=>go({book,wk:+e.target.value,slot:null});
+  document.querySelectorAll('[data-ots]').forEach(b=>b.onclick=()=>go({book,wk:d.wk,slot:b.dataset.ots}));
+  document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{const s=rjImgs[b.dataset.zoom];if(s&&s.length>4){rjBox=s;render()}});
+  if($('zoomx'))$('zoomx').onclick=()=>{rjBox=null;render()};
+  if($('otdel'))$('otdel').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 '+book+' '+d.wk+'주차를 지웁니다';return}
+    try{await fb.deleteDoc(fb.doc(fb.db,'rj',d.id));otDocs=null;otMsg='지웠습니다.'}catch(err){otMsg='지우지 못했습니다: '+(err.code||'')}render()};
 }
 /* 관리: 리딩지저스 자료 넣기 */
 async function compressImg(file){
@@ -1076,6 +1121,7 @@ function rjAdminPanel(){
   const s=(rjCfg&&rjCfg.show)||{nt:true,ot:false},e=rjEdit;
   let h='<div class="panel"><details id="rjmgr"'+(e||rjMsg?' open':'')+'><summary>📖 리딩지저스 자료</summary>'
    +'<p class="mut" style="margin:0">날짜를 고르고 그날의 자료(개관·통독 설명·소그룹 나눔지·유튜브·사진)를 넣습니다. 함대원에게는 그날이 되면 열립니다. 여러 날을 한꺼번에 넣으려면 아래 JSON을 쓰세요. 사진이나 PDF를 Claude에게 주시면 JSON으로 만들어 드릴 수 있습니다.</p>'
+   +'<div class="row"><label style="display:flex;gap:6px;align-items:center;font-weight:700;margin:0"><input type="checkbox" id="rj_open"'+(rjOpen()?' checked':'')+' style="width:20px;height:20px"> 함대원에게 열기</label><span class="mut" style="font-size:14px">(끄면 ‘리딩지저스가 시작되면 화면이 보입니다’만 보여요)</span></div>'
    +'<div class="row">'+['nt','ot'].map(t=>'<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" data-rjshow="'+t+'"'+(s[t]?' checked':'')+' style="width:20px;height:20px"> '+rjName[t]+' 탭 보이기</label>').join('')+'</div>'
    +'<div class="row"><input type="date" id="rj_date" value="'+esc(e?e.date:iso(new Date()))+'" style="flex:1"><select id="rj_t" class="gbtn">'+['nt','ot'].map(t=>'<option value="'+t+'"'+((e?e.t:'nt')===t?' selected':'')+'>'+rjName[t]+'</option>').join('')+'</select><button class="gbtn" id="rj_load">이 날 열기</button></div>';
   if(e){
@@ -1092,22 +1138,39 @@ function rjAdminPanel(){
      +'<div class="row"><button class="pbtn" id="rj_save">이 날 저장</button><button class="gbtn" id="rj_close">닫기</button><button class="gbtn" id="rj_clear">이 날 비우기</button></div>';
   }
   h+='<p class="msg">'+esc(rjMsg)+'</p>'
+   +'<div class="row"><button class="gbtn" id="rj_repo">Claude가 준비한 자료 가져오기</button></div><p class="mut" style="margin:4px 0 0;font-size:14px">Claude가 정리해 둔 리딩지저스 자료를 한 번에 넣습니다. 이미 넣은 자료는 같은 칸만 새것으로 바뀝니다.</p>'
    +'<details id="rjjson" style="margin-top:10px"><summary>여러 날 한꺼번에 넣기 (JSON)</summary><p class="mut" style="margin:0">같은 날짜에 이미 있는 자료는 덮어씁니다. 사진은 JSON으로는 넣을 수 없어서, 위에서 날짜별로 따로 넣어 주세요(기존 사진은 그대로 둡니다).</p>'
-   +'<textarea id="rj_json" rows="4" placeholder=\'[{"date":"2027-01-04","t":"nt","items":[{"k":"개관","title":"…","range":"…","body":"…","video":"…"}]}]\'></textarea><div class="row"><button class="gbtn" id="rj_jload">넣기</button></div></details>'
+   +'<p class="mut" style="margin:6px 0 0;font-size:14px">구약(책·주차)은 {"book":"창세기","wk":1,"items":[…]} 형식입니다. 같은 주차에 넣으면 같은 칸(개관·N일차·나눔지)만 바뀌고 나머지는 그대로 둡니다.</p><textarea id="rj_json" rows="4" placeholder=\'[{"date":"2027-01-04","t":"nt","items":[{"k":"개관","title":"…","range":"…","body":"…","video":"…"}]}]\'></textarea><div class="row"><button class="gbtn" id="rj_jload">넣기</button></div></details>'
    +'</details></div>';
   return h;
+}
+async function importRj(arr){
+  if(!Array.isArray(arr))arr=[arr];
+  let n=0;for(const d of arr){
+      if(d&&d.book&&d.wk){const bk=+d.bk||OT_BOOKS.indexOf(String(d.book).trim())+1;if(bk<1){rjMsg='책 이름을 알 수 없습니다: '+d.book;continue}
+        const ref=fb.doc(fb.db,'rj',otId(bk,+d.wk)),old=await fb.getDoc(ref),od=old.exists()?old.data():{},oi=od.items||[];
+        const ni=(d.items||[]).slice(0,12).map(x=>({k:RJK.includes(x.k)?x.k:'통독',...(+x.day?{day:+x.day}:{}),title:String(x.title||'').slice(0,80),range:String(x.range||'').slice(0,80),body:String(x.body||'').slice(0,8000),video:String(x.video||'').slice(0,300)}));
+        const keys=new Set(ni.map(slotOf)),items=oi.filter(x=>!keys.has(slotOf(x))).concat(ni.map(x=>({...x,img:((oi.find(y=>slotOf(y)===slotOf(x))||{}).img)||[]}))).sort((a,b)=>slotOrder(slotOf(a))-slotOrder(slotOf(b))).slice(0,12);
+        await fb.setDoc(ref,{t:'ot',book:String(d.book).trim(),bk,wk:+d.wk,title:String(d.title||od.title||'').slice(0,60),items,at:Date.now()});otDocs=null;n++;continue}
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date||''))continue;const t=d.t==='ot'?'ot':'nt',ref=fb.doc(fb.db,'rj',d.date+'_'+t),old=await fb.getDoc(ref),oi=old.exists()?(old.data().items||[]):[];
+      const items=(d.items||[]).slice(0,10).map((x,i)=>({k:RJK.includes(x.k)?x.k:'통독',title:String(x.title||'').slice(0,80),range:String(x.range||'').slice(0,80),body:String(x.body||'').slice(0,8000),video:String(x.video||'').slice(0,300),img:(oi[i]&&oi[i].img)||[]}));
+      await fb.setDoc(ref,{date:d.date,t,items,at:Date.now()});n++}
+  return n;
 }
 function bindRjAdmin(){
   const $=id=>document.getElementById(id),again=()=>renderAdmin();if(!$('rj_load'))return;
   document.querySelectorAll('[data-rjshow]').forEach(c=>c.onchange=async()=>{const s={...((rjCfg&&rjCfg.show)||{nt:true,ot:false}),[c.dataset.rjshow]:c.checked};
-    try{await fb.setDoc(fb.doc(fb.db,'config','rj'),{show:s,at:Date.now()});rjCfg={show:s};rjMsg='탭 설정을 저장했습니다.'}catch(e){rjMsg='저장하지 못했습니다: '+(e.code||'')}again()});
+    try{await fb.setDoc(fb.doc(fb.db,'config','rj'),{show:s,open:rjOpen(),at:Date.now()});rjCfg={show:s,open:rjOpen()};rjMsg='탭 설정을 저장했습니다.'}catch(e){rjMsg='저장하지 못했습니다: '+(e.code||'')}again()});
+  $('rj_open').onchange=async e=>{const o=e.target.checked,s=(rjCfg&&rjCfg.show)||{nt:true,ot:false};
+    try{await fb.setDoc(fb.doc(fb.db,'config','rj'),{show:s,open:o,at:Date.now()});rjCfg={show:s,open:o};rjMsg=o?'함대원에게 리딩지저스를 열었습니다.':'리딩지저스를 숨겼습니다.'}catch(err){rjMsg='저장하지 못했습니다: '+(err.code||'')}again()};
   $('rj_load').onclick=()=>{const d=$('rj_date').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){rjMsg='날짜를 골라 주세요.';return again()}rjLoad(d,$('rj_t').value)};
   document.querySelectorAll('[data-rjgo]').forEach(b=>b.onclick=()=>rjLoad(b.dataset.rjgo,rjEdit.t));
-  const jl=$('rj_jload');if(jl)jl.onclick=async()=>{let arr;try{let x=$('rj_json').value.replace(/```(?:json)?/gi,'');const a=x.indexOf('['),b=x.lastIndexOf(']');arr=JSON.parse(x.slice(a,b+1))}catch(e){rjMsg='JSON 형식이 올바르지 않습니다. [ 로 시작하는 목록이어야 합니다.';return again()}
-    let n=0;try{for(const d of arr){if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date||''))continue;const t=d.t==='ot'?'ot':'nt',ref=fb.doc(fb.db,'rj',d.date+'_'+t),old=await fb.getDoc(ref),oi=old.exists()?(old.data().items||[]):[];
-      const items=(d.items||[]).slice(0,10).map((x,i)=>({k:RJK.includes(x.k)?x.k:'통독',title:String(x.title||'').slice(0,80),range:String(x.range||'').slice(0,80),body:String(x.body||'').slice(0,8000),video:String(x.video||'').slice(0,300),img:(oi[i]&&oi[i].img)||[]}));
-      await fb.setDoc(ref,{date:d.date,t,items,at:Date.now()});n++}
-      $('rj_json').value='';rjMsg=n+'일치 자료를 넣었습니다.';watchRj()}catch(e){rjMsg='넣다가 멈췄습니다('+n+'일 완료): '+(e.code||e.message||'')}again()};
+  $('rj_repo').onclick=async()=>{rjMsg='가져오는 중…';again();
+    try{const list=await (await fetch('rj-ot/index.json',{cache:'no-store'})).json();let n=0;
+      for(const f of list){const a=await (await fetch('rj-ot/'+f,{cache:'no-store'})).json();n+=await importRj(a)}
+      rjMsg=n+'건의 자료를 넣었습니다.';watchRj()}catch(e){rjMsg='가져오지 못했습니다: '+(e.code||e.message||'')}again()};
+  const jl=$('rj_jload');if(jl)jl.onclick=async()=>{let arr;try{let x=$('rj_json').value.replace(/```(?:json)?/gi,'').replace(/,\s*([\]}])/g,'$1');const i1=x.indexOf('['),i2=x.indexOf('{'),arrMode=i1>=0&&(i2<0||i1<i2);arr=JSON.parse(arrMode?x.slice(i1,x.lastIndexOf(']')+1):x.slice(i2,x.lastIndexOf('}')+1))}catch(e){rjMsg='JSON 형식이 올바르지 않습니다. [ 로 시작하는 목록이어야 합니다.';return again()}
+    try{const n=await importRj(arr);$('rj_json').value='';rjMsg=n+'건의 자료를 넣었습니다.';watchRj()}catch(e){rjMsg='넣다가 멈췄습니다: '+(e.code||e.message||'')}again()};
   if(!rjEdit)return;
   const it=i=>rjEdit.items[+i];
   document.querySelectorAll('[data-rjf]').forEach(el=>{const [i,f]=el.dataset.rjf.split('|');const fn=()=>{it(i)[f]=el.value};el.oninput=fn;el.onchange=()=>{fn();if(f==='k')again()}});
