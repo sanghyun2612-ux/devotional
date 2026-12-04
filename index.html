@@ -158,6 +158,8 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 #gate .gbtn{color:#ddd;border-color:#4a4a4a}
 #gate .msg{color:#ffb4a3}
 #gate .gfoot{text-align:center;margin-top:22px;font-size:13px}#gate .gfoot a,#gate .lnk{color:#a8a8a8;background:none;border:0;text-decoration:underline;cursor:pointer;font-size:13px;padding:6px}
+#ptr{position:fixed;top:env(safe-area-inset-top);left:50%;z-index:60;width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50px);opacity:0;pointer-events:none;transition:opacity .15s}
+#ptr.ready{color:var(--new)}#ptr.spin svg{animation:ptrs .8s linear infinite}@keyframes ptrs{to{transform:rotate(360deg)}}
 #splash{position:fixed;inset:0;z-index:100;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s}
 #splash .name{color:#fff;font:400 16px/1 Montserrat,"Noto Sans KR",system-ui,-apple-system,sans-serif;letter-spacing:.14em;margin-right:-.14em;opacity:.9}
 #splash .logo{width:min(40vw,200px);height:auto;animation:sp 1.6s ease-in-out infinite;position:relative}
@@ -891,7 +893,21 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04e';
+const APP_VER='2026.12.04f';
+async function hardReload(){try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
+(()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!standalone||!('ontouchstart' in window))return;
+  const ind=document.createElement('div');ind.id='ptr';ind.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';document.body.appendChild(ind);
+  let y0=null,dy=0,busy=false;const MAX=110,GO=72;
+  const blocked=t=>document.getElementById('gate')||document.getElementById('splash')||(t.closest&&t.closest('input,textarea,select,iframe,.zoom,[data-noptr]'))||document.querySelector('.zoom');
+  addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||window.scrollY>0||blocked(e.target)){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(window.scrollY>0){y0=null;dy=0}
+    const d=Math.min(MAX,dy*.5);ind.style.transform='translate(-50%,'+(d-50)+'px) rotate('+(d*3)+'deg)';ind.style.opacity=Math.min(1,d/GO);ind.classList.toggle('ready',d>=GO)},{passive:true});
+  addEventListener('touchend',()=>{if(y0==null)return;y0=null;const d=Math.min(MAX,dy*.5);
+    if(d>=GO){busy=true;ind.classList.add('spin');ind.style.transform='translate(-50%,24px)';hardReload()}
+    else{ind.style.transform='translate(-50%,-50px)';ind.style.opacity=0}},{passive:true});
+})();
 (async()=>{try{const t=await (await fetch('index.html',{cache:'no-store'})).text(),m=t.match(/const APP_VER='([^']+)'/);
   if(m&&m[1]!==APP_VER&&sessionStorage.getItem('vr')!==m[1]){sessionStorage.setItem('vr',m[1]);await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));location.reload()}}catch(e){}})();
 const hLinks=t=>String(t||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(([l,u])=>l&&/^https?:\/\/\S+$/i.test(u||'')).slice(0,6);
@@ -978,7 +994,7 @@ function renderSettings(){
   const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const t=b.dataset.th;lset('theme',t);const r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;render()});
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{lset('rs',+b.dataset.rs);document.documentElement.style.setProperty('--rs',b.dataset.rs);render()});
-  if($('sreload'))$('sreload').onclick=async()=>{$('sreload').textContent='불러오는 중…';try{await fetch('./',{cache:'reload'});await fetch('index.html',{cache:'reload'})}catch(e){}location.reload()};
+  if($('sreload'))$('sreload').onclick=()=>{$('sreload').textContent='불러오는 중…';hardReload()};
   if($('sinst'))$('sinst').onclick=()=>window.TFTYInstall.open();
   if($('slogout'))$('slogout').onclick=async()=>{if(!confirm('로그아웃할까요? 다시 들어올 때 이름과 비밀번호가 필요해요.'))return;
     try{const t=myTok();if(t&&tokDoc&&(tokDoc.tokens||[]).includes(t))await disablePush()}catch(e){}
