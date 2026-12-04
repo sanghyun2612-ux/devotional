@@ -142,6 +142,10 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .zoom .tbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;background:#111;color:#fff;border-color:#fff7}
 .body p{font-size:calc(18px*var(--rs,1))}.pray{font-size:calc(17px*var(--rs,1))}.box p,.pre{font-size:calc(16px*var(--rs,1))}
 .gear{position:absolute;top:-16px;right:calc(max(5vw,16px) - 10px);width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:inherit;opacity:.92;z-index:2}
+.motto{text-align:center;padding:26px 18px 24px;margin:0 0 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.motto .my{display:inline-block;font-size:12px;letter-spacing:.12em;color:var(--mut);margin-bottom:10px}
+.motto .mt{font:700 clamp(22px,6vw,30px)/1.45 "Gowun Batang",serif;margin:0;white-space:pre-line;letter-spacing:-.01em}
+.motto .mr{margin:10px 0 0;font-size:14px;color:var(--mut)}
 .hlinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .hlink{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;color:var(--ink);background:var(--card);text-decoration:none;font-weight:500;font-size:15px}
 .hlink svg{width:20px;height:20px}
@@ -860,7 +864,7 @@ function renderHome(){
   const c=homeCfg||{};
   const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+(member||isAdmin?'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a>':'')
    +'<img class="hlogo" src="logo-white.png" alt="1TFTY"><h1>'+esc(c.title||'1청년함대')+'</h1>'+(c.tagline?'<p class="sub">'+esc(c.tagline)+'</p>':'')+'</div></header>';
-  let html='';
+  let html=c.motto?'<div class="motto">'+(c.mottoYear?'<span class="my">'+esc(c.mottoYear)+'</span>':'')+'<p class="mt">'+esc(c.motto)+'</p>'+(c.mottoRef?'<p class="mr">'+esc(c.mottoRef)+'</p>':'')+'</div>':'';
   const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,dd=w&&ti>=0&&w.days?w.days[ti]:null;
   const rjt=rjOff===0?rjDocs.filter(x=>x.date===iso(new Date())&&rjShown().includes(x.t)):[];
   const card=(href,k,label,title,sub)=>'<a class="hcard" href="'+href+'"><span class="hic">'+ico(k)+'</span><span><span class="mut" style="display:block;font-size:13px">'+label+'</span><b>'+title+'</b>'+(sub?'<span class="mut" style="display:block;font-size:13px">'+sub+'</span>':'')+'</span></a>';
@@ -885,6 +889,9 @@ function homeAdminPanel(){
   return '<div class="panel"><details id="homemgr"><summary>🏠 첫 화면 · 함대 소개</summary>'
    +'<label for="hm_title">이름</label><input type="text" id="hm_title" data-keep maxlength="30" value="'+esc(c.title||'1청년함대')+'">'
    +'<label for="hm_tag">한 줄 소개 <span class="mut">(이름 아래)</span></label><input type="text" id="hm_tag" data-keep maxlength="80" value="'+esc(c.tagline||'')+'">'
+   +'<label for="hm_my">표어 위 작은 글씨 <span class="mut">(예: 2027 표어)</span></label><input type="text" id="hm_my" data-keep maxlength="30" value="'+esc(c.mottoYear||'')+'">'
+   +'<label for="hm_motto">올해 표어 <span class="mut">(비우면 홈에 안 보여요)</span></label><textarea id="hm_motto" data-keep rows="2" maxlength="200">'+esc(c.motto||'')+'</textarea>'
+   +'<label for="hm_mref">표어 성경 구절 <span class="mut">(선택, 예: 빌립보서 3:14)</span></label><input type="text" id="hm_mref" data-keep maxlength="60" value="'+esc(c.mottoRef||'')+'">'
    +'<label for="hm_it">소개 제목</label><input type="text" id="hm_it" data-keep maxlength="40" value="'+esc(c.introTitle||'1청년함대를 소개합니다')+'">'
    +'<label for="hm_intro">소개 글</label><textarea id="hm_intro" data-keep rows="5" maxlength="2000">'+esc(c.intro||'')+'</textarea>'
    +'<label for="hm_info">안내 <span class="mut">(한 줄에 하나. ‘제목 | 내용’은 표처럼, 기호(𖤐 ※ * 등)로 시작하는 줄은 작은 회색 글씨로)</span></label><textarea id="hm_info" data-keep rows="4" maxlength="1500" placeholder="예배 | 주일 오후 2시\n장소 | 본당 3층">'+esc(c.info||'')+'</textarea>'
@@ -893,12 +900,12 @@ function homeAdminPanel(){
 }
 function bindHomeAdmin(){
   const $=id=>document.getElementById(id);if(!$('hm_save'))return;
-  $('hm_save').onclick=async()=>{const v={title:$('hm_title').value.trim().slice(0,30)||'1청년함대',tagline:$('hm_tag').value.trim().slice(0,80),introTitle:$('hm_it').value.trim().slice(0,40),intro:$('hm_intro').value.trim().slice(0,2000),info:$('hm_info').value.trim().slice(0,1500),links:$('hm_links').value.trim().slice(0,1000),at:Date.now()};
-    try{await fb.setDoc(fb.doc(fb.db,'config','home'),v);homeCfg=v;['hm_title','hm_tag','hm_it','hm_intro','hm_info','hm_links'].forEach(i=>delete $(i).dataset.dirty);homeMsg='저장했습니다.'}catch(e){homeMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
+  $('hm_save').onclick=async()=>{const v={title:$('hm_title').value.trim().slice(0,30)||'1청년함대',tagline:$('hm_tag').value.trim().slice(0,80),introTitle:$('hm_it').value.trim().slice(0,40),intro:$('hm_intro').value.trim().slice(0,2000),info:$('hm_info').value.trim().slice(0,1500),links:$('hm_links').value.trim().slice(0,1000),mottoYear:$('hm_my').value.trim().slice(0,30),motto:$('hm_motto').value.trim().slice(0,200),mottoRef:$('hm_mref').value.trim().slice(0,60),at:Date.now()};
+    try{await fb.setDoc(fb.doc(fb.db,'config','home'),v);homeCfg=v;['hm_title','hm_tag','hm_it','hm_intro','hm_info','hm_links','hm_my','hm_motto','hm_mref'].forEach(i=>delete $(i).dataset.dirty);homeMsg='저장했습니다.'}catch(e){homeMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04k';
+const APP_VER='2026.12.04l';
 async function hardReload(){try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
