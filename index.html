@@ -888,7 +888,9 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04';
+const APP_VER='2026.12.04b';
+(async()=>{try{const t=await (await fetch('index.html',{cache:'no-store'})).text(),m=t.match(/const APP_VER='([^']+)'/);
+  if(m&&m[1]!==APP_VER&&sessionStorage.getItem('vr')!==m[1]){sessionStorage.setItem('vr',m[1]);await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));location.reload()}}catch(e){}})();
 const hLinks=t=>String(t||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(([l,u])=>l&&/^https?:\/\/\S+$/i.test(u||'')).slice(0,6);
 const linkIco=u=>/youtu\.?be/i.test(u)?'play':/instagram\.com/i.test(u)?'insta':'link';
 let gateMode=lget('gm','login'), gateNeedCode=false;
