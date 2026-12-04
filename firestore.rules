@@ -12,6 +12,10 @@ service cloud.firestore {
     function isMember() {
       return signedIn() && exists(/databases/$(db)/documents/members/$(request.auth.uid));
     }
+    function isViewer() {
+      return signedIn() && exists(/databases/$(db)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(db)/documents/roles/$(request.auth.uid)).data.role == 'viewer';
+    }
     function codeOk(c) {
       return c == get(/databases/$(db)/documents/config/secret).data.code;
     }
@@ -136,6 +140,36 @@ service cloud.firestore {
         && request.resource.data.type in ['reset','rename']
         && request.resource.data.status == 'pending'
         && request.resource.data.uid is string;
+    }
+    // 목장보고서 열람 권한(양육국장 등): 목사님만 지정, 본인은 자기 것만 확인
+    match /roles/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // 목장(이름, 목자, 목원 명단): 목사님이 관리, 열람 권한자와 그 목장 목자만 읽기
+    match /cells/{id} {
+      allow read: if isAdmin() || isViewer() || (signedIn() && resource.data.leaderUid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // 목장보고서: 목사님, 열람 권한자, 쓴 목자만 읽기. 그 목장의 지금 목자만 쓰기
+    match /reports/{id} {
+      allow read: if isAdmin() || isViewer() || (signedIn() && resource.data.leaderUid == request.auth.uid);
+      allow create, update: if isMember()
+        && request.resource.data.leaderUid == request.auth.uid
+        && get(/databases/$(db)/documents/cells/$(request.resource.data.cellId)).data.leaderUid == request.auth.uid
+        && id == request.resource.data.cellId + '_' + request.resource.data.week
+        && request.resource.data.keys().hasOnly(['cellId','cellName','leaderUid','leaderName','week','att','absent','prayers','names','grace','notes','urgent','status','updatedAt','submittedAt','urgentAt'])
+        && request.resource.data.status in ['draft','submitted']
+        && request.resource.data.att is map && request.resource.data.att.size() <= 60
+        && request.resource.data.absent is map && request.resource.data.absent.size() <= 60
+        && request.resource.data.prayers is map && request.resource.data.prayers.size() <= 60
+        && request.resource.data.names is map && request.resource.data.names.size() <= 60
+        && request.resource.data.grace is string && request.resource.data.grace.size() <= 3000
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 2000
+        && request.resource.data.urgent is bool;
+      allow delete: if isAdmin();
     }
     // server/* 는 알림 서버 전용 (앱에서는 읽기·쓰기 모두 불가: 규칙이 없으면 기본 차단)
   }

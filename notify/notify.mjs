@@ -60,6 +60,13 @@ const isPwMember = u => (u.email || '').endsWith('@member.1tfty.app');
   // 끝난 지 7일 지난 요청은 지웁니다(새 비밀번호가 오래 남지 않도록).
   for (const d of (await db.collection('adminTasks').where('doneAt', '<', now - 7 * 864e5).get()).docs) await d.ref.delete();
   if (pend.length) console.log(`관리 요청 처리 ${done}/${pend.length}`);
+  // 목장보고서는 1년 뒤 지웁니다(하루 한 번, 오전 9시대).
+  if (new Date(now + 9 * 3600e3).getUTCHours() === 9) {
+    const cut = new Date(now - 365 * 864e5).toISOString().slice(0, 10);
+    const old = (await db.collection('reports').where('week', '<', cut).get()).docs;
+    for (const d of old) await d.ref.delete();
+    if (old.length) console.log(`오래된 목장보고서 정리 ${old.length}`);
+  }
 }
 
 // 밤 10시 ~ 아침 8시(한국 시간)에는 보내지 않고, 상태를 그대로 두어 아침에 모아서 보냅니다.
@@ -73,9 +80,18 @@ const sent = st.sent || {};
 const prayedSeen = st.prayedSeen || {};
 
 const q = (col, f) => db.collection(col).where(f, '>', since).get();
-const [qa, qq, pa, pp] = await Promise.all([q('questions', 'answeredAt'), q('questions', 'at'), q('prayers', 'at'), q('prayers', 'prayedAt')]);
+const [qa, qq, pa, pp, rs, ru] = await Promise.all([q('questions', 'answeredAt'), q('questions', 'at'), q('prayers', 'at'), q('prayers', 'prayedAt'), q('reports', 'submittedAt'), q('reports', 'urgentAt')]);
+// 목요일 저녁 8시~10시(한국 시간): 아직 목장보고서를 내지 않은 목자에게 마감(밤 11시) 알림
+const kst = new Date(now + 9 * 3600e3);
+let remind = [];
+if (kst.getUTCDay() === 4 && kst.getUTCHours() >= 20) {
+  const wkS = new Date(kst.getTime() - 4 * 864e5).toISOString().slice(0, 10);
+  const [cs, rp] = await Promise.all([db.collection('cells').get(), db.collection('reports').where('week', '==', wkS).get()]);
+  const doneC = new Set(rp.docs.map(d => d.data()).filter(x => x.status === 'submitted').map(x => x.cellId));
+  remind = cs.docs.filter(c => !doneC.has(c.id) && c.data().leaderUid).map(c => ({ uid: c.data().leaderUid, key: 'rem:' + c.id + ':' + wkS })).filter(x => !sent[x.key]);
+}
 // 새 소식이 없으면 기기 목록은 읽지 않습니다(무료 사용량 절약).
-if (qa.empty && qq.empty && pa.empty && pp.empty) { await stRef.set({ lastRun: now, sent, prayedSeen }); console.log('새 소식 없음'); process.exit(0); }
+if (qa.empty && qq.empty && pa.empty && pp.empty && rs.empty && ru.empty && !remind.length) { await stRef.set({ lastRun: now, sent, prayedSeen }); console.log('새 소식 없음'); process.exit(0); }
 const toks = new Map((await db.collection('tokens').get()).docs.map(d => [d.id, d.data()]));
 let adminUids = [];
 const uids = [...toks.keys()];
@@ -84,9 +100,12 @@ for (let i = 0; i < uids.length; i += 100) {
   adminUids.push(...r.users.filter(u => (u.email || '').toLowerCase() === ADMIN_EMAIL).map(u => u.uid));
 }
 const isAdm = uid => adminUids.includes(uid);
+const viewerUids = (rs.empty && ru.empty) ? [] : (await db.collection('roles').where('role', '==', 'viewer').get()).docs.map(d => d.id);
+const staff = [...new Set([...adminUids, ...viewerUids])];
 const pref = (uid, k) => {
   const t = toks.get(uid); if (!t || !(t.tokens || []).length) return false;
   const p = t.prefs || {}; if (k in p) return !!p[k];
+  if (['report', 'urgent', 'remind'].includes(k)) return true;
   return isAdm(uid) ? k !== 'prayer' : ['answer', 'prayer', 'prayed'].includes(k);
 };
 const nim = n => { n = n || '함대원'; return n.endsWith('님') ? n : n + '님'; };
@@ -117,6 +136,19 @@ for (const d of pp.docs) {
     add(x.uid, 'pr:' + d.id + ':' + fresh.sort().join(','), { title: names + '이 기도했어요', body: '내 기도제목을 위해 함께 기도해 주었어요.', link: SITE + '#pray' });
   }
 }
+
+// 목장보고서: 목사님과 열람 권한자에게. 잠금 화면에는 목장 이름·내용을 넣지 않습니다.
+const repMsg = (d, x) => {
+  for (const s of staff) {
+    if (x.urgent && x.urgentAt) { if (pref(s, 'urgent')) add(s, 'u:' + d.id + ':' + x.urgentAt + ':' + s, { title: '🚨 긴급 표시된 목장보고서가 있어요', body: '특이사항을 확인해 주세요.', link: SITE + '#cell' }); }
+    else if (pref(s, 'report')) add(s, 'r:' + d.id + ':' + s, { title: '목장보고서가 제출됐어요', body: '목장 탭에서 확인해 보세요.', link: SITE + '#cell' });
+  }
+};
+for (const d of rs.docs) { const x = d.data(); if (x.status === 'submitted') repMsg(d, x); }
+for (const d of ru.docs) { const x = d.data(); if (x.status === 'submitted' && x.urgent) repMsg(d, x); }
+for (const r of remind) if (pref(r.uid, 'remind')) add(r.uid, r.key, { title: '목장보고서 마감이 오늘 밤 11시예요', body: '아직 제출하지 않은 보고서가 있어요.', link: SITE + '#cell' });
+// 알림을 못 받는 목자도 같은 저녁에 다시 계산하지 않도록 표시해 둡니다.
+for (const r of remind) sent[r.key] = sent[r.key] || now;
 
 let ok = 0, fail = 0, removed = 0;
 for (const [uid, msgs] of out) {
