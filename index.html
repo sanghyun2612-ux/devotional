@@ -173,7 +173,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="1TFTY를 여는 중"><img class="bg" src="splash-bg.jpg" alt="" onerror="this.remove()"><img class="logo" src="logo-white.png" alt=""><span class="name">1TFTY</span><span class="copy">© 2027 온세계교회 1청년함대</span></div>
+<div id="splash" role="status" aria-label="1TFTY를 여는 중"><img class="bg" src="splash-bg.jpg" alt="" onerror="this.remove()"><img class="logo" src="logo-white.png" alt=""><span class="name">1TFTY</span><span class="copy">© 2027 1TFTY</span></div>
 <div id="app"></div>
 <noscript><style>#splash{display:none}</style><div class="wrap"><p>이 페이지는 브라우저의 자바스크립트가 켜져 있어야 보입니다.</p></div></noscript>
 
@@ -894,7 +894,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.04g';
+const APP_VER='2026.12.04h';
 async function hardReload(){try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
