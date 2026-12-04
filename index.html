@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>1TFTY</title>
 <meta name="theme-color" content="#111111">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" id="mfst" href="manifest.webmanifest">
 <script src="install.js"></script>
 <link rel="icon" href="icon-32.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="apple-touch-icon" id="ati" href="icon-180.png?v=2">
+<script>try{var q=new URLSearchParams(location.search).get("icon");if(q==="light"||q==="dark")localStorage.setItem("icon",JSON.stringify(q));if(JSON.parse(localStorage.getItem("icon"))==="light"){document.getElementById("mfst").href="manifest-light.webmanifest";document.getElementById("ati").href="icon-l-180.png?v=2"}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="1TFTY">
 <meta property="og:title" content="1TFTY">
@@ -124,6 +125,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .tphoto{position:relative;overflow:hidden}.tphoto h1{color:#ff7a5c}.tphoto>.wrap{position:relative}
 .herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.28}
 @font-face{font-family:'A2z';src:url('fonts/a2z-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+.icopick{display:flex;gap:10px}.icopick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:2px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:14px}.icopick button.on{border-color:var(--acct)}.icopick img{width:64px;height:64px;border-radius:15px;box-shadow:0 1px 4px #0003}
 .hero h1.lat{font:700 clamp(32px,8.5vw,44px)/1.1 'A2z',Jost,sans-serif;letter-spacing:.02em}
 .hlogo{width:min(36vw,150px);height:auto;display:block;margin:6px 0 18px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:16px}
@@ -930,7 +932,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.05c';
+const APP_VER='2026.12.05d';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1029,6 +1031,12 @@ function renderSettings(){
    +'<div class="setl"><span>테마</span>'+seg('th',th,[['auto','기기 설정'],['light','라이트'],['dark','다크']])+'</div>'
    +'<div class="setl"><span>읽는 글씨 크기</span>'+seg('rs',rs,[['0.9','작게'],['1','보통'],['1.12','크게'],['1.25','아주 크게']])+'</div>'
    +'<div class="body" style="margin-top:14px"><p style="margin:0">묵상 글은 이 크기로 보여요.</p></div></div>';
+  const ic=lget('icon','dark'),ilink=location.origin+location.pathname+'?icon='+ic+'&install=1';
+  h+='<div class="panel"><h3>'+ico('sun')+'앱 아이콘</h3>'
+   +'<div class="icopick">'+[['dark','검정 바탕','icon-192.png'],['light','흰 바탕','icon-l-192.png']].map(([v,l,src])=>'<button data-ic="'+v+'" class="'+(ic===v?'on':'')+'" aria-pressed="'+(ic===v)+'"><img src="'+src+'" alt="">'+l+'</button>').join('')+'</div>'
+   +'<p class="mut" style="margin:12px 0 0;font-size:14px">홈 화면 아이콘은 <b>추가할 때</b> 정해져요. 이미 추가했다면 홈 화면에서 아이콘을 길게 눌러 지운 뒤, 아래 주소를 '+(/iPhone|iPad/.test(navigator.userAgent)?'사파리':'크롬')+'에서 열어 다시 추가해 주세요.</p>'
+   +'<div class="row"><button class="gbtn" id="sicopy">주소 복사하기</button>'+(window.TFTYInstall&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone?'<button class="gbtn" id="sicinst">지금 홈 화면에 추가</button>':'')+'</div>'
+   +'<p class="mut" style="margin:8px 0 0;font-size:13px;word-break:break-all">'+esc(ilink)+'</p></div>';
   if(member||isAdmin)h+='<div class="panel">'+(member?'<p style="margin:0 0 12px"><b>'+esc(member.name)+'</b> 님으로 들어와 있어요.</p>':'')+fl(acctPanel())
    +'<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">'+(prov.length?'<button class="gbtn" id="slogout">로그아웃</button>':'<p class="mut" style="margin:0;font-size:14px">비밀번호를 만든 뒤에 로그아웃할 수 있어요. 지금 로그아웃하면 이 기록으로 다시 들어올 수 없어요.</p>')+'</div></div>';
   if(isAdmin)h+='<div class="panel"><h3>'+ico('user')+'관리자</h3><div class="setl"><span>함대원 화면으로 보기</span>'+seg('pv',preview?'1':'0',[['0','끄기'],['1','켜기']])+'</div><p class="mut" style="margin:8px 0 0;font-size:14px">켜면 홈과 각 탭이 일반 함대원에게 보이는 모습으로 나와요(잠긴 요일, 숨긴 리딩지저스 등). 미리보기 중에는 글을 저장하지 마세요.</p></div>';
@@ -1042,6 +1050,9 @@ function renderSettings(){
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{lset('rs',+b.dataset.rs);document.documentElement.style.setProperty('--rs',b.dataset.rs);render()});
   if($('sreload'))$('sreload').onclick=()=>{$('sreload').textContent='불러오는 중…';hardReload()};
   if($('sinst'))$('sinst').onclick=()=>window.TFTYInstall.open();
+  document.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const v=b.dataset.ic;lset('icon',v);document.getElementById('mfst').href=v==='light'?'manifest-light.webmanifest':'manifest.webmanifest';document.getElementById('ati').href=(v==='light'?'icon-l-180.png':'icon-180.png')+'?v=2';render()});
+  if($('sicopy'))$('sicopy').onclick=async()=>{const u=location.origin+location.pathname+'?icon='+lget('icon','dark')+'&install=1';try{await navigator.clipboard.writeText(u);$('sicopy').textContent='복사했어요 ✓'}catch(e){prompt('이 주소를 복사해 주세요',u)}};
+  if($('sicinst'))$('sicinst').onclick=()=>window.TFTYInstall.open();
   if($('slogout'))$('slogout').onclick=async()=>{if(!confirm('로그아웃할까요? 다시 들어올 때 이름과 비밀번호가 필요해요.'))return;
     try{const t=myTok();if(t&&tokDoc&&(tokDoc.tokens||[]).includes(t))await disablePush()}catch(e){}
     member=null;gateMode='login';lset('gm','login');joinMsg='';await logout();location.hash='#'};

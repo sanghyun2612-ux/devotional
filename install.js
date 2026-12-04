@@ -41,7 +41,7 @@
   function showBar(){
     if(bar||standalone)return;
     bar=document.createElement('div');bar.id='ib';
-    bar.innerHTML='<img src="icon-192.png" alt=""><p><b>홈 화면에 추가하기</b>앱처럼 바로 열 수 있어요</p><button class="go" type="button">추가하기</button><button class="x" type="button" aria-label="닫기">×</button>';
+    bar.innerHTML='<img src="'+(get('icon')==='"light"'?'icon-l-192.png':'icon-192.png')+'" alt=""><p><b>홈 화면에 추가하기</b>앱처럼 바로 열 수 있어요</p><button class="go" type="button">추가하기</button><button class="x" type="button" aria-label="닫기">×</button>';
     document.body.appendChild(bar);document.body.style.paddingBottom='76px';
     bar.querySelector('.go').onclick=act;
     bar.querySelector('.x').onclick=function(){set('ibHide',String(Date.now()));hideBar()};
