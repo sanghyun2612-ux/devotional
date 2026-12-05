@@ -511,7 +511,7 @@ function acctPanel(){
    +'<p class="mut" style="margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px">또는 구글 계정으로 연결할 수도 있어요.</p>'
    +'<div class="row"><button class="gbtn" id="glink">구글 계정 연결하기</button>'+(pendingCred?'<button class="gbtn" id="gswitch">연결된 기록으로 들어가기</button>':'')+'</div><p class="msg">'+esc(aMsg)+'</p>';
 }
-const foot=()=>'<div class="wrap foot">'+(member?'<a href="#settings">설정</a> · ':'')+'<a href="#admin">관리</a></div>';
+const foot=()=>'<div class="wrap foot">'+'<a href="#settings">설정</a> · '+'<a href="#admin">관리</a></div>';
 function bindAcct(){
   const $=id=>document.getElementById(id);
   if($('pushon'))$('pushon').onclick=enablePush;
@@ -889,7 +889,7 @@ function mottoHtml(t){const L=String(t).split('\n').map(x=>x.trim()).filter(Bool
   return '<p class="mt">'+accent(first)+'</p>'+(L.length>1?'<p class="ms">'+L.slice(1).map(accent).join('<br>')+'</p>':'')}
 function renderHome(){
   const c=homeCfg||{};
-  const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+(member||isAdmin?'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a>':'')
+  const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a>'
    +'<img class="hlogo" src="logo-white.png" alt="1TFTY"><h1'+(/\p{Script=Hangul}/u.test(c.title||'1청년함대')?'':' class="lat"')+'>'+esc(c.title||'1청년함대')+'</h1>'+(c.tagline?'<p class="sub">'+esc(c.tagline)+'</p>':'')+'</div></header>';
   let html=c.motto?'<div class="motto">'+(c.mottoYear?'<span class="my">'+esc(c.mottoYear)+'</span>':'')+mottoHtml(c.motto)+(c.mottoRef?'<p class="mr">'+esc(c.mottoRef)+'</p>':'')+'</div>':'';
   const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,dd=w&&ti>=0&&w.days?w.days[ti]:null;
@@ -932,7 +932,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.05e';
+const APP_VER='2026.12.05f';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
