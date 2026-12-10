@@ -277,6 +277,7 @@ function renderRead(){const realA=isAdmin,realM=member,pv=preview&&realA&&tabOf(
   const b=document.getElementById('pvoff');if(b)b.onclick=()=>{preview=false;lset('preview',false);render()};
   document.body.classList.toggle('pv',pv);
 }
+const adminJoin=()=>'<div class="panel"><p style="margin:0">관리자 계정으로 들어와 있어요.</p><p class="mut" style="margin:6px 0 0;font-size:14px">함대원 화면이 궁금하면 설정 → 관리자 → ‘함대원 화면으로 보기’를 켜 보세요.</p><details style="margin-top:10px"><summary class="mut" style="font-size:14px">나도 함대원으로 체크·나눔하기</summary>'+joinPanel().replace('<div class="panel">','<div style="margin-top:10px">')+'</details></div>';
 function joinPanel(){
   return '<div class="panel"><h3>함께 묵상하기</h3><p class="mut" style="margin:0">처음이면 이름·입장 코드·개인 비밀번호를 넣어 주세요. 다른 기기에서도 <b>같은 이름과 개인 비밀번호</b>로 들어오면 내 기록이 그대로 이어집니다.</p>'
    +'<label for="jname">이름</label><input type="text" id="jname" data-keep maxlength="20" autocomplete="username" placeholder="예: 김은혜">'
@@ -320,7 +321,7 @@ function renderDevo(){
      +'<div class="panel"><h3>함께 묵상한 함대원</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
      +(today.map(c=>'<li><b>'+esc(c.name)+(user&&c.uid===user.uid?' (나)':'')+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">아직 아무도 체크하지 않았습니다. 첫 번째가 되어 주세요.</li>')+'</ul></div>'+qPanel();
   }else{
-    side=joinPanel();
+    side=isAdmin?adminJoin():joinPanel();
     if(isAdmin)side+='<div class="panel"><h3>함께 묵상한 함대원</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
      +(today.map(c=>'<li><b>'+esc(c.name)+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">이 요일에는 아직 체크한 함대원이 없습니다.</li>')+'</ul></div>';
   }
@@ -369,7 +370,7 @@ function watchQ(){
 /* ---------- 경건 점검 ---------- */
 function renderHabit(){
   const head=tabHead('경건 점검','하루를 돌아보는 나만의 점검표');
-  if(!member){app.innerHTML=head+'<div class="wrap one">'+joinPanel()+'</div>'+foot();return bindRead()}
+  if(!member){app.innerHTML=head+'<div class="wrap one">'+(isAdmin?adminJoin():joinPanel())+'</div>'+foot();return bindRead()}
   const mon=monday(habitOff),dates=DN7.map((_,i)=>iso(addDays(mon,i))),today=iso(new Date());
   const marks=(habitDoc&&habitDoc.marks)||{},byDevo=(d,it)=>isDevo(it)&&devoDone(d),has=(d,it)=>(marks[d]||[]).includes(it.id)||byDevo(d,it);
   let html='';
@@ -942,7 +943,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.10b';
+const APP_VER='2026.12.10c';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
