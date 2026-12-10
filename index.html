@@ -126,6 +126,8 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .tphoto{position:relative;overflow:hidden}.tphoto h1{color:#ff7a5c}.tphoto>.wrap{position:relative}
 .herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.28}
 @font-face{font-family:'A2z';src:url('fonts/a2z-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+.rjdone{text-align:center}.rjdone .rjdbtn{width:100%;min-height:52px;font-size:17px}.rjdone.on .rjdbtn{border-color:var(--acct);color:var(--acct);font-weight:700}
+.roll{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}.roll th,.roll td{padding:8px 6px;border-top:1px solid var(--line);text-align:left}.roll th{font-size:13px;color:var(--mut);font-weight:400}.roll tr.full td{color:var(--acct);font-weight:700}
 .icopick{display:flex;gap:10px}.icopick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:2px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:14px}.icopick button.on{border-color:var(--acct)}.icopick img{width:64px;height:64px;border-radius:15px;box-shadow:0 1px 4px #0003}
 .hero h1.lat{font:700 clamp(32px,8.5vw,44px)/1.1 'A2z',Jost,sans-serif;letter-spacing:.02em}
 .hlogo{width:min(36vw,150px);height:auto;display:block;margin:6px 0 18px}
@@ -702,7 +704,7 @@ function renderAdmin0(){
      +'<p class="mut">목록에서 내린 기도제목은 올린 사람의 ‘나의 기도 기록’에 남습니다. 완전 삭제는 마지막 활동(올리기·계속 기도 부탁·응답) 기준이며, 되살릴 수 없습니다.</p><div class="row"><button class="pbtn" id="pcsave">기간 저장</button></div></details></div>'
      +memberPanel()
      +homeAdminPanel()
-     +rjAdminPanel()
+     +rjAdminPanel()+rjRollPanel()
      +cellAdminPanel()
      +'<div class="panel"><h3>경건 점검표 항목</h3><p class="mut" style="margin:0">함대원 점검표에 보이는 항목입니다(최대 8개). 요일을 눌러 그 항목이 보일 날을 정합니다. 이름을 비우고 저장하면 그 항목이 빠집니다. 함대원 개인의 체크 기록은 목사님께도 보이지 않습니다.</p>'
      +(hEdit||hItemsAll()).map(it=>'<div class="dayed" style="padding:12px"><input type="text" data-keep id="hl_'+esc(it.id)+'" value="'+esc(it.label)+'" maxlength="20" placeholder="항목 이름">'
@@ -714,7 +716,7 @@ function renderAdmin0(){
      +'<div class="panel"><h3>💾 백업</h3><p class="mut" style="margin:0">묵상 본문, 질문·답변, 기도제목, 함대원 명단, 묵상 체크·나눔, 앱 설정을 파일 하나(JSON)로 내려받습니다. 입장 코드, 알림 기기 정보, 각자의 경건 점검 기록(본인만 보는 것)은 넣지 않습니다. 한 달에 한 번쯤 컴퓨터에서 받아 두시길 권해요.</p><div class="row"><button class="gbtn" id="backup">백업 내려받기</button></div></div>'
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
-    bindPray();bindAcct();bindCellAdmin();bindHomeAdmin();bindRjAdmin();
+    bindPray();bindAcct();bindCellAdmin();bindHomeAdmin();bindRjAdmin();bindRjRoll();
     $('backup').onclick=async()=>{const b=$('backup');b.disabled=true;b.textContent='모으는 중…';
       try{const all=async c=>(await fb.getDocs(fb.collection(fb.db,c))).docs.map(d=>({id:d.id,...d.data()}));
         const out={app:'1TFTY',exportedAt:new Date().toISOString(),weeks:await all('weeks'),questions:await all('questions'),prayers:await all('prayers'),
@@ -940,7 +942,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.10a';
+const APP_VER='2026.12.10b';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1111,10 +1113,10 @@ function renderRj(){
   const d=docOf(rjDay);
   if(locked(rjDay))html+='<article class="page empty"><h2>🔒 '+md(addDays(mon,rjDay))+' '+RJD[rjDay]+'요일에 열려요</h2><p class="mut">통독 자료는 그날이 되면 열립니다.</p></article>';
   else if(!d||!(d.items||[]).length)html+='<article class="page empty"><p class="mut" style="margin:0">'+md(addDays(mon,rjDay))+' '+RJD[rjDay]+'요일 자료가 아직 없습니다.</p></article>';
-  else html+=d.items.map(rjItem).join('')+noteBox(d.id);
+  else html+=d.items.map(rjItem).join('')+doneBox(d.id)+noteBox(d.id);
   if(rjBox)html+='<div class="zoom" id="zoom" role="dialog" aria-label="사진 크게 보기"><button class="tbtn" id="zoomx">닫기 ✕</button><img src="'+rjBox+'" alt=""></div>';
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
-  bindRead();bindNote();
+  bindRead();bindNote();bindDone();
   const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-rjt]').forEach(b=>b.onclick=()=>{rjT=b.dataset.rjt;render()});
   document.querySelectorAll('[data-rjd]').forEach(b=>b.onclick=()=>{rjDay=+b.dataset.rjd;render()});
@@ -1122,6 +1124,29 @@ function renderRj(){
   $('rjnext').onclick=()=>{rjOff++;rjDay=0;watchRj();render()};
   document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{const s=rjImgs[b.dataset.zoom];if(s&&s.length>4){rjBox=s;render()}});
   if($('zoomx'))$('zoomx').onclick=()=>{rjBox=null;render()};
+}
+/* 리딩지저스 출석: 본인 체크, 지난 날짜도 인정 */
+let rjDone=undefined, rjDoneUnsub=null, rjDoneUid=null, rjDoneMsg='';
+function rjDoneWatch(){
+  if(!fb||!user||!member||rjDoneUid===user.uid)return;rjDoneUid=user.uid;
+  if(rjDoneUnsub)rjDoneUnsub();
+  rjDoneUnsub=fb.onSnapshot(fb.doc(fb.db,'rjDone',user.uid),s=>{rjDone=s.exists()?(s.data().days||{}):{};render()},()=>{rjDone={};render()});
+}
+function doneBox(key){
+  if(!member)return '';
+  rjDoneWatch();
+  if(rjDone===undefined)return '<div class="panel rjdone"><p class="mut" style="margin:0">불러오는 중…</p></div>';
+  const on=!!rjDone[key],n=Object.keys(rjDone).length;
+  return '<div class="panel rjdone'+(on?' on':'')+'"><button class="'+(on?'gbtn':'pbtn')+' rjdbtn" data-rjdone="'+esc(key)+'" aria-pressed="'+on+'">'+(on?'✓ 읽었어요':'오늘 분량 읽었어요')+'</button>'
+   +'<p class="mut" style="margin:8px 0 0;font-size:14px">'+(on?'잘하셨어요! 잘못 눌렀다면 한 번 더 누르면 취소됩니다.':'다 읽었으면 눌러 주세요. 지난 날짜도 나중에 채울 수 있어요.')+' 지금까지 <b>'+n+'일</b> 읽었어요.</p>'
+   +(rjDoneMsg?'<p class="msg">'+esc(rjDoneMsg)+'</p>':'')+'</div>';
+}
+function bindDone(){
+  document.querySelectorAll('[data-rjdone]').forEach(b=>b.onclick=async()=>{const k=b.dataset.rjdone,days={...(rjDone||{})};
+    if(days[k])delete days[k];else days[k]=Date.now();
+    const prev=rjDone;rjDone=days;rjDoneMsg='';render();
+    try{await fb.setDoc(fb.doc(fb.db,'rjDone',user.uid),{uid:user.uid,name:member.name,days,n:Object.keys(days).length,at:Date.now()})}
+    catch(e){rjDone=prev;rjDoneMsg='저장하지 못했습니다: '+(e.code||'')+(e.code==='permission-denied'?' (보안 규칙에 리딩 출석 부분을 넣었는지 확인해 주세요)':'');render()}});
 }
 /* 묵상노트: 기본은 나만, 고르면 함대원에게도 */
 let noteKey=null, noteMine=undefined, notePub=[], noteUnsub=null, noteMsg='';
@@ -1179,11 +1204,11 @@ function renderOt(head,ts,pre){
    +'<select id="otwk" class="gbtn" aria-label="주차 선택">'+wks.map(x=>'<option value="'+x.wk+'"'+(x===d?' selected':'')+'>'+x.wk+'주차'+(x.title?' · '+esc(x.title):'')+'</option>').join('')+'</select></div>';
   html+='<nav class="days rjdays otdays" style="grid-template-columns:repeat('+slots.length+',minmax(0,1fr));margin-top:0">'+slots.map(k=>'<button class="day'+(k===slot?' on':'')+'" data-ots="'+k+'"><span class="d" style="font-size:'+(k.length>2||k==='o'||k==='s'?'15':'18')+'px">'+slotName(k)+'</span></button>').join('')+'</nav>';
   html+=(d.items||[]).filter(x=>slotOf(x)===slot).map(rjItem).join('');
-  if(/^d\d+$/.test(slot))html+=noteBox(d.id+'_'+slot);
+  if(/^d\d+$/.test(slot))html+=doneBox(d.id+'_'+slot)+noteBox(d.id+'_'+slot);
   if(isAdmin)html+='<div class="row"><button class="gbtn" id="otdel">이 주차 지우기 (관리자)</button></div><p class="msg">'+esc(otMsg)+'</p>';
   if(rjBox)html+='<div class="zoom" id="zoom" role="dialog" aria-label="사진 크게 보기"><button class="tbtn" id="zoomx">닫기 ✕</button><img src="'+rjBox+'" alt=""></div>';
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
-  bindRead();bindNote();
+  bindRead();bindNote();bindDone();
   const $=id=>document.getElementById(id),go=o=>{otSel={...otSel,...o};lset('otSel',otSel);render();window.scrollTo({top:0,behavior:'smooth'})};
   document.querySelectorAll('[data-rjt]').forEach(b=>b.onclick=()=>{rjT=b.dataset.rjt;render()});
   $('otbook').onchange=e=>go({book:e.target.value,wk:null,slot:null});
@@ -1211,6 +1236,38 @@ async function rjLoad(date,t){
     const m=date.slice(0,7),ms=await fb.getDocs(fb.query(fb.collection(fb.db,'rj'),fb.where('date','>=',m+'-01'),fb.where('date','<=',m+'-31')));rjMonth=ms.docs.map(x=>x.data()).filter(x=>x.t===t).map(x=>x.date).sort()}
   catch(e){rjMsg='불러오지 못했습니다: '+(e.code||'')+' (보안 규칙을 새로 붙여 넣었는지 확인해 주세요)'}
   renderAdmin();
+}
+/* 관리: 리딩지저스 출석부 */
+let rjRoll=null, rjRollMsg='', rjRollAll=false;
+async function loadRoll(){
+  rjRollMsg='불러오는 중…';renderAdmin();
+  try{const today=iso(new Date());
+    const [q,nt,ot]=await Promise.all([fb.getDocs(fb.collection(fb.db,'rjDone')),fb.getDocs(fb.query(fb.collection(fb.db,'rj'),fb.where('t','==','nt'))),fb.getDocs(fb.query(fb.collection(fb.db,'rj'),fb.where('t','==','ot')))]);
+    const keys=new Set();
+    nt.docs.forEach(x=>{const d=x.data();if(d.date&&d.date<=today&&(d.items||[]).length)keys.add(x.id)});
+    ot.docs.forEach(x=>{(x.data().items||[]).forEach(it=>{const k=slotOf(it);if(/^d\d+$/.test(k))keys.add(x.id+'_'+k)})});
+    const rows=q.docs.map(x=>{const d=x.data(),ks=Object.keys(d.days||{});return {name:d.name||'(이름 없음)',n:ks.filter(k=>keys.has(k)).length,last:Math.max(0,...Object.values(d.days||{}).map(Number))}}).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'ko'));
+    rjRoll={total:keys.size,rows};rjRollMsg=''}
+  catch(e){rjRollMsg='불러오지 못했습니다: '+(e.code||'')+(e.code==='permission-denied'?' (보안 규칙에 리딩 출석 부분을 넣었는지 확인해 주세요)':'')}
+  renderAdmin();
+}
+function rjRollPanel(){
+  let h='<div class="panel"><details id="rjroll"'+(rjRoll||rjRollMsg?' open':'')+'><summary>✅ 리딩지저스 출석부</summary>'
+   +'<p class="mut" style="margin:0">함대원이 ‘오늘 분량 읽었어요’를 누른 기록입니다. 지난 날짜를 나중에 채운 것도 인정됩니다. 기준 날수는 오늘까지 열린 신약 날짜와 올라온 구약 N일차를 합친 것입니다.</p>'
+   +'<div class="row"><button class="gbtn" id="roll_load">'+(rjRoll?'다시 불러오기':'출석부 불러오기')+'</button>'+(rjRoll?'<button class="gbtn" id="roll_copy">표 복사 (엑셀용)</button>':'')+'</div><p class="msg">'+esc(rjRollMsg)+'</p>';
+  if(rjRoll){const T=rjRoll.total,rows=rjRollAll?rjRoll.rows.filter(r=>T&&r.n>=T):rjRoll.rows,done=rjRoll.rows.filter(r=>T&&r.n>=T).length;
+    h+='<p style="margin:6px 0">기준 <b>'+T+'일</b> · 참여 <b>'+rjRoll.rows.length+'명</b> · 완독 <b>'+done+'명</b></p>'
+     +'<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="roll_all"'+(rjRollAll?' checked':'')+' style="width:20px;height:20px"> 완독자만 보기</label>'
+     +(rows.length?'<table class="roll"><thead><tr><th>#</th><th>이름</th><th>읽은 날</th><th>%</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr'+(T&&r.n>=T?' class="full"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+r.n+(T?' / '+T:'')+'</td><td>'+(T?Math.round(r.n/T*100):0)+'%</td></tr>').join('')+'</tbody></table>':'<p class="mut">아직 기록이 없습니다.</p>');
+  }
+  return h+'</details></div>';
+}
+function bindRjRoll(){
+  const $=id=>document.getElementById(id);if(!$('roll_load'))return;
+  $('roll_load').onclick=loadRoll;
+  if($('roll_all'))$('roll_all').onchange=e=>{rjRollAll=e.target.checked;renderAdmin()};
+  if($('roll_copy'))$('roll_copy').onclick=async()=>{const T=rjRoll.total,t=['순위\t이름\t읽은 날\t기준\t%'].concat(rjRoll.rows.map((r,i)=>(i+1)+'\t'+r.name+'\t'+r.n+'\t'+T+'\t'+(T?Math.round(r.n/T*100):0))).join('\n');
+    try{await navigator.clipboard.writeText(t);rjRollMsg='복사했습니다. 엑셀이나 구글시트에 붙여 넣으세요.'}catch(e){rjRollMsg='복사하지 못했습니다.'}renderAdmin()};
 }
 function rjAdminPanel(){
   const s=(rjCfg&&rjCfg.show)||{nt:true,ot:false},e=rjEdit;

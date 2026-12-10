@@ -153,6 +153,17 @@ service cloud.firestore {
         && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
     }
 
+    // 리딩지저스 출석: 본인만 체크(지난 날짜 포함), 목사님은 전체 출석부를 볼 수 있음
+    match /rjDone/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow create, update: if isMember() && uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','days','n','at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.days is map && request.resource.data.days.size() <= 800;
+      allow delete: if isAdmin();
+    }
+
     // 리딩지저스 묵상노트: 기본은 본인만, '함대원에게도 보이기'를 고른 글만 함대원이 읽기 (목사님도 비공개 글은 볼 수 없음)
     match /notes/{id} {
       allow read: if signedIn() && (resource == null || resource.data.uid == request.auth.uid
