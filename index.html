@@ -179,6 +179,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 #gate .pbtn{background:#fff;color:#111;width:100%;margin-top:18px;min-height:50px;font-size:16px}
 #gate .gbtn{color:#ddd;border-color:#4a4a4a}
 #gate .msg{color:#ffb4a3}
+#gate .fgbox{margin-top:16px;border:1px solid #444;border-radius:12px;padding:14px 14px 10px;background:rgba(255,255,255,.03)}#gate .fgbox .row{flex-direction:column;align-items:center;gap:0}#gate .fgbox .pbtn{margin-top:10px}
 #gate .gfoot{text-align:center;margin-top:22px;font-size:13px}#gate .gfoot a,#gate .lnk{color:#a8a8a8;background:none;border:0;text-decoration:underline;cursor:pointer;font-size:13px;padding:6px}
 .pvbar{position:sticky;top:0;z-index:45;background:var(--new);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
 .pvbar button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;min-height:32px;cursor:pointer}
@@ -234,7 +235,7 @@ let myQ=[], pubQ=[], allQ=[], qMsg='', unsubQ=[];
 let weeks=[], wk=null, day=0, checks=[], unsubChecks=null, loaded=false, err='';
 let draft=null, adminMsg='', joinMsg='', secretCode='';
 let habitOff=0, habitDoc=null, unsubHabit=null, habitItems=null, hEdit=null, hMsg='';
-let myP=[], pubP=[], allP=[], pMsg='', allM=[], tasks=[], cpMsg='';
+let myP=[], pubP=[], allP=[], pMsg='', allM=[], tasks=[], cpMsg='', pwReq=[];
 const WD=[0,1,2,3,4],ALL7=[0,1,2,3,4,5,6];
 const DEF_ITEMS=[{id:'w',label:'말씀 묵상',days:WD,devo:true},{id:'p',label:'기도 10분',days:[0,1,2,3,4,5]},{id:'a',label:'오늘의 한 걸음',days:WD},{id:'t',label:'감사 한 가지',days:ALL7},{id:'c',label:'함대원 한 명 위해 기도',days:WD},{id:'s',label:'주일 준비하기',days:[5]},{id:'u',label:'주일예배',days:[6]}];
 const DEF_SAT='내일 예배에서 부어주실 은혜를 사모하며 잠시 기도하고, 늦지 않게 잠자리에 들어요. 내일 아침의 나를 위한 선택입니다!';
@@ -362,7 +363,8 @@ function watchQ(){
   if(isAdmin){unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('at','>',Date.now()-120*864e5)),s=>{allQ=snap(s);render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'prayers'),s=>{allP=snap(s);purge(allP);render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'members'),s=>{allM=snap(s);render()},()=>{}));
-    unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'adminTasks'),s=>{tasks=snap(s);render()},()=>{}))}
+    unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'adminTasks'),s=>{tasks=snap(s);render()},()=>{}));
+    unsubQ.push(fb.onSnapshot(fb.collection(fb.db,'pwHelp'),s=>{pwReq=snap(s);render()},()=>{}))}
   if(member&&user){
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'questions'),fb.where('uid','==',user.uid)),s=>{myQ=snap(s);render()},()=>{}));
     unsubQ.push(fb.onSnapshot(fb.query(fb.collection(fb.db,'prayers'),fb.where('uid','==',user.uid)),s=>{myP=snap(s);purge(myP);render()},()=>{}));
@@ -694,7 +696,7 @@ function renderAdmin0(){
   }
   if(!draft){
     app.innerHTML=head+'<div class="wrap" style="padding-block:24px 60px">'
-     +(allQ.some(q=>!q.answer)?inbox():'')
+     +pwHelpPanel()+(allQ.some(q=>!q.answer)?inbox():'')
      +'<div class="panel">'+pushPanel(true)+'</div>'
      +'<div class="panel"><h3>입장 코드</h3><p class="mut" style="margin:0">함대원들이 처음 들어올 때 넣는 코드입니다. 바꾸면 새로 들어오는 사람만 새 코드를 쓰고, 이미 들어온 함대원은 그대로입니다.</p><label for="scode">현재 코드</label><input type="text" id="scode" value="'+esc(secretCode)+'" placeholder="예: 함대2026"><div class="row"><button class="pbtn" id="savecode">코드 저장</button></div></div>'
      +'<div class="panel"><h3>주간 묵상</h3><div class="row"><button class="pbtn" id="newwk">＋ 새 주 만들기</button><label class="gbtn" style="margin:0;display:inline-flex;align-items:center">JSON 파일 가져오기<input type="file" id="jsonfile" accept=".json,application/json" hidden></label></div>'
@@ -734,6 +736,7 @@ function renderAdmin0(){
     const addTask=async v=>{try{await fb.addDoc(fb.collection(fb.db,'adminTasks'),{...v,status:'pending',at:Date.now()});adminMsg='요청했습니다. 5분 안에 처리됩니다.'}catch(e){adminMsg='요청하지 못했습니다: '+(e.code||'')+' (규칙을 새로 붙여 넣었는지 확인해 주세요)'}renderAdmin()};
     document.querySelectorAll('[data-mreset]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 새로 만들어요';return}addTask({type:'reset',uid:b.dataset.mreset})});
     document.querySelectorAll('[data-mren]').forEach(b=>b.onclick=()=>{const m=allM.find(x=>x.id===b.dataset.mren);const nn=(prompt('새 이름을 넣어 주세요. 함대원은 다음부터 이 이름과 지금 비밀번호로 들어옵니다.',m?m.name:'')||'').trim();if(!nn||(m&&nn===m.name))return;if(nn.length>20){adminMsg='이름은 20자까지입니다.';return renderAdmin()}addTask({type:'rename',uid:b.dataset.mren,newName:nn})});
+    document.querySelectorAll('[data-pwdel]').forEach(b=>b.onclick=async()=>{try{await fb.deleteDoc(fb.doc(fb.db,'pwHelp',b.dataset.pwdel))}catch(e){}});
     document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{try{await fb.deleteDoc(fb.doc(fb.db,'adminTasks',b.dataset.tdel))}catch(e){}});
     document.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제';return}
       const uid=b.dataset.mdel;
@@ -806,6 +809,21 @@ function taskLine(m){
     const what=t.type==='reset'?'비밀번호 새로 만들기':'이름 바꾸기 → '+esc(t.newName||'');
     const st=t.status==='pending'?'⏳ 처리 중…':t.status==='done'?(t.type==='reset'?'✅ 새 비밀번호 <b style="font-size:17px;letter-spacing:.08em">'+esc(t.pin||'')+'</b>':'✅ 바꿨어요'):'⚠️ '+esc(TFAIL[t.reason]||'처리하지 못했어요');
     return '<span class="mut" style="display:block;margin-top:4px">'+what+' · '+st+(t.status!=='pending'?' <button class="gbtn" data-tdel="'+esc(t.id)+'" style="min-height:32px;padding:4px 10px">확인</button>':'')+'</span>'}).join('');
+}
+function pwHelpPanel(){
+  if(!pwReq.length)return '';
+  const nk=n=>String(n||'').normalize('NFC').replace(/\s+/g,'').toLowerCase();
+  const tm=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  return '<section class="panel" id="pwhelp"><h3>🔑 비밀번호 찾기 요청 '+pwReq.length+'건</h3><p class="mut" style="margin:0 0 6px">본인이 맞는지 확인한 뒤 ‘새 비밀번호’를 누르세요. 5분 안에 숫자 6자리가 나오면 그 번호를 본인에게 알려 주세요. 끝나면 ‘요청 지우기’를 눌러 주세요.</p>'
+   +pwReq.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(r=>{
+     const ms=allM.filter(m=>nk(m.name)===nk(r.name));
+     return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(r.name||'')+'</b> <span class="mut" style="font-size:13px">'+tm(r.at||0)+'</span>'
+      +(r.note?'<p class="mut" style="margin:2px 0 0">“'+esc(r.note)+'”</p>':'')
+      +(ms.length?ms.map(m=>'<div style="margin-top:6px">'+(ms.length>1?'<span class="mut">'+esc(m.name)+' · 가입 '+esc(m.joinedAt?new Date(m.joinedAt).toLocaleDateString('ko-KR'):'')+'</span> ':'')
+          +'<button class="gbtn" data-mreset="'+esc(m.id)+'" style="min-height:34px;padding:4px 12px">새 비밀번호</button>'+taskLine(m)+'</div>').join('')
+        :'<p class="mut" style="margin:6px 0 0">⚠️ 이 이름으로 가입한 함대원이 없어요. 가입한 이름이 다를 수 있으니 본인에게 확인해 주세요.</p>')
+      +'<div class="row" style="margin-top:6px"><button class="gbtn" data-pwdel="'+esc(r.id)+'" style="min-height:34px;padding:4px 12px">요청 지우기</button></div></div>'}).join('')
+   +'</section>';
 }
 function memberPanel(){
   const cnt={};allM.forEach(m=>{const k=(m.name||'').replace(/\s+/g,'');cnt[k]=(cnt[k]||0)+1});
@@ -962,7 +980,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.13a';
+const APP_VER='2026.12.13b';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -988,7 +1006,7 @@ const brandIco=k=>k==='play'?'<svg viewBox="0 0 28 20" width="26" height="19" ar
   :k==='insta'?'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><radialGradient id="igg" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igg)"/><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg>'
   :ico(k);
 const linkIco=u=>/youtu\.?be/i.test(u)?'play':/instagram\.com/i.test(u)?'insta':'link';
-let gateMode=lget('gm','login'), gateNeedCode=false;
+let gateMode=lget('gm','login'), gateNeedCode=false, fgOpen=false, fgMsg='';
 function renderGate(){
   const L=gateMode!=='signup',dis=user&&!joining?'':' disabled';
   const f=(id,lab,type,extra)=>'<label for="'+id+'">'+lab+'</label><input type="'+type+'" id="'+id+'" data-keep '+extra+'>';
@@ -999,7 +1017,12 @@ function renderGate(){
     +f('gpw','비밀번호','password',pw+' autocomplete="current-password"')
     +(gateNeedCode?f('gcode','입장 코드','password','autocomplete="off" placeholder="목사님께 받은 코드"'):'')
     +'<button class="pbtn" id="gin"'+dis+'>들어가기</button><p class="msg" role="status">'+esc(joinMsg)+'</p>'
-    +'<p class="gmut" style="font-size:13px;margin:8px 0 0">처음 오셨다면 위의 ‘처음이에요’를 눌러 주세요. 비밀번호를 잊었다면 목사님께 말씀해 주세요.</p>'
+    +'<p class="gmut" style="font-size:13px;margin:8px 0 0">처음 오셨다면 위의 ‘처음이에요’를 눌러 주세요.</p>'
+    +(fgOpen?'<div class="fgbox"><b style="font-size:15px">🔑 비밀번호 찾기</b><p class="gmut" style="font-size:13px;margin:4px 0 0">이름을 남기면 목사님께 요청이 가요. 본인 확인 후 새 비밀번호(숫자 6자리)를 카톡이나 직접 알려 드립니다.</p>'
+      +f('fgname','이름 (가입할 때 쓴 이름)','text','maxlength="20" placeholder="예: 김은혜"')
+      +f('fgnote','남길 말 <span class="gmut">(선택)</span>','text','maxlength="80" placeholder="예: 카톡으로 알려 주세요"')
+      +'<div class="row"><button class="pbtn" id="fgsend"'+dis+'>목사님께 요청 보내기</button><button class="lnk" id="fgclose">닫기</button></div><p class="msg" role="status">'+esc(fgMsg)+'</p></div>'
+     :'<div style="text-align:center;margin-top:10px"><button class="lnk" id="fgopen">비밀번호를 잊었어요</button></div>')
     +'<div style="text-align:center;margin-top:12px"><button class="lnk" id="glogin2"'+dis+'>예전에 구글로 연결했어요</button></div>';
   else h+='<p class="gmut" style="font-size:13px;margin:10px 0 0">한 번만 가입하면 어느 기기에서든 이름과 비밀번호로 들어올 수 있어요.</p>'
     +f('gname','이름 <span class="gmut">(실명)</span>','text','maxlength="20" autocomplete="username" placeholder="예: 김은혜"')
@@ -1012,11 +1035,25 @@ function renderGate(){
   const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{gateMode=b.dataset.gm;lset('gm',gateMode);joinMsg='';render()});
   if($('gin'))$('gin').onclick=gateLogin;
+  if($('fgopen'))$('fgopen').onclick=()=>{fgOpen=true;fgMsg='';render();setTimeout(()=>{const i=$('fgname');if(i){if(!i.value)i.value=gv('gname')||'';i.focus()}},50)};
+  if($('fgclose'))$('fgclose').onclick=()=>{fgOpen=false;render()};
+  if($('fgsend'))$('fgsend').onclick=sendPwHelp;
   if($('gup'))$('gup').onclick=gateSignup;
   if($('glogin2'))$('glogin2').onclick=googleIn;
   ['gname','gpw','gpw2','gcode'].forEach(id=>{const el=$(id);if(el)el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(L?gateLogin:gateSignup)()}}});
 }
 const gv=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+async function sendPwHelp(){
+  const name=gv('fgname'),note=gv('fgnote');
+  if(Date.now()-(+lget('pwHelpAt',0)||0)<10*60e3){fgMsg='이미 요청을 보냈어요. 목사님이 확인하실 때까지 조금만 기다려 주세요.';return render()}
+  if(!name){fgMsg='이름을 넣어 주세요.';return render()}
+  if(!user){fgMsg='연결 중이에요. 잠시 후 다시 눌러 주세요.';return render()}
+  try{await fb.addDoc(fb.collection(fb.db,'pwHelp'),{uid:user.uid,name:name.slice(0,20),note:note.slice(0,80),at:Date.now()});
+    lset('pwHelpAt',Date.now());fgMsg='요청을 보냈어요. 목사님이 새 비밀번호를 알려 주시면 그 번호로 들어와 주세요.';
+    ['fgname','fgnote'].forEach(i=>{const e=document.getElementById(i);if(e){e.value='';delete e.dataset.dirty}})}
+  catch(e){fgMsg='보내지 못했어요. 목사님께 직접 말씀해 주세요. ('+(e.code||'')+')'}
+  render();
+}
 async function gateLogin(){
   if(joining||!user)return;
   const name=gv('gname'),pin=gv('gpw'),code=gv('gcode');

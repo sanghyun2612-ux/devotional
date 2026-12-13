@@ -60,6 +60,8 @@ const isPwMember = u => (u.email || '').endsWith('@member.1tfty.app');
   // 끝난 지 7일 지난 요청은 지웁니다(새 비밀번호가 오래 남지 않도록).
   for (const d of (await db.collection('adminTasks').where('doneAt', '<', now - 7 * 864e5).get()).docs) await d.ref.delete();
   if (pend.length) console.log(`관리 요청 처리 ${done}/${pend.length}`);
+  // 비밀번호 찾기 요청은 14일 지나면 지웁니다.
+  for (const d of (await db.collection('pwHelp').where('at', '<', now - 14 * 864e5).get()).docs) await d.ref.delete();
   // 목장보고서는 1년 뒤 지웁니다(하루 한 번, 오전 9시대).
   if (new Date(now + 9 * 3600e3).getUTCHours() === 9) {
     const cut = new Date(now - 365 * 864e5).toISOString().slice(0, 10);
@@ -80,7 +82,7 @@ const sent = st.sent || {};
 const prayedSeen = st.prayedSeen || {};
 
 const q = (col, f) => db.collection(col).where(f, '>', since).get();
-const [qa, qq, pa, pp, rs, ru] = await Promise.all([q('questions', 'answeredAt'), q('questions', 'at'), q('prayers', 'at'), q('prayers', 'prayedAt'), q('reports', 'submittedAt'), q('reports', 'urgentAt')]);
+const [qa, qq, pa, pp, rs, ru, pw] = await Promise.all([q('questions', 'answeredAt'), q('questions', 'at'), q('prayers', 'at'), q('prayers', 'prayedAt'), q('reports', 'submittedAt'), q('reports', 'urgentAt'), q('pwHelp', 'at')]);
 // 목요일 저녁 8시~10시(한국 시간): 아직 목장보고서를 내지 않은 목자에게 마감(밤 11시) 알림
 const kst = new Date(now + 9 * 3600e3);
 let remind = [];
@@ -91,7 +93,7 @@ if (kst.getUTCDay() === 4 && kst.getUTCHours() >= 20) {
   remind = cs.docs.filter(c => !doneC.has(c.id) && c.data().leaderUid).map(c => ({ uid: c.data().leaderUid, key: 'rem:' + c.id + ':' + wkS })).filter(x => !sent[x.key]);
 }
 // 새 소식이 없으면 기기 목록은 읽지 않습니다(무료 사용량 절약).
-if (qa.empty && qq.empty && pa.empty && pp.empty && rs.empty && ru.empty && !remind.length) { await stRef.set({ lastRun: now, sent, prayedSeen }); console.log('새 소식 없음'); process.exit(0); }
+if (qa.empty && qq.empty && pa.empty && pp.empty && rs.empty && ru.empty && pw.empty && !remind.length) { await stRef.set({ lastRun: now, sent, prayedSeen }); console.log('새 소식 없음'); process.exit(0); }
 const toks = new Map((await db.collection('tokens').get()).docs.map(d => [d.id, d.data()]));
 let adminUids = [];
 const uids = [...toks.keys()];
@@ -118,6 +120,9 @@ for (const d of qa.docs) {
 }
 for (const d of qq.docs) {
   for (const a of adminUids) if (pref(a, 'question')) add(a, 'q:' + d.id + ':' + a, { title: '새 질문이 들어왔어요', body: nim(d.data().name) + '이 말씀 질문을 남겼어요.', link: SITE + '#admin' });
+}
+for (const d of pw.docs) {
+  for (const a of adminUids) if (pref(a, 'pwhelp')) add(a, 'pw:' + d.id + ':' + a, { title: '🔑 비밀번호 찾기 요청', body: nim(d.data().name) + '이 비밀번호를 잊었다고 요청했어요.', link: SITE + '#admin' });
 }
 for (const d of pa.docs) {
   const x = d.data();
