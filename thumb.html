@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>1TFTY 썸네일 만들기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Jost:wght@500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:A2z;src:url(fonts/a2z-7Bold.woff2) format('woff2');font-weight:700}
+@font-face{font-family:A2z;src:url(fonts/a2z-5Medium.woff2) format('woff2');font-weight:500}
+:root{--bg:#0c0c0c;--card:#171717;--line:#2c2c2c;--ink:#f2f0ec;--mut:#9a9a9a;--acc:#ff7a5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+.w{max-width:760px;margin:0 auto}
+h1{font:700 20px/1.2 A2z,"Noto Sans KR",sans-serif;letter-spacing:.02em;margin:6px 0 14px;display:flex;align-items:center;gap:10px}
+h1 i{width:9px;height:9px;border-radius:50%;background:var(--acc)}
+canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#000}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 5px}label:first-child{margin-top:0}
+input[type=text],textarea,input[type=date]{width:100%;font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:#0f0f0f;border:1px solid #3a3a3a;border-radius:8px;padding:11px 12px}
+textarea{resize:vertical;min-height:56px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid #3a3a3a;background:#0f0f0f;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--ink);color:#111;border-color:var(--ink);font-weight:700}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.btn{display:block;width:100%;margin-top:16px;min-height:52px;border:0;border-radius:10px;background:var(--ink);color:#111;font:700 17px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn2{background:transparent;color:var(--ink);border:1px solid #3a3a3a;font-weight:500;font-size:15px;min-height:44px;margin-top:10px}
+#out{display:none;margin-top:14px}#out img{width:100%;border-radius:10px}
+</style></head><body><div class="w">
+<h1><i></i>1TFTY 썸네일 만들기</h1>
+<canvas id="cv" width="1280" height="720"></canvas>
+
+<div class="card">
+  <label for="ti">설교 제목 <span style="font-size:12px">(줄을 바꾸고 싶은 곳에서 엔터)</span></label>
+  <textarea id="ti" rows="2" placeholder="예: 두 명의 감독"></textarea>
+  <label for="rf">성경 본문</label>
+  <input type="text" id="rf" placeholder="예: 열왕기상 11:1-13">
+  <label for="dt">예배 날짜</label>
+  <input type="date" id="dt">
+  <label for="dl">날짜 줄 끝에 붙는 말</label>
+  <input type="text" id="dl" placeholder="1청년함대 온라인 예배">
+</div>
+
+<div class="card">
+  <label>제목 글꼴</label>
+  <div class="row" id="fonts"><button class="chip" data-f="batang">고운바탕</button><button class="chip" data-f="a2z">에이투지</button></div>
+  <label for="sz">제목 크기</label>
+  <div class="row"><input type="range" id="sz" min="64" max="120" step="2"><span id="szv" style="width:44px;text-align:right"></span></div>
+  <label>배경 사진</label>
+  <div class="row" id="bgs"><button class="chip" data-b="1">예배실 사진</button><button class="chip" data-b="0">사진 없이</button><button class="chip" id="upb">다른 사진 고르기</button></div>
+  <input type="file" id="up" accept="image/*" hidden>
+  <label for="op">사진 보이는 정도</label>
+  <div class="row"><input type="range" id="op" min="10" max="70" step="2"><span id="opv" style="width:44px;text-align:right"></span></div>
+</div>
+
+<button class="btn" id="save">썸네일 저장하기</button>
+<button class="btn btn2" id="reset">처음 설정으로 되돌리기</button>
+<div id="out"><p class="hint">저장이 안 되면 아래 그림을 길게 눌러 ‘사진에 저장’을 누르세요.</p><img id="outimg" alt="완성된 썸네일"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const W=1280,H=720,L=72,ACC='#ff7a5c',INK='#f4f2ee';
+const DEF={ti:'',rf:'',dl:'1청년함대 온라인 예배',font:'batang',sz:92,bg:1,op:38};
+let S={...DEF};
+try{S={...DEF,...JSON.parse(localStorage.getItem('thumb')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('thumb',JSON.stringify(S))}catch(e){}};
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+let LOGO=null,BG=null,CUSTOM=null;
+function nextSunday(){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));return d}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function fmtDate(v){if(!v)return '';const [y,m,d]=v.split('-').map(Number);const wd='일월화수목금토'[new Date(y,m-1,d).getDay()];return y+'. '+m+'. '+d+' '+(wd==='일'?'주일':wd+'요일')}
+function spaced(t,x,y,sp,right){const ws=[...t].map(c=>ctx.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let cx=right?x-tot:x;[...t].forEach((c,i)=>{ctx.fillText(c,cx,y);cx+=ws[i]+sp});return tot}
+function wrap(text,maxW){const out=[];for(const para of text.split('\n')){const words=para.trim().split(/\s+/).filter(Boolean);let line='';for(const w of words){const t=line?line+' '+w:w;if(line&&ctx.measureText(t).width>maxW){out.push(line);line=w}else line=t}if(line)out.push(line)}return out}
+function grayCover(im){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(W-w)/2,(H-h)*0.62,w,h);const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const g=p[i]*.299+p[i+1]*.587+p[i+2]*.114;p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return c}
+async function draw(){
+  const tf=S.font==='a2z'?`500 ${S.sz}px A2z, "Noto Sans KR"`:`700 ${S.sz}px "Gowun Batang", serif`;
+  const title=S.ti.trim()||'설교 제목', ref=S.rf.trim()||'성경 본문', date=[fmtDate($('dt').value),S.dl.trim()].filter(Boolean).join(' · ');
+  try{await Promise.all([document.fonts.load(tf,title),document.fonts.load('500 28px "Noto Sans KR"',ref+date+'온세계교회 1청년함대'),document.fonts.load('400 22px "Noto Sans KR"',date+'온세계교회 1청년함대'),document.fonts.load('700 34px A2z','1TFTY'),document.fonts.load('500 22px A2z','CLOSER'),document.fonts.load('500 18px Jost','SUNDAY WORSHIP')])}catch(e){}
+  ctx.globalAlpha=1;ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
+  const bgi=S.bg?(CUSTOM||BG):null;
+  if(bgi){ctx.globalAlpha=S.op/100*.9;ctx.drawImage(bgi,0,0,W,H);ctx.globalAlpha=1}
+  else{const g=ctx.createRadialGradient(W*.18,H*.55,0,W*.18,H*.55,W*.75);g.addColorStop(0,'#1a1a1a');g.addColorStop(1,'#0a0a0a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  let g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(10,10,10,.92)');g.addColorStop(.42,'rgba(10,10,10,.72)');g.addColorStop(1,'rgba(10,10,10,.25)');if(bgi){ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  g=ctx.createLinearGradient(0,H,0,0);g.addColorStop(0,'rgba(10,10,10,.85)');g.addColorStop(.3,'rgba(10,10,10,0)');g.addColorStop(.75,'rgba(10,10,10,0)');g.addColorStop(1,'rgba(10,10,10,.7)');if(bgi){ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  ctx.textBaseline='middle';ctx.fillStyle=INK;
+  if(LOGO){const lw=150,lh=lw*LOGO.height/LOGO.width;ctx.drawImage(LOGO,L-24,92-lh/2,lw,lh)}
+  ctx.font='700 34px A2z, Jost, sans-serif';spaced('1TFTY',216,80,1.4);
+  ctx.globalAlpha=.75;ctx.font='400 17px "Noto Sans KR"';ctx.fillText('온세계교회 1청년함대',216,113);ctx.globalAlpha=.9;
+  ctx.font='500 18px Jost, sans-serif';const tw=spaced('SUNDAY WORSHIP',W-L,85,4,true);ctx.globalAlpha=1;
+  ctx.fillStyle=ACC;ctx.beginPath();ctx.arc(W-L-tw-18,85,6,0,7);ctx.fill();
+  let sz=S.sz,lines;for(;;){ctx.font=S.font==='a2z'?`500 ${sz}px A2z, "Noto Sans KR"`:`700 ${sz}px "Gowun Batang", serif`;lines=wrap(title,W-L*2);if(lines.length<=2&&lines.every(l=>ctx.measureText(l).width<=W-L*2)||sz<=56)break;sz-=4}
+  const lh=sz*1.2,bh=lines.length*lh+34+28,top=H/2-bh*.44;
+  ctx.fillStyle=INK;lines.forEach((l,i)=>ctx.fillText(l,L,top+lh*i+lh/2));
+  const ry=top+lines.length*lh+34+14;ctx.fillStyle=ACC;ctx.fillRect(L,ry-1,44,2);ctx.font='400 28px "Noto Sans KR"';ctx.fillText(ref,L+62,ry+1);
+  ctx.globalAlpha=.8;ctx.fillStyle=INK;ctx.font='400 22px "Noto Sans KR"';ctx.fillText(date,L,H-62-11);ctx.globalAlpha=1;
+  ctx.fillStyle=ACC;ctx.font='500 22px A2z, Jost, sans-serif';const cw=spaced('CLOSER',W-L,H-62-11,2.2,true);
+  ctx.globalAlpha=.6;ctx.fillStyle='#fff';ctx.fillRect(W-L-cw-16-120,H-62-11,120,1);ctx.globalAlpha=1;
+}
+let tm=null;const redraw=()=>{clearTimeout(tm);tm=setTimeout(()=>{draw();save()},120)};
+function sync(){
+  $('ti').value=S.ti;$('rf').value=S.rf;$('dl').value=S.dl;$('sz').value=S.sz;$('szv').textContent=S.sz;$('op').value=S.op;$('opv').textContent=S.op+'%';
+  document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===S.font));
+  document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',+b.dataset.b===S.bg&&!(S.bg&&CUSTOM)));
+  $('upb').classList.toggle('on',!!(S.bg&&CUSTOM));
+}
+['ti','rf','dl'].forEach(k=>$(k).oninput=()=>{S[k]=$(k).value;redraw()});
+$('dt').oninput=redraw;
+$('sz').oninput=()=>{S.sz=+$('sz').value;$('szv').textContent=S.sz;redraw()};
+$('op').oninput=()=>{S.op=+$('op').value;$('opv').textContent=S.op+'%';redraw()};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.font=b.dataset.f;sync();redraw()});
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.bg=+b.dataset.b;CUSTOM=null;sync();redraw()});
+$('upb').onclick=()=>$('up').click();
+$('up').onchange=async()=>{const f=$('up').files[0];if(!f)return;const u=URL.createObjectURL(f);const im=await img(u);URL.revokeObjectURL(u);if(im){CUSTOM=grayCover(im);S.bg=1;sync();redraw()}$('up').value=''};
+$('reset').onclick=()=>{S={...DEF,ti:S.ti,rf:S.rf};CUSTOM=null;sync();redraw()};
+$('save').onclick=async()=>{await draw();const url=cv.toDataURL('image/jpeg',.92);$('outimg').src=url;$('out').style.display='block';
+  const a=document.createElement('a');a.href=url;a.download='1TFTY_썸네일_'+($('dt').value||'')+'.jpg';document.body.appendChild(a);a.click();a.remove()};
+(async()=>{$('dt').value=iso(nextSunday());sync();[LOGO,BG]=await Promise.all([img('logo-white.png'),img('thumb-bg.jpg')]);draw();if(document.fonts)document.fonts.ready.then(draw)})();
+</script>
+</body></html>
