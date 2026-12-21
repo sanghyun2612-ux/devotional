@@ -266,7 +266,7 @@ const newAnswers=()=>member&&user?myQ.filter(q=>q.answer&&(q.answeredAt||0)>lget
 const prCount=p=>Object.keys(p.prayed||{}).filter(u=>u!==p.uid).length;
 const newPrayedMine=()=>{if(!member||!user)return 0;const seen=lget('seenPr',{});return myP.filter(p=>!expired(p)&&prCount(p)>(seen[p.id]||0)).length};
 const newPrayers=()=>(member&&user?pubP.filter(p=>pState(p)==='active'&&!expired(p)&&p.uid!==user.uid&&!(p.prayed&&p.prayed[user.uid])).length:0)+newPrayedMine();
-const tabs=()=>{const t=tabOf(),n=newPrayers(),na=t==='devo'?0:newAnswers();return '<nav class="bnav" aria-label="메뉴">'+[['home','#','홈'],['devo','#devo','묵상']].concat(rjOpen()||isAdmin?[['rj','#rj','리딩지저스']]:[],[['pray','#pray','기도'],['habit','#habit','경건']],cellTabOn()?[['cell','#cell','목장']]:[]).map(([k,h,l])=>{const c=k==='pray'?n:k==='devo'?na:k==='cell'&&t!=='cell'?cellBadge():0;return '<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+ico(k)+'<span>'+l+'</span>'+(c?'<span class="n">'+c+'</span>':'')+'</a>'}).join('')+'</nav>'};
+const tabs=()=>{const t=tabOf(),n=newPrayers(),na=t==='devo'?0:newAnswers();return '<nav class="bnav" aria-label="메뉴">'+[['home','#','홈'],['devo','#devo','묵상']].concat([['rj','#rj','리딩지저스'],['pray','#pray','기도'],['habit','#habit','경건']],cellTabOn()?[['cell','#cell','목장']]:[]).map(([k,h,l])=>{const c=k==='pray'?n:k==='devo'?na:k==='cell'&&t!=='cell'?cellBadge():0;return '<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+ico(k)+'<span>'+l+'</span>'+(c?'<span class="n">'+c+'</span>':'')+'</a>'}).join('')+'</nav>'};
 const TABIMG={devo:1,rj:1,pray:1,habit:1,cell:1};
 const tabBg=()=>{const t=tabOf();return TABIMG[t]?'<img class="herobg" src="tab-'+t+'.jpg" alt="" onerror="this.remove()">':''};
 const TABEN={'경건 점검':'Daily Walk','기도제목':'Prayer Request','설정':'Settings','리딩지저스':'Reading Jesus','목장보고서':'Shepherd\'s Report'};
@@ -980,7 +980,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.20a';
+const APP_VER='2026.12.21a';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1126,7 +1126,8 @@ function renderSettings(){
 }
 
 /* ---------- 리딩지저스 ---------- */
-let rjCfg=null, rjOff=0, rjDocs=[], rjDay=null, rjT=null, unsubRj=null, rjEdit=null, rjMsg='', rjMonth=[], rjImgs={}, rjBox=null;
+let rjCfg=null, rjOff=0, rjDocs=[], rjDay=null, rjT=null, unsubRj=null, rjEdit=null, rjMsg='', rjMonth=[], rjImgs={}, rjBox=null, rjPeek=false;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rjpeek]');if(b){rjPeek=b.dataset.rjpeek==='1';render();window.scrollTo(0,0)}});
 const RJK=['개관','통독','나눔지','기타'], RJD=['월','화','수','목','금','토'];
 const rjShown=()=>{const s=(rjCfg&&rjCfg.show)||{nt:true,ot:false};return ['nt','ot'].filter(t=>s[t]||isAdmin)};
 const rjName={nt:'신약',ot:'구약'};
@@ -1156,8 +1157,8 @@ function renderRj(){
   const head=tabHead('리딩지저스','매일 함께 읽는 성경 통독');
   let html='';
   if(!member&&!isAdmin){app.innerHTML=head+'<div class="wrap one">'+joinPanel()+'</div>'+foot();return bindRead()}
-  if(!rjOpen()&&!isAdmin){app.innerHTML=head+'<div class="wrap one"><article class="page empty"><h2>3월에 시작해요</h2><p class="mut">리딩지저스가 시작되면 아래 메뉴에 탭이 생깁니다.</p></article></div>'+foot();return bindRead()}
-  if(!rjOpen())html+='<p class="mut" style="margin:0 0 12px;font-size:14px">🔒 지금은 목사님만 보이는 화면이에요. 관리 화면에서 ‘함대원에게 열기’를 켜면 함대원에게도 보입니다.</p>';
+  if(!rjOpen()&&(!isAdmin||rjPeek)){app.innerHTML=head+'<div class="wrap one"><article class="page empty" id="rjlock"><div style="font-size:44px;line-height:1;margin-bottom:10px">🔒</div><h2>3월에 시작해요</h2><p class="mut">리딩지저스는 3월에 함께 시작합니다.<br>조금만 기다려 주세요!</p>'+(isAdmin?'<p><button class="gbtn" data-rjpeek="0">← 목사님 화면으로 돌아가기</button></p>':'')+'</article></div>'+foot();return bindRead()}
+  if(!rjOpen())html+='<p class="mut" style="margin:0 0 12px;font-size:14px">🔒 지금 함대원에게는 잠긴 화면으로 보여요. 관리 화면에서 ‘함대원에게 열기’를 켜면 열립니다. <button class="gbtn" style="padding:4px 10px;font-size:13px" data-rjpeek="1">함대원 화면 미리보기</button></p>';
   const ts=rjShown();if(!ts.includes(rjT))rjT=ts[0]||'nt';
   if(rjT==='ot')return renderOt(head,ts,html);
   const mon=monday(rjOff),today=iso(new Date()),dates=RJD.map((_,i)=>iso(addDays(mon,i)));
