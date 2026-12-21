@@ -321,7 +321,8 @@ function renderDevo(){
   if(member){
     side=(user&&user.isAnonymous&&Date.now()-lget('pwNudge',0)>3*864e5?'<div class="panel" style="border-color:var(--acc)"><h3>🔐 개인 비밀번호를 만들어 주세요</h3><p class="mut" style="margin:0">지금은 이 폰에만 기록이 묶여 있어서, 다른 기기나 다시 들어오면 새 사람으로 보여요. 한 번 만들어 두면 어디서든 내 기록이 이어집니다.</p><div class="row"><button class="pbtn" id="pwnudge">지금 만들기</button><button class="gbtn" id="pwnudgex">나중에</button></div></div>':'')
      +'<div class="panel"><h3>'+esc(member.name)+' 님의 묵상</h3><button class="done'+(my?' yes':'')+'" id="done">'+(my?'✓ 오늘 묵상했어요':'오늘 묵상 완료하기')+'</button>'
-     +'<label for="note">한 줄 나눔 (선택)</label><textarea id="note" rows="2" maxlength="300" placeholder="오늘 붙든 한 문장, 기도제목">'+esc(my?my.note:'')+'</textarea>'
+     +'<label for="note">한 줄 나눔 (선택)</label><textarea id="note" rows="2" maxlength="300" placeholder="오늘 붙든 한 문장">'+esc(my?my.note:'')+'</textarea>'
+     +'<p class="mut" style="margin:6px 0 0;font-size:13px;word-break:keep-all">👀 함대원 모두에게 이름과 함께 보여요. 기도제목은 <a href="#pray" style="white-space:nowrap">기도 탭</a>에서 공개·비공개를 골라 나눠 주세요.</p>'
      +'<div class="row"><button class="pbtn" id="savenote">나눔 저장</button></div><p class="msg" id="smsg"></p></div>'
      +'<div class="panel"><h3>함께 묵상한 함대원</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
      +(today.map(c=>'<li><b>'+esc(c.name)+(user&&c.uid===user.uid?' (나)':'')+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">아직 아무도 체크하지 않았습니다. 첫 번째가 되어 주세요.</li>')+'</ul></div>'+qPanel();
@@ -980,7 +981,7 @@ function bindHomeAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.21a';
+const APP_VER='2026.12.21b';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
