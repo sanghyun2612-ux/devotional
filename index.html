@@ -981,10 +981,10 @@ function bindHomeAdmin(){
     try{await fb.setDoc(fb.doc(fb.db,'config','home'),v);homeCfg=v;['hm_title','hm_tag','hm_it','hm_intro','hm_vals','hm_info','hm_links','hm_my','hm_motto','hm_mref'].forEach(i=>delete $(i).dataset.dirty);homeMsg='저장했습니다.'}catch(e){homeMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
 }
 
-/* ---------- 관리: 홈페이지(home/) 팝업 ----------
+/* ---------- 관리: 홈페이지(1tfty.github.io) 팝업 ----------
    목록은 config/popups, 포스터는 config/popup_{id} 에 저장합니다. 누구나 읽고 관리자만 씁니다. */
 let popList=[], popReady=false, popEdit=null, popMsg='', popBusy=false;
-const POP_MAX=6, POP_URL='https://sanghyun2612-ux.github.io/devotional/home/';
+const POP_MAX=6, POP_URL='https://1tfty.github.io/';
 const popState=p=>{const t=iso(new Date());return p.end&&p.end<t?'끝남':p.start&&p.start>t?'예정':'띄우는 중'};
 function watchPop(){fb.onSnapshot(fb.doc(fb.db,'config','popups'),s=>{popList=s.exists()&&Array.isArray(s.data().items)?s.data().items:[];popReady=true;if(isAdminView())render()},()=>{})}
 const popSave=items=>fb.setDoc(fb.doc(fb.db,'config','popups'),{items,at:Date.now()});
@@ -1035,7 +1035,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.22a';
+const APP_VER='2026.12.23a';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
