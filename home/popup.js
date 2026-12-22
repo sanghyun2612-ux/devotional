@@ -4,8 +4,10 @@ const DB='https://firestore.googleapis.com/v1/projects/tfty-sunday-to-everyday/d
 const val=v=>v.arrayValue?(v.arrayValue.values||[]).map(val):v.mapValue?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,val(x)])):v.stringValue??v.booleanValue??'';
 const get=async n=>{const r=await fetch(DB+n);return r.ok?val({mapValue:await r.json()}):{}};
 // 영상 팝업은 여기에 직접 적습니다. end 날짜가 지나면 저절로 나오지 않습니다.
-const FIXED=[{video:'img/award.mp4',image:'img/award.jpg',title:'2026 연말 어워드',text:'12월 27일 주일 오후 2시 30분',end:'2026-12-27'}];
+const FIXED=[{video:'img/award.mp4',image:'img/award.jpg',title:'2026 연말 어워드',text:'12월 27일 주일 오후 2시 30분\n이번 주일만 평소보다 일찍 시작합니다',end:'2026-12-27'}];
 const KEY='1tfty-popup-hide', d=new Date(), today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+// data-until 날짜까지만 보이는 안내
+document.querySelectorAll('[data-until]').forEach(e=>{e.hidden=today>e.dataset.until});
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const hidden=()=>{try{return localStorage.getItem(KEY)===today}catch{return false}};
 const safe=u=>/^(https?:\/\/|#)/.test(u||'');
