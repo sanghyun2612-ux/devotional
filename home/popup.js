@@ -1,5 +1,8 @@
-// 팝업: popups.json 에 적힌 순서대로 보여 줍니다. start/end(예: "2027-01-05")를 적으면 그 기간에만 뜹니다.
+// 팝업: 묵상 앱 관리 화면의 '홈페이지 팝업'에서 넣은 소식을 보여 줍니다. (config/popups, 포스터는 config/popup_{id})
 {
+const DB='https://firestore.googleapis.com/v1/projects/tfty-sunday-to-everyday/databases/(default)/documents/config/';
+const val=v=>v.arrayValue?(v.arrayValue.values||[]).map(val):v.mapValue?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,val(x)])):v.stringValue??v.booleanValue??'';
+const get=async n=>{const r=await fetch(DB+n);return r.ok?val({mapValue:await r.json()}):{}};
 const KEY='1tfty-popup-hide', d=new Date(), today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const hidden=()=>{try{return localStorage.getItem(KEY)===today}catch{return false}};
@@ -13,7 +16,7 @@ const open=list=>{
   const x=el('button','px','×');x.setAttribute('aria-label','팝업 닫기');
   bar.append(autoL,dayL,x);
   list.forEach(p=>{const a=el('article');
-    if(p.image){const i=el('img');i.src=p.image;i.alt=p.title||'';a.append(i)}
+    if(p.image){const i=el('img');i.src=p.image;i.alt=p.title||'행사 포스터';a.append(i)}
     if(p.title)a.append(el('h3','',p.title));if(p.text)a.append(el('p','',p.text));
     if(safe(p.link)){const b=el('a','btn',p.button||'자세히 보기');b.href=p.link;if(p.link[0]==='#')b.onclick=()=>dlg.close();a.append(b)}
     row.append(a)});
@@ -33,6 +36,10 @@ const open=list=>{
   x.onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
   dlg.onclose=()=>{clearInterval(t);removeEventListener('resize',draw);document.documentElement.classList.remove('popped');dlg.remove()};
 };
-if(!hidden()&&!location.hash)fetch('popups.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(l=>{
-  l=l.filter(p=>(!p.start||p.start<=today)&&(!p.end||today<=p.end));if(l.length)open(l)}).catch(()=>{});
+if(!hidden()&&!location.hash)(async()=>{
+  const l=((await get('popups')).items||[]).filter(p=>(!p.start||p.start<=today)&&(!p.end||today<=p.end));
+  await Promise.all(l.map(async p=>{if(p.img){const d=(await get('popup_'+p.id).catch(()=>({}))).data;if(/^data:image\//.test(d||''))p.image=d}}));
+  const show=l.filter(p=>p.title||p.image);
+  if(show.length&&!document.documentElement.classList.contains('open'))open(show);
+})().catch(()=>{});
 }

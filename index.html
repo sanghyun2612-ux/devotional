@@ -712,6 +712,7 @@ function renderAdmin0(){
      +'<p class="mut">목록에서 내린 기도제목은 올린 사람의 ‘나의 기도 기록’에 남습니다. 완전 삭제는 마지막 활동(올리기·계속 기도 부탁·응답) 기준이며, 되살릴 수 없습니다.</p><div class="row"><button class="pbtn" id="pcsave">기간 저장</button></div></details></div>'
      +memberPanel()
      +homeAdminPanel()
+     +popAdminPanel()
      +rjAdminPanel()+rjRollPanel()
      +cellAdminPanel()
      +'<div class="panel"><h3>경건 점검표 항목</h3><p class="mut" style="margin:0">함대원 점검표에 보이는 항목입니다(최대 8개). 요일을 눌러 그 항목이 보일 날을 정합니다. 이름을 비우고 저장하면 그 항목이 빠집니다. 함대원 개인의 체크 기록은 목사님께도 보이지 않습니다.</p>'
@@ -724,12 +725,12 @@ function renderAdmin0(){
      +'<div class="panel"><h3>💾 백업</h3><p class="mut" style="margin:0">묵상 본문, 질문·답변, 기도제목, 함대원 명단, 묵상 체크·나눔, 앱 설정을 파일 하나(JSON)로 내려받습니다. 입장 코드, 알림 기기 정보, 각자의 경건 점검 기록(본인만 보는 것)은 넣지 않습니다. 한 달에 한 번쯤 컴퓨터에서 받아 두시길 권해요.</p><div class="row"><button class="gbtn" id="backup">백업 내려받기</button></div></div>'
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
-    bindPray();bindAcct();bindCellAdmin();bindHomeAdmin();bindRjAdmin();bindRjRoll();
+    bindPray();bindAcct();bindCellAdmin();bindHomeAdmin();bindPopAdmin();bindRjAdmin();bindRjRoll();
     $('backup').onclick=async()=>{const b=$('backup');b.disabled=true;b.textContent='모으는 중…';
       try{const all=async c=>(await fb.getDocs(fb.collection(fb.db,c))).docs.map(d=>({id:d.id,...d.data()}));
         const out={app:'1TFTY',exportedAt:new Date().toISOString(),weeks:await all('weeks'),questions:await all('questions'),prayers:await all('prayers'),
           members:(await all('members')).map(m=>({id:m.id,name:m.name,joinedAt:m.joinedAt})),checks:await all('checks'),cells:await all('cells'),reports:await all('reports'),rj:await all('rj'),config:{}};
-        for(const k of ['habits','prayers','home','rj']){const d=await fb.getDoc(fb.doc(fb.db,'config',k));if(d.exists())out.config[k]=d.data()}
+        for(const k of ['habits','prayers','home','rj','popups']){const d=await fb.getDoc(fb.doc(fb.db,'config',k));if(d.exists())out.config[k]=d.data()}
         const url=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
         const a=document.createElement('a');a.href=url;a.download='1tfty-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6e4);
         adminMsg='백업 파일을 내려받았습니다 (묵상 '+out.weeks.length+'주, 질문 '+out.questions.length+'개, 기도제목 '+out.prayers.length+'개, 체크 '+out.checks.length+'개).'}
@@ -980,8 +981,61 @@ function bindHomeAdmin(){
     try{await fb.setDoc(fb.doc(fb.db,'config','home'),v);homeCfg=v;['hm_title','hm_tag','hm_it','hm_intro','hm_vals','hm_info','hm_links','hm_my','hm_motto','hm_mref'].forEach(i=>delete $(i).dataset.dirty);homeMsg='저장했습니다.'}catch(e){homeMsg='저장하지 못했습니다: '+(e.code||'')}renderAdmin()};
 }
 
+/* ---------- 관리: 홈페이지(home/) 팝업 ----------
+   목록은 config/popups, 포스터는 config/popup_{id} 에 저장합니다. 누구나 읽고 관리자만 씁니다. */
+let popList=[], popReady=false, popEdit=null, popMsg='', popBusy=false;
+const POP_MAX=6, POP_URL='https://sanghyun2612-ux.github.io/devotional/home/';
+const popState=p=>{const t=iso(new Date());return p.end&&p.end<t?'끝남':p.start&&p.start>t?'예정':'띄우는 중'};
+function watchPop(){fb.onSnapshot(fb.doc(fb.db,'config','popups'),s=>{popList=s.exists()&&Array.isArray(s.data().items)?s.data().items:[];popReady=true;if(isAdminView())render()},()=>{})}
+const popSave=items=>fb.setDoc(fb.doc(fb.db,'config','popups'),{items,at:Date.now()});
+function popAdminPanel(){
+  const e=popEdit,dt=x=>x?md(new Date(x+'T12:00:00')):'';
+  let h='<div class="panel"><details id="popmgr"'+(e?' open':'')+'><summary>📣 홈페이지 팝업'+(popList.length?' · '+popList.filter(p=>popState(p)==='띄우는 중').length+'개 띄우는 중':'')+'</summary>'
+   +'<p class="mut" style="margin:0">포스터나 행사 소식을 홈페이지 첫 화면에 띄웁니다. 정한 날짜에 저절로 뜨고 사라져요. 2~3개까지가 읽기 좋습니다.</p>';
+  if(e)h+='<div class="dayed"><h4 style="margin:0">'+(e.isNew?'새 팝업':'팝업 수정')+'</h4>'
+    +(e.data?'<img src="'+esc(e.data)+'" alt="고른 포스터" style="display:block;max-width:100%;max-height:320px;margin-top:10px;border-radius:8px">':e.img?'<p class="mut">포스터 불러오는 중…</p>':'')
+    +'<div class="row"><label class="gbtn" style="margin:0;display:inline-flex;align-items:center">'+(e.img?'포스터 바꾸기':'＋ 포스터 고르기')+'<input type="file" id="pp_file" accept="image/*" style="display:none"></label>'+(e.img?'<button class="gbtn" id="pp_noimg">포스터 빼기</button>':'')+'</div>'
+    +'<label for="pp_title">제목</label><input type="text" id="pp_title" data-pp="title" maxlength="50" value="'+esc(e.title)+'">'
+    +'<label for="pp_text">설명 <span class="mut">(선택)</span></label><textarea id="pp_text" data-pp="text" rows="4" maxlength="600">'+esc(e.text)+'</textarea>'
+    +'<label for="pp_link">누르면 열릴 주소 <span class="mut">(신청 폼 등, 선택)</span></label><input type="text" id="pp_link" data-pp="link" maxlength="500" inputmode="url" autocapitalize="off" value="'+esc(e.link)+'" placeholder="https://">'
+    +'<label for="pp_button">버튼 글자 <span class="mut">(선택, 비우면 ‘자세히 보기’)</span></label><input type="text" id="pp_button" data-pp="button" maxlength="20" value="'+esc(e.button)+'" placeholder="예: 신청하기">'
+    +'<label for="pp_start">띄우는 날 <span class="mut">(비우면 바로)</span></label><input type="date" id="pp_start" data-pp="start" value="'+esc(e.start)+'">'
+    +'<label for="pp_end">마지막 날 <span class="mut">(이날까지 보이고, 비우면 계속)</span></label><input type="date" id="pp_end" data-pp="end" value="'+esc(e.end)+'">'
+    +'<div class="row"><button class="pbtn" id="pp_save"'+(popBusy?' disabled':'')+'>'+(popBusy?'저장하는 중…':'저장')+'</button><button class="gbtn" id="pp_cancel">취소</button></div></div>';
+  else h+='<ul class="who">'+(popList.map((p,i)=>'<li><b>'+esc(p.title||'제목 없는 포스터')+'</b><span class="mut">'+popState(p)+(p.start||p.end?' · '+(dt(p.start)||'바로')+' ~ '+(dt(p.end)||'계속'):'')+'</span><div class="row"><button class="gbtn" data-ppedit="'+i+'">수정</button>'+(i?'<button class="gbtn" data-ppup="'+i+'">앞으로</button>':'')+'<button class="gbtn" data-ppdel="'+i+'">삭제</button></div></li>').join('')||'<li class="mut">띄운 팝업이 없습니다.</li>')+'</ul>'
+    +'<div class="row"><button class="pbtn" id="pp_new"'+(!popReady||popList.length>=POP_MAX?' disabled':'')+'>＋ 새 팝업</button><a class="gbtn" href="'+POP_URL+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">홈페이지 보기</a></div>'
+    +(popList.length>=POP_MAX?'<p class="mut">팝업은 '+POP_MAX+'개까지 넣을 수 있어요. 끝난 것을 지워 주세요.</p>':'');
+  return h+'<p class="msg" role="status">'+esc(popMsg)+'</p></details></div>';
+}
+function bindPopAdmin(){
+  const $=id=>document.getElementById(id),again=()=>renderAdmin(),act=async f=>{popMsg='';try{await f()}catch(e){popMsg='저장하지 못했습니다: '+(e.code||e.message||'')}again()};
+  if($('pp_new'))$('pp_new').onclick=()=>{popMsg='';popEdit={id:'p'+Date.now().toString(36),isNew:true,title:'',text:'',link:'',button:'',start:'',end:'',img:false,data:''};again()};
+  document.querySelectorAll('[data-ppedit]').forEach(b=>b.onclick=()=>{const p=popList[+b.dataset.ppedit],e=popEdit={title:'',text:'',link:'',button:'',start:'',end:'',...p,data:''};popMsg='';again();
+    if(p.img)fb.getDoc(fb.doc(fb.db,'config','popup_'+p.id)).then(d=>{if(popEdit===e&&!e.data&&e.img){e.data=d.exists()?d.data().data:'';if(!e.data)e.img=false;again()}}).catch(()=>{})});
+  document.querySelectorAll('[data-ppup]').forEach(b=>b.onclick=()=>act(async()=>{const i=+b.dataset.ppup,l=popList.slice();[l[i-1],l[i]]=[l[i],l[i-1]];await popSave(l);popList=l}));
+  document.querySelectorAll('[data-ppdel]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제';return}
+    act(async()=>{const p=popList[+b.dataset.ppdel],l=popList.filter(x=>x!==p);await popSave(l);popList=l;popMsg='삭제했습니다.';if(p.img)await fb.deleteDoc(fb.doc(fb.db,'config','popup_'+p.id)).catch(()=>{})})});
+  if(!popEdit)return;const e=popEdit;
+  document.querySelectorAll('[data-pp]').forEach(i=>i.oninput=()=>{e[i.dataset.pp]=i.value});
+  $('pp_file').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const c=await compressImg(f);e.data=c.data;e.img=true;e.newImg=true;popMsg=''}catch(x){popMsg='이 사진은 넣을 수 없습니다. JPG나 PNG로 다시 골라 주세요.'}again()};
+  if($('pp_noimg'))$('pp_noimg').onclick=()=>{e.img=false;e.data='';e.newImg=false;again()};
+  $('pp_cancel').onclick=()=>{popEdit=null;popMsg='';again()};
+  $('pp_save').onclick=async()=>{
+    const v={id:e.id,img:!!e.img};['title','text','link','button','start','end'].forEach(k=>v[k]=String(e[k]||'').trim());
+    if(v.link&&!/^https?:\/\//i.test(v.link))v.link='https://'+v.link;
+    let bad='';if(!v.title&&!v.img)bad='포스터나 제목 가운데 하나는 넣어 주세요.';else if(v.start&&v.end&&v.end<v.start)bad='마지막 날이 띄우는 날보다 빠릅니다.';else if(v.link){try{new URL(v.link)}catch(x){bad='주소를 다시 확인해 주세요.'}}
+    if(bad){popMsg=bad;return again()}
+    popBusy=true;popMsg='';again();
+    try{if(e.newImg)await fb.setDoc(fb.doc(fb.db,'config','popup_'+e.id),{data:e.data,at:Date.now()});
+      const l=popList.some(x=>x.id===e.id)?popList.map(x=>x.id===e.id?v:x):popList.concat(v);await popSave(l);popList=l;popEdit=null;
+      popMsg='저장했습니다. '+({'띄우는 중':'지금 홈페이지에 떠 있어요.','예정':'정한 날이 되면 저절로 떠요.','끝남':'마지막 날이 지나서 홈페이지에는 보이지 않아요.'}[popState(v)]);
+      if(!v.img&&!e.isNew)fb.deleteDoc(fb.doc(fb.db,'config','popup_'+e.id)).catch(()=>{});
+    }catch(x){popMsg='저장하지 못했습니다: '+(x.code||'')}
+    popBusy=false;again()};
+}
+
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.21b';
+const APP_VER='2026.12.22a';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1586,7 +1640,7 @@ function bindRoles(){
   fb.onAuthStateChanged(fb.auth,async u=>{
     user=u;member=null;isAdmin=false;isViewer=false;
     if(!u){fb.signInAnonymously(fb.auth).catch(()=>{err='연결하지 못했습니다. 잠시 후 새로고침해 주세요.';render()});return}
-    if(!u.isAnonymous&&(u.providerData||[]).some(x=>x.providerId==='google.com')){try{const s=await fb.getDoc(fb.doc(fb.db,'config','secret'));isAdmin=true;secretCode=s.exists()?s.data().code:''}catch(e){isAdmin=false;adminMsg='이 계정은 관리자 계정이 아닙니다.'}}
+    if(!u.isAnonymous&&(u.providerData||[]).some(x=>x.providerId==='google.com')){try{const s=await fb.getDoc(fb.doc(fb.db,'config','secret'));isAdmin=true;secretCode=s.exists()?s.data().code:'';watchPop()}catch(e){isAdmin=false;adminMsg='이 계정은 관리자 계정이 아닙니다.'}}
     try{const m=await fb.getDoc(fb.doc(fb.db,'members',u.uid));if(m.exists())member=m.data()}catch(e){}
     if(member){try{const r=await fb.getDoc(fb.doc(fb.db,'roles',u.uid));isViewer=r.exists()&&r.data().role==='viewer'}catch(e){}}
     authReady=true;watchChecks();
