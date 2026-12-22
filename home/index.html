@@ -96,6 +96,7 @@ dl div{display:flex;gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}
 .new{background:var(--gold);color:#1f1f1f}.new .lead{color:#2a2417;margin-top:18px}
 .new .btn{border-color:#1f1f1f}.new .btn:hover,.new .btn.on{background:#1f1f1f;color:#fff;border-color:#1f1f1f}
 .new :focus-visible{outline-color:#1f1f1f}
+address{font-style:normal;font-weight:700;font-size:clamp(20px,2.6vw,28px);line-height:1.5;margin-top:30px}address span{display:block;font-weight:500;font-size:17px}
 footer{padding:80px var(--gut) 48px;text-align:center}
 footer img{width:150px;margin:0 auto 22px}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin:22px 0}
@@ -160,16 +161,17 @@ footer small{color:#a5a5a5;font-size:14px}
 <section id="church" class="up"><div class="in two"><div><h2>온세계교회</h2>
 <p class="lead">1청년함대는 온세계교회에 속한 청년 공동체입니다. 온세계교회는 대한예수교장로회 합동 측에 소속된 교회입니다.</p>
 <!-- 채울 자리: 교회 비전, 담임목사님 소개 --></div>
-<dl><div><dt>담당교역자</dt><dd>김상현 목사</dd></div><div><dt>함대지기</dt><dd>김모세 집사</dd></div><div><dt>예배</dt><dd>주일 오후 2:50</dd></div><div><dt>장소</dt><dd>본관 2층 은혜홀</dd></div></dl></div></section>
+<dl><div><dt>담당교역자</dt><dd>김상현 목사</dd></div><div><dt>함대지기</dt><dd>김모세 집사</dd></div><div><dt>예배</dt><dd>주일 오후 2:50</dd></div><div><dt>장소</dt><dd>본관 2층 은혜홀<br>인천광역시 부평구 부흥로 422-10</dd></div></dl></div></section>
 
 <section id="new" class="new mid"><div class="in"><h2>처음 오셨나요?<br>그냥 오시면 됩니다</h2>
 <p class="lead">2시 30분까지 은혜홀로 오시면 웰컴 드링크를 드려요. 혼자 오기 어색하거나 궁금한 것이 있으면 인스타그램으로 먼저 말을 걸어 주세요.</p>
-<div class="btns"><a class="btn on" href="https://www.instagram.com/1tfty">인스타그램으로 물어보기</a><a class="btn" href="https://map.naver.com/p/search/%EC%98%A8%EC%84%B8%EA%B3%84%EA%B5%90%ED%9A%8C">네이버 지도에서 찾기</a></div>
-<!-- 채울 자리: 교회 주소, 주차, 대중교통 --></div></section>
+<address>인천광역시 부평구 부흥로 422-10<span>온세계교회 본관 2층 은혜홀</span></address>
+<div class="btns"><a class="btn on" href="https://www.instagram.com/1tfty">인스타그램으로 물어보기</a><a class="btn" href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%B6%80%ED%8F%89%EA%B5%AC%20%EB%B6%80%ED%9D%A5%EB%A1%9C%20422-10">네이버 지도에서 찾기</a></div>
+<!-- 채울 자리: 주차, 대중교통 --></div></section>
 </main>
 <footer><img src="img/logo-white.png" alt="1TFTY 로고"><p>하나님께 가까이, 사람에게 가까이</p>
 <nav aria-label="바로가기"><a href="https://youtube.com/@1tfty">유튜브</a><a href="https://www.instagram.com/1tfty">인스타그램</a><a href="https://sanghyun2612-ux.github.io/devotional/">묵상 앱</a></nav>
-<small>© 2026 온세계교회 1청년함대</small></footer>
+<p style="color:var(--soft);font-size:15px;margin-bottom:8px">인천광역시 부평구 부흥로 422-10</p><small>© 2026 온세계교회 1청년함대</small></footer>
 <script>{
 const root=document.documentElement,mb=document.getElementById('mb'),menu=document.getElementById('menu'),pz=document.getElementById('pz');
 const set=o=>{root.classList.toggle('open',o);mb.setAttribute('aria-expanded',o)};
