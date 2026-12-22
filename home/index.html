@@ -63,7 +63,7 @@ header img{width:52px}
 .hero>div{position:relative;z-index:1}
 .hero h1{font-size:clamp(42px,6.5vw,76px);line-height:1.1;letter-spacing:-.02em}
 .hero p{font-weight:600;font-size:clamp(20px,2.2vw,27px);margin-top:8px}.hero small{display:block;font-size:15px;font-weight:400;color:#ddd;margin-top:12px}
-.pz{position:absolute;z-index:2;right:var(--gut);bottom:22px;min-width:44px;min-height:44px;font-size:14px;color:#ddd}
+.pz{position:absolute;z-index:2;right:var(--gut);bottom:22px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#0006}.pz:hover{background:#000a}.pz::before{content:"";width:16px;height:16px;background:#fff;clip-path:polygon(18% 0,100% 50%,18% 100%)}.pz.on::before{width:14px;clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
 
 .about h2{margin-bottom:32px}.about .lead+.lead{margin-top:20px}
 .closer{position:relative;padding-block:clamp(110px,16vw,210px);background:#111 url(img/closer.jpg) center/cover;isolation:isolate;overflow:hidden}
@@ -178,7 +178,7 @@ footer small{color:#a5a5a5;font-size:14px}
 </nav>
 <main id="top">
 <section class="hero"><video autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="img/hero-m.mp4?2" type="video/mp4" media="(max-aspect-ratio:3/4)"><source src="img/hero.mp4?2" type="video/mp4"></video>
-<div><h1>1TFTY</h1><p lang="en">Welcome Home</p><small>온세계교회 1청년함대</small></div><button class="pz">멈춤</button></section>
+<div><h1>1TFTY</h1><p lang="en">Welcome Home</p><small>온세계교회 1청년함대</small></div><button class="pz on" aria-label="배경 영상 멈춤"></button></section>
 
 <section id="about" class="about mid"><div class="in">
 <h2>하나님을 사랑하는<br>청년 예배공동체입니다</h2>
@@ -186,7 +186,7 @@ footer small{color:#a5a5a5;font-size:14px}
 <p class="lead">함께 뜨겁게 드리는 예배를 통해 황폐해진 영혼이 회복되고, 영적 군사로 다시 세워집니다. 그래서 세상 문화의 한복판에서도 하나님의 살아계심과 그분의 사랑을 시각화하는 한 사람으로 세워가는 공동체입니다.</p>
 </div></section>
 
-<section id="closer" class="closer mid"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="img/closer-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="img/closer.mp4" type="video/mp4"></video><button class="pz">재생</button><div class="in"><p class="k">2027년 함대 표어</p><h2>CLOSER</h2>
+<section id="closer" class="closer mid"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="img/closer-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="img/closer.mp4" type="video/mp4"></video><button class="pz" aria-label="배경 영상 재생"></button><div class="in"><p class="k">2027년 함대 표어</p><h2>CLOSER</h2>
 <b>가까이 가는 사람들<br>하나님께 가까이, 사람에게 가까이</b>
 <p>“하나님을 가까이하라 그리하면 너희를 가까이하시리라”<br>야고보서 4:8</p></div></section>
 
@@ -297,7 +297,7 @@ document.getElementById('cp').onclick=async()=>{const m=document.getElementById(
 // 배경 영상: 화면에 보일 때만 재생하고, 직접 멈추면 그대로 둡니다.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('section>video').forEach(v=>{
-  const b=v.parentElement.querySelector('.pz'),lab=()=>{b.textContent=v.paused?'재생':'멈춤'};
+  const b=v.parentElement.querySelector('.pz'),lab=()=>{b.classList.toggle('on',!v.paused);b.setAttribute('aria-label',v.paused?'배경 영상 재생':'배경 영상 멈춤')};
   let off=calm;v.muted=true;if(calm)v.autoplay=false;
   v.onplay=v.onpause=lab;lab();
   b.onclick=()=>{off=!v.paused;off?v.pause():v.play().catch(lab)};
