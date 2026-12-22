@@ -49,8 +49,8 @@ header img{width:52px}
 #menu summary::-webkit-details-marker{display:none}
 #menu summary::after{content:"";width:9px;height:9px;margin-right:6px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
 #menu [open] summary::after{transform:rotate(225deg)}
-#menu details a{min-height:46px;padding-left:18px;font-weight:400;font-size:15px;color:var(--soft)}
-#menu>a:first-child{border-bottom:2px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+#menu details a{min-height:46px;padding-left:18px;background:#2a2a2a;font-weight:400;font-size:15px;color:var(--soft)}
+#menu>a,#menu summary{min-height:58px;border-bottom:1px solid var(--line)}#menu [open]{padding-bottom:10px;border-bottom:1px solid var(--line)}#menu [open] summary{border:0}
 #menu div{margin-top:auto;padding-top:28px;display:grid;grid-template-columns:1fr 1fr}
 #menu div a{font-weight:400;font-size:15px;min-height:44px}
 
@@ -61,7 +61,7 @@ header img{width:52px}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0007 60%,#1f1f1f)}
 .hero>div{position:relative;z-index:1}
 .hero h1{font-size:clamp(42px,6.5vw,76px);line-height:1.1;letter-spacing:-.02em}
-.hero p{font-weight:600;font-size:clamp(16px,1.6vw,20px);margin-top:8px}
+.hero p{font-weight:600;font-size:clamp(20px,2.2vw,27px);margin-top:8px}.hero small{display:block;font-size:15px;font-weight:400;color:#ddd;margin-top:12px}
 #pz{position:absolute;z-index:2;right:var(--gut);bottom:22px;min-width:44px;min-height:44px;font-size:14px;color:#ddd}
 .still .hero>img{animation-play-state:paused}
 
@@ -95,6 +95,16 @@ header img{width:52px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
 .two h2{margin-bottom:22px}
 dl div{display:flex;gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}dt{width:6.5em;flex:none;color:var(--soft)}dd{font-weight:600}
+.yt{margin-top:32px;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.yt iframe{width:100%;height:100%;border:0;display:block}
+#sermon h3{margin:44px 0 18px}
+.vid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.vid a{display:block;text-decoration:none}
+.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#333;margin-bottom:12px}
+.vid time,.vid span{display:block;font-size:14px;color:var(--soft)}.vid time{color:var(--gold)}.vid b{display:block;line-height:1.45}
+@media(max-width:700px){.vid{grid-template-columns:minmax(0,1fr);gap:18px}.vid a{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:14px;align-content:start}.vid img{grid-row:1/span 4;margin:0}.vid b{font-size:15px}}
+.org{max-width:560px;margin:44px auto 0}
+.org li{background:var(--up);position:relative;width:min(100%,300px);margin:0 auto 36px;padding:20px;border:1px solid #6a6a6a;border-radius:12px}
+.org li:last-child{margin-bottom:0}.org li+li::before{content:"";position:absolute;left:50%;top:-37px;height:36px;border-left:1px solid #8a8a8a}
+.org span{display:block;color:var(--gold);font-size:14px;font-weight:400}.org b{font-size:19px}.org .wide{width:100%}.org p{color:var(--soft);font-size:15px;margin-top:4px}
 .new{background:var(--gold);color:#1f1f1f;font-weight:400}.new .lead{color:#2a2417;margin-top:18px}
 .new .btn{border-color:#1f1f1f}.new .btn:hover,.new .btn.on{background:#1f1f1f;color:#fff;border-color:#1f1f1f}
 .new :focus-visible{outline-color:#1f1f1f}
@@ -118,16 +128,16 @@ footer small{color:#a5a5a5;font-size:14px}
 <button id="mb" aria-expanded="false" aria-controls="menu">메뉴 <i></i></button></header>
 <div id="shade"></div>
 <nav id="menu" aria-label="전체 메뉴">
-<a href="#new">처음 오셨나요?</a>
-<details><summary>함대 소개</summary><a href="#about">1청년함대는</a><a href="#closer">2027 표어</a><a href="#values">다섯 가지 핵심 가치</a></details>
-<a href="#sunday">주일예배</a>
+<details><summary>함대 소개</summary><a href="#about">1청년함대는</a><a href="#closer">2027 표어</a><a href="#values">다섯 가지 핵심 가치</a><a href="#people">섬기는 사람들</a><a href="#church">온세계교회</a></details>
+<details><summary>예배</summary><a href="#sunday">예배 시간과 장소</a><a href="#new">오시는 길</a></details>
+<a href="#sermon">설교 영상</a>
 <details><summary>공동체</summary><a href="#life">함께하는 삶</a><a href="https://sanghyun2612-ux.github.io/devotional/"><img class="ic" src="img/app.png" alt="">1TFTY 묵상 앱</a></details>
-<a href="#church">온세계교회</a>
+<details><summary>새가족</summary><a href="#new">처음 오셨나요?</a><a href="https://pf.kakao.com/_Ylyxaxj"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fee500"/><path d="M12 5.2c-4.3 0-7.8 2.7-7.8 6.1 0 2.2 1.5 4.1 3.7 5.2l-.8 2.9c-.1.3.2.5.5.3l3.4-2.3 1 .1c4.3 0 7.8-2.8 7.8-6.2S16.3 5.2 12 5.2z" fill="#191600"/></svg>새가족 채널 추가</a></details>
 <div><a href="https://pf.kakao.com/_Ylyxaxj"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fee500"/><path d="M12 5.2c-4.3 0-7.8 2.7-7.8 6.1 0 2.2 1.5 4.1 3.7 5.2l-.8 2.9c-.1.3.2.5.5.3l3.4-2.3 1 .1c4.3 0 7.8-2.8 7.8-6.2S16.3 5.2 12 5.2z" fill="#191600"/></svg>새가족 채널</a><a href="https://sanghyun2612-ux.github.io/devotional/"><img class="ic" src="img/app.png" alt="">묵상 앱</a><a href="https://youtube.com/@1tfty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><rect x="3.4" y="5.9" width="17.2" height="12.2" rx="3.4" fill="#f00"/><path d="M10.2 9.3v5.4l4.7-2.7z" fill="#fff"/></svg>유튜브</a><a href="https://www.instagram.com/1tfty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ig"/></svg>인스타그램</a></div>
 </nav>
 <main id="top">
 <section class="hero"><img src="img/worship.jpg" alt=""><img src="img/praise.jpg" alt=""><img src="img/hall.jpg" alt="">
-<div><h1>1TFTY</h1><p>온세계교회 1청년함대</p></div><button id="pz">멈춤</button></section>
+<div><h1>1TFTY</h1><p lang="en">Welcome Home</p><small>온세계교회 1청년함대</small></div><button id="pz">멈춤</button></section>
 
 <section id="about" class="about mid"><div class="in">
 <h2>하나님을 사랑하는<br>청년 예배공동체입니다</h2>
@@ -157,7 +167,19 @@ footer small{color:#a5a5a5;font-size:14px}
 </ol>
 <div class="btns"><a class="btn" href="https://youtube.com/@1tfty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><rect x="3.4" y="5.9" width="17.2" height="12.2" rx="3.4" fill="#f00"/><path d="M10.2 9.3v5.4l4.7-2.7z" fill="#fff"/></svg>온라인예배 보기</a></div></div></div></section>
 
-<section id="life"><div class="in mid"><h2>예배가 끝나도<br>항해는 함께합니다</h2>
+<section id="sermon"><div class="in"><h2>설교 영상</h2>
+<p class="lead" style="margin-top:14px">매 주일 함께 듣는 말씀입니다. 가장 최근 예배가 먼저 나옵니다.</p>
+<!-- 1TFTY 채널의 예배 실시간 영상 목록. 새 예배가 올라오면 저절로 바뀝니다. -->
+<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UULVgAAO5mZIAV-w5cKYNWtigg&amp;rel=0&amp;playsinline=1" title="1청년함대 최근 주일예배 영상" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<h3>지난 예배</h3>
+<ul class="vid">
+<li><a href="https://www.youtube.com/watch?v=qpOUCbCAaMo"><img loading="lazy" src="https://i.ytimg.com/vi/qpOUCbCAaMo/hqdefault.jpg" alt=""><time datetime="2026-12-13">12월 13일</time><b>주일예배</b></a></li>
+<li><a href="https://www.youtube.com/watch?v=3vIP8UAAAZk"><img loading="lazy" src="https://i.ytimg.com/vi/3vIP8UAAAZk/hqdefault.jpg" alt=""><time datetime="2026-12-06">12월 6일</time><b>두 명의 감독 : 솔로몬의 나뉜 마음</b><span>열왕기상 11:1-13</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=VcDmwpTMJXs"><img loading="lazy" src="https://i.ytimg.com/vi/VcDmwpTMJXs/hqdefault.jpg" alt=""><time datetime="2026-11-29">11월 29일</time><b>하나님이 찾으시는 사람</b><span>사도행전 13:21-23</span></a></li>
+</ul>
+<div class="btns"><a class="btn" href="https://www.youtube.com/@1tfty/streams"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><rect x="3.4" y="5.9" width="17.2" height="12.2" rx="3.4" fill="#f00"/><path d="M10.2 9.3v5.4l4.7-2.7z" fill="#fff"/></svg>전체 영상 보기</a></div></div></section>
+
+<section id="life" class="up"><div class="in mid"><h2>예배가 끝나도<br>항해는 함께합니다</h2>
 <ul class="grid">
 <li><img src="img/worship.jpg" alt="찬양팀과 함께 찬양하는 청년들" style="object-position:64% 50%"><h3>예배</h3><p>매 주일 함께 하나님 앞에 나아갑니다. 누구나 올 수 있는 오픈예배입니다.</p></li>
 <li><img src="img/together.jpg" alt="한자리에 모인 1청년함대" style="object-position:45% 50%"><h3>목장</h3><p>목자와 목원이 작은 가족처럼 모여 받은 은혜와 기도제목을 나눕니다.</p></li>
@@ -165,10 +187,14 @@ footer small{color:#a5a5a5;font-size:14px}
 <li><img src="img/praise.jpg" alt="함께 웃으며 찬양하는 청년들" style="object-position:55% 50%"><h3>기도</h3><p>기도제목을 나누고 서로의 이름을 부르며 기도합니다. 혼자 두지 않습니다.</p></li>
 </ul></div></section>
 
+<section id="people"><div class="in mid"><h2>섬기는 사람들</h2>
+<p class="lead" style="margin-top:18px">한 사람을 세우기 위해 함께 배를 젓는 사람들입니다.</p>
+<ul class="org"><li><span>담당교역자</span><b>김상현 목사</b></li><li><span>함대지기</span><b>김모세 집사</b></li><li class="wide"><span>목장</span><b>목자와 목원</b><p>주일 예배 후 목장별로 모여 삶과 기도제목을 나눕니다.</p></li></ul></div></section>
+
 <section id="church" class="up"><div class="in two"><div><h2>온세계교회</h2>
 <p class="lead">1청년함대는 온세계교회에 속한 청년 공동체입니다. 온세계교회는 대한예수교장로회 합동 측에 소속된 교회입니다.</p>
 <!-- 채울 자리: 교회 비전, 담임목사님 소개 --></div>
-<dl><div><dt>담당교역자</dt><dd>김상현 목사</dd></div><div><dt>함대지기</dt><dd>김모세 집사</dd></div><div><dt>예배</dt><dd>주일 오후 2:50</dd></div><div><dt>장소</dt><dd>본관 2층 은혜홀<br>인천광역시 부평구 부흥로 422-10</dd></div></dl></div></section>
+<dl><div><dt>예배</dt><dd>주일 오후 2:50</dd></div><div><dt>장소</dt><dd>본관 2층 은혜홀<br>인천광역시 부평구 부흥로 422-10</dd></div></dl></div></section>
 
 <section id="new" class="new mid"><div class="in"><h2>처음 오셨나요?<br>그냥 오시면 됩니다</h2>
 <p class="lead">2시 30분까지 은혜홀로 오시면 웰컴 드링크를 드려요. 혼자 오기 어색하거나 궁금한 것이 있으면 카카오톡 채널이나 인스타그램으로 먼저 말을 걸어 주세요.</p>
