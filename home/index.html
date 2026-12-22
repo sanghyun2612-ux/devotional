@@ -139,7 +139,9 @@ footer nav .ic{width:40px;height:40px;margin:0;border-radius:10px}
 .pbar input{width:18px;height:18px;margin:0;accent-color:#8a6a24}.px{width:44px;height:44px;font-size:28px;line-height:1;border-radius:10px;background:#f0f0f0}
 .pdots{display:flex;justify-content:center}.pdots button{width:26px;height:28px;padding:0;display:grid;place-items:center}.pdots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#c4c4c4}.pdots [aria-current=true]::before{background:#8a6a24}
 .prow{display:flex;gap:28px;overflow:auto;scroll-snap-type:x mandatory;margin:8px 24px 28px;scrollbar-width:none}.prow::-webkit-scrollbar{display:none}
-.prow article{flex:0 0 100%;scroll-snap-align:start}.pop.one{width:min(440px,calc(100vw - 32px))}.pop.one article{flex-basis:100%!important}.prow :is(img,video){display:block;width:100%;max-height:56vh;object-fit:contain;background:#efefef;border-radius:10px;margin-bottom:18px}
+.prow article{flex:0 0 100%;scroll-snap-align:start}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px}.steps li{padding:28px;border:1px solid var(--line);border-radius:16px;background:#373737}.steps i{display:grid;place-items:center;width:52px;height:52px;margin-bottom:20px;border-radius:50%;background:#f07a2b;color:#1f1f1f;font-style:normal;font-weight:600;font-size:18px}.steps p{margin-top:8px;font-size:15px;color:var(--soft)}
+@media(max-width:899px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:599px){.steps{grid-template-columns:minmax(0,1fr);gap:12px}.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;padding:22px 20px}.steps i{grid-row:span 2;margin:0}}
+.pop.one{width:min(440px,calc(100vw - 32px))}.pop.one article{flex-basis:100%!important}.prow :is(img,video){display:block;width:100%;max-height:56vh;object-fit:contain;background:#efefef;border-radius:10px;margin-bottom:18px}
 .prow p{white-space:pre-line;margin-top:8px;font-size:15px;color:#444}.prow .btn{margin-top:18px;border-color:#1f1f1f}.prow .btn:hover{background:#1f1f1f;color:#fff}
 .pop:focus{outline:0}.pop :focus-visible{outline-color:#8a6a24}
 .pn{position:absolute;top:50%;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0005;display:grid;place-items:center}.pl{left:8px}.pr{right:8px}@media(max-width:859px){.pn{top:54px;width:44px;height:44px;box-shadow:none;background:none}.pl{left:16px}.pr{right:16px}.pdots{height:40px;align-items:center}}
@@ -164,7 +166,7 @@ footer small{color:#a5a5a5;font-size:14px}
 <details><summary>예배</summary><a href="#sunday">예배 시간과 장소</a><a href="#way">오시는 길 · 주차</a></details>
 <a href="#sermon">예배 영상</a>
 <details><summary>공동체</summary><a href="#life">함께하는 삶</a><a href="https://sanghyun2612-ux.github.io/devotional/"><img class="ic" src="img/app.png" alt="">1TFTY 묵상 앱</a></details>
-<details><summary>새가족</summary><a href="#new">처음 오셨나요?</a><a href="https://pf.kakao.com/_Ylyxaxj"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fee500"/><path d="M12 5.2c-4.3 0-7.8 2.7-7.8 6.1 0 2.2 1.5 4.1 3.7 5.2l-.8 2.9c-.1.3.2.5.5.3l3.4-2.3 1 .1c4.3 0 7.8-2.8 7.8-6.2S16.3 5.2 12 5.2z" fill="#191600"/></svg>새가족 채널 추가</a></details>
+<details><summary>새가족</summary><a href="#new">처음 오셨나요?</a><a href="#join">새가족 등록 절차</a><a href="https://pf.kakao.com/_Ylyxaxj"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fee500"/><path d="M12 5.2c-4.3 0-7.8 2.7-7.8 6.1 0 2.2 1.5 4.1 3.7 5.2l-.8 2.9c-.1.3.2.5.5.3l3.4-2.3 1 .1c4.3 0 7.8-2.8 7.8-6.2S16.3 5.2 12 5.2z" fill="#191600"/></svg>새가족 채널 추가</a></details>
 <a href="#give">온라인 헌금</a>
 <div><a href="https://pf.kakao.com/_Ylyxaxj" aria-label="새가족 카카오톡 채널" title="새가족 카카오톡 채널"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fee500"/><path d="M12 5.2c-4.3 0-7.8 2.7-7.8 6.1 0 2.2 1.5 4.1 3.7 5.2l-.8 2.9c-.1.3.2.5.5.3l3.4-2.3 1 .1c4.3 0 7.8-2.8 7.8-6.2S16.3 5.2 12 5.2z" fill="#191600"/></svg></a><a href="https://sanghyun2612-ux.github.io/devotional/" aria-label="묵상 앱" title="묵상 앱"><img class="ic" src="img/app.png" alt=""></a><a href="https://youtube.com/@1tfty" aria-label="유튜브" title="유튜브"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><rect x="3.4" y="5.9" width="17.2" height="12.2" rx="3.4" fill="#f00"/><path d="M10.2 9.3v5.4l4.7-2.7z" fill="#fff"/></svg></a><a href="https://www.instagram.com/1tfty" aria-label="인스타그램" title="인스타그램"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ig"/></svg></a></div>
 </nav>
@@ -239,6 +241,17 @@ footer small{color:#a5a5a5;font-size:14px}
 <p class="lead">2시 30분까지 은혜홀로 오시면 웰컴 드링크를 드려요. 혼자 오기 어색하거나 궁금한 것이 있으면 카카오톡 채널이나 인스타그램으로 먼저 말을 걸어 주세요.</p>
 <address>인천광역시 부평구 부흥로 422-10<span>온세계교회 본관 2층 은혜홀</span></address>
 <div class="btns"><a class="btn on" href="https://pf.kakao.com/_Ylyxaxj"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fee500"/><path d="M12 5.2c-4.3 0-7.8 2.7-7.8 6.1 0 2.2 1.5 4.1 3.7 5.2l-.8 2.9c-.1.3.2.5.5.3l3.4-2.3 1 .1c4.3 0 7.8-2.8 7.8-6.2S16.3 5.2 12 5.2z" fill="#191600"/></svg>새가족 카톡 채널 추가</a><a class="btn" href="https://www.instagram.com/1tfty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ig"/></svg>인스타그램으로 물어보기</a><a class="btn" href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%B6%80%ED%8F%89%EA%B5%AC%20%EB%B6%80%ED%9D%A5%EB%A1%9C%20422-10">네이버 지도에서 찾기</a></div></div></section>
+
+<section id="join" class="up"><div class="in"><div class="mid"><h2>새가족 등록 절차</h2>
+<p class="lead" style="margin-top:14px">여섯 걸음을 함께 걸으며 1청년함대의 가족이 됩니다</p></div>
+<ol class="steps">
+<li><i aria-hidden="true">01</i><h3>새가족 등록카드 작성</h3><p>처음 오신 날, 새가족 등록카드를 작성해 주세요.</p></li>
+<li><i aria-hidden="true">02</i><h3>새가족 데스크 방문</h3><p>주일 예배 후 새가족 데스크로 와 주세요.</p></li>
+<li><i aria-hidden="true">03</i><h3>담당 목사님과의 만남</h3><p>목사님과 인사하고 궁금한 것을 편하게 나눕니다.</p></li>
+<li><i aria-hidden="true">04</i><h3>새가족 리더 소개</h3><p>잘 적응하도록 곁에서 도와줄 리더를 소개해 드립니다.</p></li>
+<li><i aria-hidden="true">05</i><h3>새가족 과정 1–4주차</h3><p>4주 동안 새가족 과정을 함께합니다.</p></li>
+<li><i aria-hidden="true">06</i><h3>과정 수료 및 교인 등록</h3><p>과정을 마치고 교인으로 등록하면 한 가족이 됩니다.</p></li>
+</ol></div></section>
 
 <section id="way"><div class="in"><h2>오시는 길</h2>
 <p class="lead" style="margin-top:14px">인천광역시 부평구 부흥로 422-10, 온세계교회 본관 2층 은혜홀</p>
