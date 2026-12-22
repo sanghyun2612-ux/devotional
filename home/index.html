@@ -34,7 +34,8 @@ section{padding:clamp(72px,10vw,128px) var(--gut)}
 .btn:hover,.btn.on{background:#fff;color:#1f1f1f}.btn.on:hover{background:var(--gold);border-color:var(--gold)}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}.mid .btns{justify-content:center}
 
-header{position:fixed;inset:0 0 auto;z-index:20;height:64px;padding:0 var(--gut);background:#2b2b2b;display:flex;align-items:center;justify-content:space-between}
+header{position:fixed;inset:0 0 auto;z-index:20;height:64px;padding:0 var(--gut);background:#2b2b2b;display:flex;align-items:center;justify-content:space-between;transition:background .3s}
+html:not(.open) header.clear{background:#0004}
 header>a{display:flex;align-items:center;gap:12px;font-weight:600;font-size:17px;text-decoration:none;min-height:44px}
 header img{width:52px}
 #mb{display:flex;align-items:center;gap:12px;height:48px;font-weight:600;font-size:15px;padding:0}
@@ -149,7 +150,7 @@ footer small{color:#a5a5a5;font-size:14px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="igg" cx=".28" cy="1.05" r="1.15"><stop offset="0" stop-color="#fd5"/><stop offset=".25" stop-color="#ff7a3d"/><stop offset=".5" stop-color="#e4337a"/><stop offset=".78" stop-color="#b03ac0"/><stop offset="1" stop-color="#5b51d8"/></radialGradient></defs><symbol id="ig" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="url(#igg)"/><rect x="4.7" y="4.7" width="14.6" height="14.6" rx="4.4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.3" cy="7.7" r="1.05" fill="#fff"/></symbol></svg>
-<header><a href="#top"><img src="img/logo-white.png" alt="">1TFTY</a>
+<header class="clear"><a href="#top"><img src="img/logo-white.png" alt="">1TFTY</a>
 <button id="mb" aria-expanded="false" aria-controls="menu">메뉴 <i></i></button></header>
 <div id="shade"></div>
 <nav id="menu" aria-label="전체 메뉴">
@@ -241,6 +242,8 @@ mb.onclick=()=>set(!root.classList.contains('open'));
 document.getElementById('shade').onclick=()=>set(false);
 menu.onclick=e=>{if(e.target.closest('a'))set(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('open')){set(false);mb.focus()}});
+// 맨 윗줄: 대문 위에서는 투명하게, 내려가면 어두운 바탕
+new IntersectionObserver(([x])=>document.querySelector('header').classList.toggle('clear',x.isIntersecting),{rootMargin:'-65px 0px 0px'}).observe(document.querySelector('.hero'));
 // 배경 영상: 화면에 보일 때만 재생하고, 직접 멈추면 그대로 둡니다.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('section>video').forEach(v=>{
