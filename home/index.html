@@ -111,8 +111,11 @@ dl div{display:flex;gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}
 .org .lead3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;padding-top:24px}
 .org .lead3::before{content:"";position:absolute;top:0;left:calc((100% - 24px)/6);right:calc((100% - 24px)/6);border-top:1px solid #8a8a8a}
 .org .lead3 li{position:relative}.org .lead3 li::before{content:"";position:absolute;left:50%;top:-25px;height:24px;border-left:1px solid #8a8a8a}
-.org p{color:var(--soft);font-size:15px;margin-top:28px}
-@media(max-width:480px){.org b{font-size:16px}.org span{font-size:13px}.org li{padding:14px 4px}.org ul{gap:8px!important}.org .top li+li::before{width:9px}}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.teams li{position:relative;margin-top:14px;padding:11px 6px;font-size:15px;line-height:1.45;word-break:keep-all;border-color:#4a4a4a}
+.teams li::before{content:"";position:absolute;left:50%;top:-15px;height:14px;border-left:1px solid #6a6a6a}
+.org p{color:var(--soft);font-size:15px;margin-top:28px}.org .mentor+p{margin-top:4px}
+@media(max-width:480px){.org b{font-size:16px}.org span{font-size:13px}.org li{padding:14px 4px}.org ul,.teams{gap:8px!important}.teams li{font-size:13px;padding:10px 4px}.org .top li+li::before{width:9px}}
 .new{background:var(--gold);color:#1f1f1f;font-weight:400}.new .lead{color:#2a2417;margin-top:18px}
 .new .btn{border-color:#1f1f1f}.new .btn:hover,.new .btn.on{background:#1f1f1f;color:#fff;border-color:#1f1f1f}
 .new :focus-visible{outline-color:#1f1f1f}
@@ -213,7 +216,8 @@ footer small{color:#a5a5a5;font-size:14px}
 <div class="org">
 <ul class="top"><li><span>담당교역자</span><b>김상현 목사</b></li><li><span>함대지기</span><b>김모세 집사</b></li></ul>
 <ul class="lead3"><li><span>회장</span><b>변서준</b></li><li><span>사역총괄</span><b>지수현</b></li><li><span>양육총괄</span><b>박주아</b></li></ul>
-<!-- 사역국·양육국 세부 조직 자리 -->
+<div class="teams"><ul><li>부회장</li><li>총무</li><li>회계</li><li>서기</li></ul><ul><li>찬양팀</li><li>워십</li><li>실황(자막·조명)</li><li>SNS 관리·디자인</li><li>콘텐츠 기획·제작</li><li>디자인·굿즈</li></ul><ul><li>목자단</li><li>새가족</li><li>웰컴팀</li><li>새내기·군지체</li><li>동아리</li></ul></div>
+<p class="mentor">멘토단이 곁에서 함께 돕습니다.</p>
 <p>주일 예배 후에는 목장별로 모여 목자와 목원이 삶과 기도제목을 나눕니다.</p></div></div></section>
 
 <section id="church" class="up"><div class="in two"><div><h2>온세계교회</h2>
