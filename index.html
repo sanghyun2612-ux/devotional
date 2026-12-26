@@ -943,7 +943,9 @@ function renderHome(){
   const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,dd=w&&ti>=0&&w.days?w.days[ti]:null;
   const rjt=rjOff===0?rjDocs.filter(x=>x.date===iso(new Date())&&rjShown().includes(x.t)):[];
   const card=(href,k,label,title,sub)=>'<a class="hcard" href="'+href+'"><span class="hic">'+ico(k)+'</span><span><span class="mut" style="display:block;font-size:13px">'+label+'</span><b>'+title+'</b>'+(sub?'<span class="mut" style="display:block;font-size:13px">'+sub+'</span>':'')+'</span></a>';
+  const wd=iso(new Date());
   html+='<div class="hcards">'
+   +(wd>='2027-01-01'&&wd<='2027-01-11'?'<a class="hcard" href="https://1tfty.github.io/word/" target="_blank" rel="noopener" style="border-color:var(--acc)"><span class="hic" style="font-size:22px">🎁</span><span><span class="mut" style="display:block;font-size:13px">신년 이벤트 · 1월 11일까지</span><b>2027 나의 말씀 뽑기</b><span class="mut" style="display:block;font-size:13px">올해 붙들 말씀 한 구절을 뽑아 보세요</span></span></a>':'')
    +card('#devo','devo','오늘의 묵상',dd&&dd.title?esc(dd.title):w?esc(w.title):'이번 주 묵상',dd&&dd.ref?esc(dd.ref):w?esc(w.passage||''):'')
    +(!rjOpen()&&!isAdmin?'':card('#rj','rj','오늘의 리딩지저스',rjt.length?esc(rjt[0].items&&rjt[0].items[0]&&(rjt[0].items[0].title||rjt[0].items[0].range)||'오늘 읽을 말씀'):'통독 자료 보기',rjt.length&&rjt[0].items&&rjt[0].items[0]&&rjt[0].items[0].range&&rjt[0].items[0].title?esc(rjt[0].items[0].range):''))
    +card('#pray','pray','기도제목',newPrayers()?'새 기도제목 '+newPrayers()+'개':'함께 기도해요','')
@@ -1035,7 +1037,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.23a';
+const APP_VER='2026.12.26a';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
