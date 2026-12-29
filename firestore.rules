@@ -143,16 +143,12 @@ service cloud.firestore {
         && request.resource.data.at is number;
       allow read, delete: if isAdmin();
     }
-    // 2027 말씀뽑기(1tfty.github.io/word): 이미 나간 말씀 장절 목록. 누구나 읽고, 한 번에 하나씩만 추가
-    match /wordDraw/{year} {
+    // 2027 말씀뽑기(www.1tfty.com/word): 뽑힌 말씀마다 문서 하나(wordDraw/{방}_{장절}). 누구나 읽고, 처음 한 번 만들기만 가능
+    match /wordDraw/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['used'])
-        && request.resource.data.used is list && request.resource.data.used.size() == 1;
-      allow update: if request.resource.data.keys().hasOnly(['used'])
-        && request.resource.data.used is list
-        && request.resource.data.used.size() == resource.data.used.size() + 1
-        && request.resource.data.used.size() <= 1000
-        && request.resource.data.used.hasAll(resource.data.used);
+        && request.resource.data.used is list && request.resource.data.used.size() == 1
+        && request.resource.data.used[0] is string && request.resource.data.used[0].size() <= 40;
     }
     match /adminTasks/{id} {
       allow read, delete: if isAdmin();
