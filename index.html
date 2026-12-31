@@ -991,6 +991,7 @@ function renderHome(){
    +card('#devo','devo','오늘의 묵상',dd&&dd.title?esc(dd.title):w?esc(w.title):'이번 주 묵상',dd&&dd.ref?esc(dd.ref):w?esc(w.passage||''):'')
    +(!rjOpen()&&!isAdmin?'':card('#rj','rj','오늘의 리딩지저스',rjt.length?esc(rjt[0].items&&rjt[0].items[0]&&(rjt[0].items[0].title||rjt[0].items[0].range)||'오늘 읽을 말씀'):'통독 자료 보기',rjt.length&&rjt[0].items&&rjt[0].items[0]&&rjt[0].items[0].range&&rjt[0].items[0].title?esc(rjt[0].items[0].range):''))
    +card('#pray','pray','기도제목',newPrayers()?'새 기도제목 '+newPrayers()+'개':'함께 기도해요','')
+   +card('#give','give','헌금','십일조 드리기','하나님이 먼저라는 나의 고백')
    +(myCells.length?card('#cell','cell','목장보고서',myCells.every(x=>{const r=myReps.find(y=>y.id===x.id+'_'+repWeek());return r&&r.status==='submitted'})?'이번 주 제출했어요':'이번 주 보고서 쓰기','마감 목요일 밤 11시'):'')
    +'</div>';
   const links=hLinks(c.links);
@@ -1079,7 +1080,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.31e';
+const APP_VER='2026.12.31f';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
