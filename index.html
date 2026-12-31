@@ -400,7 +400,7 @@ let giveMsg='';
 function renderGive(){
   const head=tabHead('십일조','하나님이 먼저라는 나의 고백');
   const nm=member&&member.name?String(member.name).replace(/\s+/g,''):'';
-  const memo='십'+(nm||'자기이름');
+  const memo='십'+(nm||' 자기이름');
   const html='<div class="panel give">'
    +'<p class="gline">내게 주신 모든 것이 하나님의 것임을 믿고, 그중 십분의 일을 먼저 구별해 드립니다.</p>'
    +'<div class="gacc"><span class="mut">보내실 곳</span><b>'+GIVE_ACC+'</b><span>'+GIVE_BANK+' · 예금주 '+GIVE_HOLDER+'</span>'
@@ -408,7 +408,7 @@ function renderGive(){
    +'<div class="gacc"><span class="mut">보내는 분 이름</span><b>'+esc(memo)+'</b><span>십+자기이름'+(nm?'':' (예: 십홍길동)')+'</span></div>'
    +(TOSS_URL?'<a class="pbtn gtoss" id="gtoss" href="'+esc(/Android/i.test(navigator.userAgent)?TOSS_URL.replace('supertoss://','intent://')+'#Intent;scheme=supertoss;package=viva.republica.toss;end':TOSS_URL)+'">토스로 보내기</a>':'')
    +'<p class="msg" role="status">'+esc(giveMsg)+'</p>'
-   +'<details class="gmore"><summary>다른 헌금 드리기</summary><p class="mut" style="margin:8px 0 6px;font-size:14px">계좌번호는 같습니다. 보내는 분 이름만 아래처럼 적어 주세요.</p><dl>'+[['감사헌금','감'],['건축헌금','건'],['구제헌금','구'],['선교헌금','선'],['장학헌금','장']].map(([a,k])=>'<dt>'+a+'</dt><dd><b>'+esc(k+(nm||'자기이름'))+'</b></dd>').join('')+'</dl></details>'
+   +'<details class="gmore"><summary>다른 헌금 드리기</summary><p class="mut" style="margin:8px 0 6px;font-size:14px">계좌번호는 같습니다. 보내는 분 이름만 아래처럼 적어 주세요.</p><dl>'+[['감사헌금','감'],['건축헌금','건'],['구제헌금','구'],['선교헌금','선'],['장학헌금','장']].map(([a,k])=>'<dt>'+a+'</dt><dd><b>'+esc(k+(nm||' 자기이름'))+'</b></dd>').join('')+'</dl></details>'
    +'<p class="mut" style="margin:14px 0 0;font-size:13px">🔒 앱은 헌금 기록을 남기지 않습니다.</p>'
    +'</div>';
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
@@ -1080,7 +1080,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.31f';
+const APP_VER='2026.12.31g';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
