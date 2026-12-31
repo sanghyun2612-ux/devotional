@@ -392,8 +392,8 @@ function watchQ(){
   watchCells(snap);watchRj();
 }
 /* ---------- 십일조 ---------- */
-// 계좌는 교회 홈페이지(www.1tfty.com/#give)와 같게 둡니다. TOSS_URL은 홈페이지 토스 시험이 끝나면 되는 주소를 넣습니다(비우면 버튼이 숨겨짐).
-const GIVE_BANK='기업은행',GIVE_ACC='2010-111-001',GIVE_HOLDER='온세계교회',TOSS_URL='';
+// 계좌와 토스 주소는 교회 홈페이지(www.1tfty.com/#give)와 같게 둡니다. TOSS_URL을 비우면 토스 버튼이 숨겨집니다.
+const GIVE_BANK='기업은행',GIVE_ACC='2010-111-001',GIVE_HOLDER='온세계교회',TOSS_URL='supertoss://send?bank=%EA%B8%B0%EC%97%85%EC%9D%80%ED%96%89&accountNo=2010111001&origin=qr';
 let giveMsg='';
 function renderGive(){
   const head=tabHead('십일조','하나님이 먼저라는 나의 고백');
@@ -404,12 +404,13 @@ function renderGive(){
    +'<div class="gacc"><span class="mut">보내실 곳</span><b>'+GIVE_ACC+'</b><span>'+GIVE_BANK+' · 예금주 '+GIVE_HOLDER+'</span>'
    +'<button class="gbtn" data-gcopy="'+GIVE_ACC+'">계좌번호 복사</button></div>'
    +'<div class="gacc"><span class="mut">보내는 분 이름</span><b>'+esc(memo)+'</b><span>십+자기이름'+(nm?'':' (예: 십홍길동)')+'</span></div>'
-   +(TOSS_URL?'<a class="pbtn gtoss" href="'+TOSS_URL+'">토스로 보내기</a>':'')
+   +(TOSS_URL?'<a class="pbtn gtoss" id="gtoss" href="'+esc(/Android/i.test(navigator.userAgent)?TOSS_URL.replace('supertoss://','intent://')+'#Intent;scheme=supertoss;package=viva.republica.toss;end':TOSS_URL)+'">토스로 보내기</a>':'')
    +'<p class="msg" role="status">'+esc(giveMsg)+'</p>'
    +'<p class="mut" style="margin:14px 0 0;font-size:13px">감사·선교·건축 등 다른 헌금은 <a href="https://www.1tfty.com/#give" target="_blank" rel="noopener">교회 홈페이지</a>에서 보내는 분 이름 적는 법을 확인해 주세요. 🔒 앱은 헌금 기록을 남기지 않습니다.</p>'
    +'</div>';
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
   bindRead();
+  if(document.getElementById('gtoss'))document.getElementById('gtoss').onclick=()=>{giveMsg='토스에서 보내는 분 이름을 ‘'+(member&&member.name?'십'+String(member.name).replace(/\s+/g,''):'십홍길동')+'’으로 바꿔 주세요.';const m=document.querySelector('.give .msg');if(m)m.textContent=giveMsg;setTimeout(()=>{if(!document.hidden&&m)m.textContent='토스가 열리지 않으면 계좌번호를 복사해 보내 주세요.'},2500)};
   document.querySelectorAll('[data-gcopy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.gcopy);giveMsg='복사했습니다: '+b.dataset.gcopy}catch(e){giveMsg='복사하지 못했습니다. 길게 눌러 직접 복사해 주세요.'}render()});
 }
 /* ---------- 경건 점검 ---------- */
@@ -1075,7 +1076,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.31c';
+const APP_VER='2026.12.31d';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
