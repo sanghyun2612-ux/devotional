@@ -118,6 +118,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .foot{padding-block:0 40px;text-align:center}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);display:flex;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
 .bnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;color:var(--mut);text-decoration:none;font-size:11px;position:relative;white-space:nowrap}
+.bnav:has(a:nth-child(7)) a{font-size:10px;letter-spacing:-.03em}
 .bnav a.on{color:var(--ink);font-weight:700}.bnav a.on svg{stroke-width:2.3}
 .bnav .n{position:absolute;top:2px;left:calc(50% + 6px);background:var(--new);color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:0 5px;line-height:16px}
 body.bn{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -135,7 +136,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:16px}
 .give .gline{font-family:'Gowun Batang',serif;font-size:18px;line-height:1.6;margin:0 0 16px;word-break:keep-all}
 .give .gacc{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding:14px 0}
-.give .gacc .mut{grid-column:1/-1;font-size:13px}.give .gacc b{font-size:20px;white-space:nowrap;letter-spacing:.02em}.give .gacc span:not(.mut){grid-column:1;font-size:14px;color:var(--mut)}.give .gacc button{grid-column:2;grid-row:2/4}
+.give .gacc .mut{grid-column:1/-1;font-size:13px}.give .gacc b{font-size:20px;white-space:nowrap;letter-spacing:.02em}.give .gacc span:not(.mut){grid-column:1/-1;font-size:14px;color:var(--mut);word-break:keep-all}.give .gacc button{grid-column:2;grid-row:2}
 .give .gtoss{display:flex;align-items:center;justify-content:center;width:100%;margin-top:6px;text-decoration:none;min-height:52px;font-size:16px}
 .hcard{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);text-decoration:none}
 .hic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
@@ -282,7 +283,7 @@ const newAnswers=()=>member&&user?myQ.filter(q=>q.answer&&(q.answeredAt||0)>lget
 const prCount=p=>Object.keys(p.prayed||{}).filter(u=>u!==p.uid).length;
 const newPrayedMine=()=>{if(!member||!user)return 0;const seen=lget('seenPr',{});return myP.filter(p=>!expired(p)&&prCount(p)>(seen[p.id]||0)).length};
 const newPrayers=()=>(member&&user?pubP.filter(p=>pState(p)==='active'&&!expired(p)&&p.uid!==user.uid&&!(p.prayed&&p.prayed[user.uid])).length:0)+newPrayedMine();
-const tabs=()=>{const t=tabOf(),n=newPrayers(),na=t==='devo'?0:newAnswers();return '<nav class="bnav" aria-label="메뉴">'+[['home','#','홈'],['devo','#devo','묵상']].concat([['rj','#rj','리딩지저스'],['pray','#pray','기도'],['habit','#habit','경건']],cellTabOn()?[['cell','#cell','목장']]:[]).map(([k,h,l])=>{const c=k==='pray'?n:k==='devo'?na:k==='cell'&&t!=='cell'?cellBadge():0;return '<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+ico(k)+'<span>'+l+'</span>'+(c?'<span class="n">'+c+'</span>':'')+'</a>'}).join('')+'</nav>'};
+const tabs=()=>{const t=tabOf(),n=newPrayers(),na=t==='devo'?0:newAnswers();return '<nav class="bnav" aria-label="메뉴">'+[['home','#','홈'],['devo','#devo','묵상']].concat([['rj','#rj','리딩지저스'],['pray','#pray','기도'],['habit','#habit','경건']],cellTabOn()?[['cell','#cell','목장']]:[],[['give','#give','헌금']]).map(([k,h,l])=>{const c=k==='pray'?n:k==='devo'?na:k==='cell'&&t!=='cell'?cellBadge():0;return '<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+ico(k)+'<span>'+l+'</span>'+(c?'<span class="n">'+c+'</span>':'')+'</a>'}).join('')+'</nav>'};
 const TABIMG={devo:1,rj:1,pray:1,habit:1,cell:1};
 const tabBg=()=>{const t=tabOf();return TABIMG[t]?'<img class="herobg" src="tab-'+t+'.jpg" alt="" onerror="this.remove()">':''};
 const TABEN={'십일조':'Tithe','경건 점검':'Daily Walk','기도제목':'Prayer Request','설정':'Settings','리딩지저스':'Reading Jesus','목장보고서':'Shepherd\'s Report'};
@@ -402,7 +403,7 @@ function renderGive(){
    +'<p class="gline">내게 주신 모든 것이 하나님의 것임을 믿고, 그중 십분의 일을 먼저 구별해 드립니다.</p>'
    +'<div class="gacc"><span class="mut">보내실 곳</span><b>'+GIVE_ACC+'</b><span>'+GIVE_BANK+' · 예금주 '+GIVE_HOLDER+'</span>'
    +'<button class="gbtn" data-gcopy="'+GIVE_ACC+'">계좌번호 복사</button></div>'
-   +'<div class="gacc"><span class="mut">보내는 분 이름</span><b>'+esc(memo)+'</b><span>십 + 자기 이름'+(nm?'':' (예: 십홍길동)')+'</span>'
+   +'<div class="gacc"><span class="mut">보내는 분 이름</span><b>'+esc(memo)+'</b><span>내 이름 앞에 ‘십’을 붙여 주세요'+(nm?'':' (예: 십홍길동)')+'</span>'
    +(nm?'<button class="gbtn" data-gcopy="'+esc(memo)+'">이름 복사</button>':'')+'</div>'
    +(TOSS_URL?'<a class="pbtn gtoss" href="'+TOSS_URL+'">토스로 보내기</a>':'')
    +'<p class="msg" role="status">'+esc(giveMsg)+'</p>'
@@ -941,7 +942,7 @@ const VALS_DEF='1 | One | 오직 한 분, 하나님만 주인으로 모시는 �
 const hVals=c=>String(c.values==null?VALS_DEF:c.values).split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x.length>=3&&x[0]&&x[2]).slice(0,8);
 
 let homeCfg=null, homeMsg='';
-const ICON={give:'<path d="M12 20s-7-4.3-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.7 12 20 12 20z"/><path d="M12 8V4M10 6h4"/>',
+const ICON={give:'<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 13h17M12 9v11"/><path d="M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z"/>',
   home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   devo:'<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>',
   rj:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M10 13l4 2.5-4 2.5z"/>',
@@ -987,7 +988,6 @@ function renderHome(){
    +card('#devo','devo','오늘의 묵상',dd&&dd.title?esc(dd.title):w?esc(w.title):'이번 주 묵상',dd&&dd.ref?esc(dd.ref):w?esc(w.passage||''):'')
    +(!rjOpen()&&!isAdmin?'':card('#rj','rj','오늘의 리딩지저스',rjt.length?esc(rjt[0].items&&rjt[0].items[0]&&(rjt[0].items[0].title||rjt[0].items[0].range)||'오늘 읽을 말씀'):'통독 자료 보기',rjt.length&&rjt[0].items&&rjt[0].items[0]&&rjt[0].items[0].range&&rjt[0].items[0].title?esc(rjt[0].items[0].range):''))
    +card('#pray','pray','기도제목',newPrayers()?'새 기도제목 '+newPrayers()+'개':'함께 기도해요','')
-   +card('#give','give','십일조','십일조 드리기','하나님이 먼저라는 나의 고백')
    +(myCells.length?card('#cell','cell','목장보고서',myCells.every(x=>{const r=myReps.find(y=>y.id===x.id+'_'+repWeek());return r&&r.status==='submitted'})?'이번 주 제출했어요':'이번 주 보고서 쓰기','마감 목요일 밤 11시'):'')
    +'</div>';
   const links=hLinks(c.links);
@@ -1076,7 +1076,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2026.12.31a';
+const APP_VER='2026.12.31b';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
