@@ -26,94 +26,94 @@
 :root[data-theme=dark]{--bg:#0b0b0b;--ink:#ededed;--mut:#9a9a9a;--field:#000;--soft:#1c1c1c;--line:#2e2e2e;--acc:#fff;--accink:#111;--card:#141414;--ok:#fff;--btn:#f2f2f2;--btnink:#111;--acct:#ff7a5c}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:hidden}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
 .top{background:var(--field);color:var(--fink);padding-top:calc(env(safe-area-inset-top) + 28px);padding-bottom:72px}
 .top.slim{padding-bottom:32px}
-.eyebrow{display:block;font:400 13px/1.2 Jost,"Noto Sans KR",sans-serif;letter-spacing:.06em;opacity:.85;margin:0 0 8px}
-.top h1{font:700 clamp(30px,5vw,46px)/1.1 "Gowun Batang",serif;letter-spacing:-.02em;margin:0 0 10px}
-.sub{opacity:.85;margin:0;font-size:15px}
+.eyebrow{display:block;font:400 12px/1.2 Jost,"Noto Sans KR",sans-serif;letter-spacing:.06em;opacity:.85;margin:0 0 8px}
+.top h1{font:700 clamp(27.5px,4.6vw,42.5px)/1.1 "Gowun Batang",serif;letter-spacing:-.02em;margin:0 0 10px}
+.sub{opacity:.85;margin:0;font-size:14px}
 .hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .sermon{margin-top:22px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline}
-.sermon b{font:700 20px/1.3 "Gowun Batang",serif}
-.sermon span{opacity:.85;font-size:15px}
-.sum{margin:10px 0 0;max-width:62ch;opacity:.92;font-size:15px}
+.sermon b{font:700 18.5px/1.3 "Gowun Batang",serif}
+.sermon span{opacity:.85;font-size:14px}
+.sum{margin:10px 0 0;max-width:62ch;opacity:.92;font-size:14px}
 button,input,textarea,select{font:inherit}
 select.wk{background:#ffffff14;color:var(--fink);border:1px solid #ffffff60;border-radius:8px;padding:8px 10px;min-height:40px;max-width:100%}
 select.wk option{color:#111}
 .tbtn{background:transparent;color:var(--fink);border:1px solid #ffffff70;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:-46px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px 12px;text-align:center;cursor:pointer;color:var(--ink);position:relative;min-height:84px}
-.day .d{font:700 22px/1.2 "Gowun Batang",serif;display:block}
-.day .dt{font-size:13px;color:var(--mut)}
+.day .d{font:700 20px/1.2 "Gowun Batang",serif;display:block}
+.day .dt{font-size:12px;color:var(--mut)}
 .day.on{border:2px solid var(--btn);box-shadow:0 2px 0 var(--btn)}
 .day .today{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--new);color:#fff;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;white-space:nowrap}
 .day .ck{display:block;font-size:12px;color:var(--new);font-weight:700;margin-top:2px;min-height:18px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding-block:26px 60px}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 .page{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,40px)}
-.page h2{font:700 clamp(26px,4vw,34px)/1.2 "Gowun Batang",serif;letter-spacing:-.02em;margin:4px 0 14px}
+.page h2{font:700 clamp(24px,3.68vw,31.5px)/1.2 "Gowun Batang",serif;letter-spacing:-.02em;margin:4px 0 14px}
 .ref{display:inline-block;background:var(--soft);border-radius:8px;padding:6px 12px;font-weight:700;color:var(--ok)}
-.read{color:var(--mut);font-size:15px;margin:10px 0 18px}
-.body p{font:400 18px/1.85 "Gowun Batang",serif;margin:0 0 16px}
+.read{color:var(--mut);font-size:14px;margin:10px 0 18px}
+.body p{font:400 16.5px/1.85 "Gowun Batang",serif;margin:0 0 16px}
 .box{border-left:3px solid var(--btn);background:var(--soft);padding:14px 16px;border-radius:0 10px 10px 0;margin-top:18px}
 .box.act{border-left-style:double;border-left-width:5px}
-.box h3{margin:0 0 4px;font-size:15px}
+.box h3{margin:0 0 4px;font-size:14px}
 .box p{margin:0;white-space:pre-line}
-.pray{margin-top:22px;font:italic 17px/1.8 "Gowun Batang",serif;color:var(--mut);white-space:pre-line}
+.pray{margin-top:22px;font:italic 15.5px/1.8 "Gowun Batang",serif;color:var(--mut);white-space:pre-line}
 .panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
 .panel+.panel{margin-top:16px}
-.panel h3{font-size:17px;margin:0 0 10px}
+.panel h3{font-size:15.5px;margin:0 0 10px}
 .done{width:100%;min-height:48px;border-radius:10px;border:2px solid var(--btn);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
 .done.yes{background:var(--new);border-color:var(--new);color:#fff}
-label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
-input[type=text],input[type=date],input[type=password],input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:16px}
+label{display:block;font-size:13px;font-weight:500;margin:12px 0 4px}
+input[type=text],input[type=date],input[type=password],input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:14.5px}
 textarea{resize:vertical}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pbtn{background:var(--btn);color:var(--btnink);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
 .pbtn:disabled{opacity:.5}
 .gbtn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 14px;cursor:pointer;min-height:44px}
 .who{list-style:none;padding:0;margin:8px 0 0}
-.rep h4,.repv h4,#cellmgr h4{font-size:15px;margin:18px 0 6px}
+.rep h4,.repv h4,#cellmgr h4{font-size:14px;margin:18px 0 6px}
 .att{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
-.seg button{background:transparent;border:0;color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.seg button{background:transparent;border:0;color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer;font-size:13px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--new);color:#fff;font-weight:700}.seg button.on.off{background:var(--btn);color:var(--btnink)}
 .rbadge{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:20px;padding:1px 8px;white-space:nowrap}
 .rbadge.ok{border-color:var(--new);color:var(--new)}.rbadge.warn{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.rbadge.urg{background:var(--new);color:#fff;border-color:var(--new)}
 .rvc{border-top:1px solid var(--line);padding:10px 0}.rvc summary{cursor:pointer;line-height:1.8}
 .pre{white-space:pre-line;margin:0}
-.who li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.who li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .who li:first-child{border-top:0}
 .who b{display:block}
 .who q{display:block;color:var(--mut);quotes:none;white-space:pre-line}
-.count{font:700 34px/1 "Gowun Batang",serif;color:var(--ok)}
-.mut{color:var(--mut);font-size:14px}
-.msg{font-size:14px;color:var(--ink);font-weight:500;min-height:20px;margin:8px 0 0}
+.count{font:700 31.5px/1 "Gowun Batang",serif;color:var(--ok)}
+.mut{color:var(--mut);font-size:13px}
+.msg{font-size:13px;color:var(--ink);font-weight:500;min-height:20px;margin:8px 0 0}
 .empty{text-align:center;padding:48px 20px;margin-top:-46px}
-.empty h2{font:700 26px/1.3 "Gowun Batang",serif;margin:0 0 8px}
+.empty h2{font:700 24px/1.3 "Gowun Batang",serif;margin:0 0 8px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px}
 .dayed{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
-.dayed h3{margin:0;font:700 20px "Gowun Batang",serif}
+.dayed h3{margin:0;font:700 18.5px "Gowun Batang",serif}
 .tabs{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
-.tabs a{color:var(--fink);text-decoration:none;border:1px solid #ffffff55;border-radius:20px;padding:6px 14px;font-size:14px;font-weight:500;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.tabs a{color:var(--fink);text-decoration:none;border:1px solid #ffffff55;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;min-height:36px;display:inline-flex;align-items:center;gap:6px}
 .tabs a.on{background:#fff;color:#111;border-color:var(--fink);font-weight:700}
 .tabs .n{background:var(--new);color:#fff;border-radius:10px;font-size:12px;font-weight:700;padding:0 7px;line-height:18px}
 .one{max-width:720px;margin:0 auto;padding-block:24px 60px}
 .hi{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;margin-top:8px;cursor:pointer;text-align:left;font-weight:500}
-.hi i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;color:var(--btnink)}
+.hi i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--btnink)}
 .hi.y{border-color:var(--new);background:var(--soft)}.hi.y i{background:var(--new);border-color:var(--new);color:#fff}
-.hw{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin-top:6px}
+.hw{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:6px}
 .hw th,.hw td{text-align:center;padding:5px 1px;font-weight:500}
 .hw th:first-child,.hw td:first-child{text-align:left;width:30%;overflow-wrap:anywhere}
 .hw th span{display:block;font-size:11px;color:var(--mut);font-weight:400}
 .hw th.t{color:var(--acc)}
-.hw button{width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--btnink);cursor:pointer;padding:0;font-size:13px}
+.hw button{width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--btnink);cursor:pointer;padding:0;font-size:12px}
 .hw button.y{background:var(--new);border-color:var(--new);color:#fff}
 .hw button:disabled{opacity:.25;cursor:default}
-.grace{font:italic 15px/1.7 "Gowun Batang",serif;color:var(--mut);margin:14px 0 0}
-.prayed{font-size:14px;color:var(--ok);margin-top:6px}
+.grace{font:italic 14px/1.7 "Gowun Batang",serif;color:var(--mut);margin:14px 0 0}
+.prayed{font-size:13px;color:var(--ok);margin-top:6px}
 details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .foot{padding-block:0 40px;text-align:center}
 .bnav{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:40;max-width:560px;margin:0 auto;display:flex;gap:2px;padding:6px;border-radius:32px;background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(3px) saturate(1.8);backdrop-filter:blur(3px) saturate(1.8);border:1px solid rgba(0,0,0,.07);box-shadow:0 10px 30px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9)}
@@ -130,27 +130,27 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 .tphoto{position:relative;overflow:hidden}.tphoto h1{color:#ff7a5c}.tphoto>.wrap{position:relative}.tphoto .herobg{filter:none;opacity:.78;object-position:72% 50%}.tphoto .hshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.18) 100%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 40%)}.tphoto.tall .herobg,.tphoto.tall .hshade{bottom:auto;height:calc(env(safe-area-inset-top) + 250px)}.tphoto.tall .herobg{-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}.tphoto.tall .hshade{background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.18) 100%)}
 .herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.28}
 @font-face{font-family:'A2z';src:url('fonts/a2z-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
-.rjdone{text-align:center}.rjdone .rjdbtn{width:100%;min-height:52px;font-size:17px}.rjdone.on .rjdbtn{border-color:var(--acct);color:var(--acct);font-weight:700}
-.roll{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}.roll th,.roll td{padding:8px 6px;border-top:1px solid var(--line);text-align:left}.roll th{font-size:13px;color:var(--mut);font-weight:400}.roll tr.full td{color:var(--acct);font-weight:700}
-.hvals ul{list-style:none;padding:0;margin:10px 0 0}.hvals li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.hvals .vl{flex:none;width:28px;font:700 24px/1.1 'A2z',Jost,sans-serif;color:var(--acct);text-align:center}.hvals b{display:block;font-size:16px}.hvals p{margin:2px 0 0;color:var(--mut);font-size:15px;line-height:1.55}.hvals .vr{display:block;font-size:13px;margin-top:2px;opacity:.8}
-.icopick{display:flex;gap:10px}.icopick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:2px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:14px}.icopick button.on{border-color:var(--acct)}.icopick img{width:64px;height:64px;border-radius:15px;box-shadow:0 1px 4px #0003}
-.hero h1.lat{font:700 clamp(32px,8.5vw,44px)/1.1 'A2z',Jost,sans-serif;letter-spacing:.02em}
+.rjdone{text-align:center}.rjdone .rjdbtn{width:100%;min-height:52px;font-size:15.5px}.rjdone.on .rjdbtn{border-color:var(--acct);color:var(--acct);font-weight:700}
+.roll{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.roll th,.roll td{padding:8px 6px;border-top:1px solid var(--line);text-align:left}.roll th{font-size:12px;color:var(--mut);font-weight:400}.roll tr.full td{color:var(--acct);font-weight:700}
+.hvals ul{list-style:none;padding:0;margin:10px 0 0}.hvals li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.hvals .vl{flex:none;width:28px;font:700 22px/1.1 'A2z',Jost,sans-serif;color:var(--acct);text-align:center}.hvals b{display:block;font-size:14.5px}.hvals p{margin:2px 0 0;color:var(--mut);font-size:14px;line-height:1.55}.hvals .vr{display:block;font-size:12px;margin-top:2px;opacity:.8}
+.icopick{display:flex;gap:10px}.icopick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:2px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:13px}.icopick button.on{border-color:var(--acct)}.icopick img{width:64px;height:64px;border-radius:15px;box-shadow:0 1px 4px #0003}
+.hero h1.lat{font:700 clamp(29.5px,7.82vw,40.5px)/1.1 'A2z',Jost,sans-serif;letter-spacing:.02em}
 .hlogo{width:min(36vw,150px);height:auto;display:block;margin:6px 0 18px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:16px}
-.give .gline{font-family:'Gowun Batang',serif;font-size:18px;line-height:1.6;margin:0 0 16px;word-break:keep-all}
+.give .gline{font-family:'Gowun Batang',serif;font-size:16.5px;line-height:1.6;margin:0 0 16px;word-break:keep-all}
 .give .gacc{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding:14px 0}
-.give .gacc .mut{grid-column:1/-1;font-size:13px}.give .gacc b{font-size:20px;white-space:nowrap;letter-spacing:.02em}.give .gacc span:not(.mut){grid-column:1/-1;font-size:14px;color:var(--mut);word-break:keep-all}.give .gacc button{grid-column:2;grid-row:2}
-.give .gmore{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.give .gmore summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}.give .gmore summary::-webkit-details-marker{display:none}.give .gmore summary::after{content:'+';font-size:22px;font-weight:400;color:var(--mut)}.give .gmore[open] summary::after{content:'−'}
-.give .gmore dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:6px 0 0}.give .gmore dt{color:var(--mut);font-size:14px;align-self:center}.give .gmore dd{margin:0;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.give .gsm{min-height:34px;padding:4px 12px;font-size:13px}
-.give .gtoss{display:flex;align-items:center;justify-content:center;width:100%;margin-top:6px;text-decoration:none;min-height:52px;font-size:16px}
-.hnotes{border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;background:var(--card);margin-bottom:16px}.hnotes .hh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.hnotes .hh h3{margin:0;font-size:17px}.hnotes .hh a{color:var(--acc);font-size:14px;text-decoration:none;font-weight:600}.hnotes ul{list-style:none;margin:0;padding:0}.hnotes li{padding:12px 0;border-top:1px solid var(--line)}.hnotes li:first-child{border-top:0}.hnotes .ht{color:var(--acc);font-size:12.5px;display:block;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hnotes .hn{margin:0;font-size:15.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hnotes .hw{display:block;margin-top:5px;font-size:13px}.hnotes .hw b{color:var(--ink);font-weight:600;margin-right:6px}
+.give .gacc .mut{grid-column:1/-1;font-size:12px}.give .gacc b{font-size:18.5px;white-space:nowrap;letter-spacing:.02em}.give .gacc span:not(.mut){grid-column:1/-1;font-size:13px;color:var(--mut);word-break:keep-all}.give .gacc button{grid-column:2;grid-row:2}
+.give .gmore{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.give .gmore summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}.give .gmore summary::-webkit-details-marker{display:none}.give .gmore summary::after{content:'+';font-size:20px;font-weight:400;color:var(--mut)}.give .gmore[open] summary::after{content:'−'}
+.give .gmore dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:6px 0 0}.give .gmore dt{color:var(--mut);font-size:13px;align-self:center}.give .gmore dd{margin:0;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;gap:10px}.give .gsm{min-height:34px;padding:4px 12px;font-size:12px}
+.give .gtoss{display:flex;align-items:center;justify-content:center;width:100%;margin-top:6px;text-decoration:none;min-height:52px;font-size:14.5px}
+.hnotes{border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;background:var(--card);margin-bottom:16px}.hnotes .hh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.hnotes .hh h3{margin:0;font-size:15.5px}.hnotes .hh a{color:var(--acc);font-size:13px;text-decoration:none;font-weight:600}.hnotes ul{list-style:none;margin:0;padding:0}.hnotes li{padding:12px 0;border-top:1px solid var(--line)}.hnotes li:first-child{border-top:0}.hnotes .ht{color:var(--acc);font-size:12.5px;display:block;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hnotes .hn{margin:0;font-size:14.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hnotes .hw{display:block;margin-top:5px;font-size:12px}.hnotes .hw b{color:var(--ink);font-weight:600;margin-right:6px}
 .hcard{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);text-decoration:none}
 .hic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
-.hnote{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.7;color:var(--mut)}.hnote li+li{margin-top:4px}
+.hnote{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.7;color:var(--mut)}.hnote li+li{margin-top:4px}
 .hinfo{display:grid;grid-template-columns:auto auto 1fr;gap:8px 10px;margin:0;align-items:baseline}.hinfo .sep{color:var(--mut);font-weight:400}.hinfo dt{font-weight:700;color:var(--acct)}.hinfo dd{margin:0;color:var(--mut)}
 .rjseg{margin:0 0 12px}
-.rjdays{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px}.rjdays .day{min-height:78px}.rjdays .day .d{font-size:20px}.rjdays .ck{font-size:11px}
-.rjbody{margin-top:14px}.rjbody h4{font-size:15px;margin:18px 0 4px}.rjbody h4:first-child{margin-top:0}.rjbody .pre{font-size:calc(16px*var(--rs,1));line-height:1.8}.rjbody .pre+.pre,.rjbody .pre+h4{margin-top:12px}
+.rjdays{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px}.rjdays .day{min-height:78px}.rjdays .day .d{font-size:18.5px}.rjdays .ck{font-size:11px}
+.rjbody{margin-top:14px}.rjbody h4{font-size:14px;margin:18px 0 4px}.rjbody h4:first-child{margin-top:0}.rjbody .pre{font-size:calc(16px*var(--rs,1));line-height:1.8}.rjbody .pre+.pre,.rjbody .pre+h4{margin-top:12px}
 .otdays .day{min-height:52px}
 .note{margin-top:14px}.note h3{display:flex;align-items:center;gap:8px}.note h3 svg{width:20px;height:20px}
 .rjc+.rjc{margin-top:14px}.rjc .rbadge{margin-bottom:4px}
@@ -161,19 +161,19 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 .zoom{position:fixed;inset:0;z-index:90;background:#000e;overflow:auto;padding:calc(56px + env(safe-area-inset-top)) 8px 24px}.zoom img{display:block;width:100%;max-width:1200px;margin:0 auto}
 .zoom .tbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;background:#111;color:#fff;border-color:#fff7}
 .body p{font-size:calc(18px*var(--rs,1))}.pray{font-size:calc(17px*var(--rs,1))}.box p,.pre{font-size:calc(16px*var(--rs,1))}
-.lwrap{position:relative}.lmenu{position:fixed;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.28)}.lmenu .langs{flex-direction:column;gap:4px;min-width:132px}.lmenu .langs button{text-align:left;min-height:40px;padding:6px 14px;border-radius:10px;border:0;font-size:15px}.hbtns{position:absolute;top:-16px;right:calc(max(5vw,16px) - 10px);display:flex;gap:0;z-index:2}
+.lwrap{position:relative}.lmenu{position:fixed;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.28)}.lmenu .langs{flex-direction:column;gap:4px;min-width:132px}.lmenu .langs button{text-align:left;min-height:40px;padding:6px 14px;border-radius:10px;border:0;font-size:14px}.hbtns{position:absolute;top:-16px;right:calc(max(5vw,16px) - 10px);display:flex;gap:0;z-index:2}
 .gear,.hbtn{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:inherit;opacity:.92;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hbtn svg{width:22px;height:22px}.hbtn.off{opacity:.6}
 .hbtn.on::after{content:'';position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:#ff7a5c}
 .motto{text-align:center;padding:26px 18px 24px;margin:0 0 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .motto .my{display:inline-block;font-size:12px;letter-spacing:.12em;color:var(--mut);margin-bottom:10px}
 .motto{padding:18px 16px 16px}.motto .my{margin-bottom:6px}
-.motto .mt{font:700 17px/1.5 "Noto Sans KR",sans-serif;margin:0}
+.motto .mt{font:700 15.5px/1.5 "Noto Sans KR",sans-serif;margin:0}
 .motto .acc{font-style:normal;color:var(--acct);letter-spacing:.06em}
-.motto .ms{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--ink);opacity:.85}
+.motto .ms{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink);opacity:.85}
 .motto .mr{margin:6px 0 0;font-size:12px;color:var(--mut)}
 .hlinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.hlink{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;color:var(--ink);background:var(--card);text-decoration:none;font-weight:500;font-size:15px}
+.hlink{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;color:var(--ink);background:var(--card);text-decoration:none;font-weight:500;font-size:14px}
 .hlink svg{flex:none}
 .setl{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.setl .seg button{padding:8px 12px}.setl+.setl{margin-top:14px}
 .sets .panel{margin-bottom:14px}.sets h3{display:flex;align-items:center;gap:8px}.sets h3 svg{width:20px;height:20px}
@@ -191,7 +191,7 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 #gate .gtabs button.on{background:#fff;color:#111;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #gate label{color:#bdbdbd;font-size:12.5px;margin:12px 0 5px}#gate .mut,#gate .gmut{color:#9a9a9a}
 #gate input{background:rgba(255,255,255,.04);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:10px;min-height:44px;padding:10px 13px;font-size:16px}
-.langs{display:flex;flex-wrap:wrap;gap:6px}.langs button{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13.5px;cursor:pointer}.langs button.on{background:var(--acct);border-color:var(--acct);color:#fff;font-weight:700}#gate .langs{justify-content:center;gap:4px;margin:0 0 22px}#gate .langs button{min-height:30px;padding:2px 10px;font-size:12.5px;border-color:rgba(255,255,255,.14);color:#aaa}#gate .langs button.on{background:rgba(255,122,92,.16);border-color:rgba(255,122,92,.5);color:#ff7a5c}.intl{margin-top:16px}.intl h3{margin:0 0 8px}.intl p{line-height:1.75;margin:0 0 10px}.intl .intln{font-size:13.5px;margin:6px 0 0}#gate .pwrap{position:relative}#gate .pwrap input{padding-right:46px}#gate .eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#777;cursor:pointer;border-radius:9px}#gate .eye.on{color:#ff7a5c}#gate .ghint{font-size:12.5px;margin:6px 0 0}#gate .gpriv{font-size:12px;margin:14px 0 0;line-height:1.55;word-break:keep-all}#gate input::placeholder{color:#777}
+.langs{display:flex;flex-wrap:wrap;gap:6px}.langs button{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-size:12.5px;cursor:pointer}.langs button.on{background:var(--acct);border-color:var(--acct);color:#fff;font-weight:700}#gate .langs{justify-content:center;gap:4px;margin:0 0 22px}#gate .langs button{min-height:30px;padding:2px 10px;font-size:12.5px;border-color:rgba(255,255,255,.14);color:#aaa}#gate .langs button.on{background:rgba(255,122,92,.16);border-color:rgba(255,122,92,.5);color:#ff7a5c}.intl{margin-top:16px}.intl h3{margin:0 0 8px}.intl p{line-height:1.75;margin:0 0 10px}.intl .intln{font-size:12.5px;margin:6px 0 0}#gate .pwrap{position:relative}#gate .pwrap input{padding-right:46px}#gate .eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#777;cursor:pointer;border-radius:9px}#gate .eye.on{color:#ff7a5c}#gate .ghint{font-size:12.5px;margin:6px 0 0}#gate .gpriv{font-size:12px;margin:14px 0 0;line-height:1.55;word-break:keep-all}#gate input::placeholder{color:#777}
 #gate input:focus{border-color:#ff7a5c;background:rgba(255,255,255,.1);outline:none}
 #gate .pbtn{background:#ff7a5c;color:#111;width:100%;margin-top:18px;min-height:46px;font-size:15px;font-weight:700;border-radius:11px;border:0}
 #gate .pbtn:disabled{opacity:.5}
@@ -204,19 +204,19 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 #gate .lnk{color:#a8a8a8;background:none;border:0;text-decoration:none;cursor:pointer;font-size:13px;padding:6px 4px}
 #gate .lnk:active{color:#fff}
 @media (prefers-reduced-motion:reduce){#gate .gbox.anim{animation:none}}
-.pvbar{position:sticky;top:0;z-index:45;background:var(--new);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
-.pvbar button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;min-height:32px;cursor:pointer}
+.pvbar{position:sticky;top:0;z-index:45;background:var(--new);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
+.pvbar button{background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;min-height:32px;cursor:pointer}
 #ptr{position:fixed;top:env(safe-area-inset-top);left:50%;z-index:60;width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50px);opacity:0;pointer-events:none;transition:opacity .15s}
 #ptr.ready{color:var(--new)}#ptr.spin svg{animation:ptrs .8s linear infinite}@keyframes ptrs{to{transform:rotate(360deg)}}
 #splash{position:fixed;inset:0;z-index:100;background:#111;color:#fff;transition:opacity .45s ease,visibility .45s}
 @font-face{font-family:'A2z';src:url('fonts/a2z-5Medium.woff2') format('woff2');font-weight:500;font-display:swap}
 #splash .sb{position:absolute;left:34px;right:34px;top:32%}
 #splash .logo{display:block;width:132px;height:auto;margin-left:-21px}
-#splash .name{margin-top:12px;font:700 26px/1 'A2z',Jost,sans-serif;letter-spacing:.04em}
-#splash .org{margin-top:8px;font:400 13px/1.3 "Noto Sans KR",system-ui,sans-serif;opacity:.8}
-#splash .cl{margin-top:44px;display:flex;align-items:center;gap:14px;font:500 17px/1 'A2z',Jost,sans-serif;letter-spacing:.08em;color:#ff7a5c}
+#splash .name{margin-top:12px;font:700 24px/1 'A2z',Jost,sans-serif;letter-spacing:.04em}
+#splash .org{margin-top:8px;font:400 12px/1.3 "Noto Sans KR",system-ui,sans-serif;opacity:.8}
+#splash .cl{margin-top:44px;display:flex;align-items:center;gap:14px;font:500 15.5px/1 'A2z',Jost,sans-serif;letter-spacing:.08em;color:#ff7a5c}
 #splash .cl i{flex:1;height:1px;background:#fff;opacity:.7}
-#splash .vs{position:absolute;left:0;right:0;top:71%;margin:0;text-align:center;font:400 13px/1.7 "Noto Sans KR",system-ui,sans-serif;opacity:.85}
+#splash .vs{position:absolute;left:0;right:0;top:71%;margin:0;text-align:center;font:400 12px/1.7 "Noto Sans KR",system-ui,sans-serif;opacity:.85}
 #splash .vs small{display:block;font-size:11.5px;opacity:.75;margin-top:2px}
 #splash .dot{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#ff7a5c;animation:sp 1.6s ease-in-out infinite}
 #splash .copy{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 40px);text-align:center;color:#fff;opacity:.55;font:400 11px/1.4 "Noto Sans KR",system-ui,sans-serif;letter-spacing:.04em}
@@ -224,8 +224,8 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 #splash.hide{opacity:0;visibility:hidden}
 @keyframes sp{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){#splash .dot{animation:none}#splash{transition:none}}
-.foot a{color:var(--mut);font-size:13px}
-</style>
+.foot a{color:var(--mut);font-size:12px}
+input,textarea,select{font-size:16px}</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="1TFTY를 여는 중"><div class="sb"><img class="logo" src="logo-white.png" alt=""><div class="name">1TFTY</div><div class="org">온세계교회 1청년함대</div><div class="cl"><span>CLOSER</span><i></i></div></div><p class="vs">하나님을 가까이하라<br>그리하면 너희를 가까이하시리라<small>야고보서 4:8</small></p><span class="dot"></span><span class="copy">© 2027 1TFTY</span></div>
@@ -343,7 +343,7 @@ function renderRead(){const realA=isAdmin,realM=member,pv=preview&&realA&&tabOf(
   const b=document.getElementById('pvoff');if(b)b.onclick=()=>{preview=false;lset('preview',false);render()};
   document.body.classList.toggle('pv',pv);
 }
-const adminJoin=()=>'<div class="panel"><p style="margin:0">관리자 계정으로 들어와 있어요.</p><p class="mut" style="margin:6px 0 0;font-size:14px">함대원 화면이 궁금하면 설정 → 관리자 → ‘함대원 화면으로 보기’를 켜 보세요.</p><details style="margin-top:10px"><summary class="mut" style="font-size:14px">나도 함대원으로 체크·나눔하기</summary>'+joinPanel().replace('<div class="panel">','<div style="margin-top:10px">')+'</details></div>';
+const adminJoin=()=>'<div class="panel"><p style="margin:0">관리자 계정으로 들어와 있어요.</p><p class="mut" style="margin:6px 0 0;font-size:13px">함대원 화면이 궁금하면 설정 → 관리자 → ‘함대원 화면으로 보기’를 켜 보세요.</p><details style="margin-top:10px"><summary class="mut" style="font-size:13px">나도 함대원으로 체크·나눔하기</summary>'+joinPanel().replace('<div class="panel">','<div style="margin-top:10px">')+'</details></div>';
 function joinPanel(){
   return '<div class="panel"><h3>함께 묵상하기</h3><p class="mut" style="margin:0">처음이면 이름·입장 코드·개인 비밀번호를 넣어 주세요. 다른 기기에서도 <b>같은 이름과 개인 비밀번호</b>로 들어오면 내 기록이 그대로 이어집니다.</p>'
    +'<label for="jname">이름</label><input type="text" id="jname" data-keep maxlength="20" autocomplete="username" placeholder="예: 김은혜">'
@@ -383,13 +383,13 @@ function renderDevo(){
     side=(user&&user.isAnonymous&&Date.now()-lget('pwNudge',0)>3*864e5?'<div class="panel" style="border-color:var(--acc)"><h3>🔐 개인 비밀번호를 만들어 주세요</h3><p class="mut" style="margin:0">지금은 이 폰에만 기록이 묶여 있어서, 다른 기기나 다시 들어오면 새 사람으로 보여요. 한 번 만들어 두면 어디서든 내 기록이 이어집니다.</p><div class="row"><button class="pbtn" id="pwnudge">지금 만들기</button><button class="gbtn" id="pwnudgex">나중에</button></div></div>':'')
      +'<div class="panel"><h3>'+esc(member.name)+' 님의 묵상</h3><button class="done'+(my?' yes':'')+'" id="done">'+(my?'✓ 오늘 묵상했어요':'오늘 묵상 완료하기')+'</button>'
      +'<label for="note">한 줄 나눔 (선택)</label><textarea id="note" rows="2" maxlength="300" placeholder="오늘 붙든 한 문장">'+esc(my?my.note:'')+'</textarea>'
-     +'<p class="mut" style="margin:6px 0 0;font-size:13px;word-break:keep-all">👀 함대원 모두에게 이름과 함께 보여요. 기도제목은 <a href="#pray" style="white-space:nowrap">기도 탭</a>에서 공개·비공개를 골라 나눠 주세요.</p>'
+     +'<p class="mut" style="margin:6px 0 0;font-size:12px;word-break:keep-all">👀 함대원 모두에게 이름과 함께 보여요. 기도제목은 <a href="#pray" style="white-space:nowrap">기도 탭</a>에서 공개·비공개를 골라 나눠 주세요.</p>'
      +'<div class="row"><button class="pbtn" id="savenote">나눔 저장</button></div><p class="msg" id="smsg"></p></div>'
-     +'<div class="panel"><h3>함께 묵상한 함대원</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
+     +'<div class="panel"><h3>함께 묵상한 함대원</h3><div class="count">'+today.length+'<span class="mut" style="font:400 13px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
      +(today.map(c=>'<li><b>'+esc(c.name)+(user&&c.uid===user.uid?' (나)':'')+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">아직 아무도 체크하지 않았습니다. 첫 번째가 되어 주세요.</li>')+'</ul></div>'+qPanel();
   }else{
     side=isAdmin?adminJoin():joinPanel();
-    if(isAdmin)side+='<div class="panel"><h3>함께 묵상한 함대원</h3><div class="count">'+today.length+'<span class="mut" style="font:400 14px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
+    if(isAdmin)side+='<div class="panel"><h3>함께 묵상한 함대원</h3><div class="count">'+today.length+'<span class="mut" style="font:400 13px \'Noto Sans KR\'"> 명</span></div><ul class="who">'
      +(today.map(c=>'<li><b>'+esc(c.name)+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'')+'</li>').join('')||'<li class="mut">이 요일에는 아직 체크한 함대원이 없습니다.</li>')+'</ul></div>';
   }
   const keep={};['note','qtext'].forEach(id=>{const el=document.getElementById(id);if(el&&(document.activeElement===el||id==='qtext'))keep[id]=[el.value,document.activeElement===el]});
@@ -450,8 +450,8 @@ function renderGive(){
    +'<div class="gacc"><span class="mut">보내는 분 이름</span><b>'+esc(memo)+'</b><span>십+자기이름'+(nm?'':' (예: 십홍길동)')+'</span>'+(nm?'<button class="gbtn" data-gcopy="'+esc(memo)+'">이름 복사</button>':'')+'</div>'
    +(TOSS_URL?'<a class="pbtn gtoss" id="gtoss" href="'+esc(/Android/i.test(navigator.userAgent)?TOSS_URL.replace('supertoss://','intent://')+'#Intent;scheme=supertoss;package=viva.republica.toss;end':TOSS_URL)+'">토스로 보내기</a>':'')
    +'<p class="msg" role="status">'+esc(giveMsg)+'</p>'
-   +'<details class="gmore"><summary>다른 헌금 드리기</summary><p class="mut" style="margin:8px 0 6px;font-size:14px">계좌번호는 같습니다. 보내는 분 이름만 아래처럼 적어 주세요.</p><dl>'+[['감사헌금','감'],['건축헌금','건'],['구제헌금','구'],['선교헌금','선'],['장학헌금','장']].map(([a,k])=>'<dt>'+a+'</dt><dd><b>'+esc(k+(nm||' 자기이름'))+'</b>'+(nm?'<button class="gbtn gsm" data-gcopy="'+esc(k+nm)+'">복사</button>':'')+'</dd>').join('')+'</dl></details>'
-   +'<p class="mut" style="margin:14px 0 0;font-size:13px">🔒 앱은 헌금 기록을 남기지 않습니다.</p>'
+   +'<details class="gmore"><summary>다른 헌금 드리기</summary><p class="mut" style="margin:8px 0 6px;font-size:13px">계좌번호는 같습니다. 보내는 분 이름만 아래처럼 적어 주세요.</p><dl>'+[['감사헌금','감'],['건축헌금','건'],['구제헌금','구'],['선교헌금','선'],['장학헌금','장']].map(([a,k])=>'<dt>'+a+'</dt><dd><b>'+esc(k+(nm||' 자기이름'))+'</b>'+(nm?'<button class="gbtn gsm" data-gcopy="'+esc(k+nm)+'">복사</button>':'')+'</dd>').join('')+'</dl></details>'
+   +'<p class="mut" style="margin:14px 0 0;font-size:12px">🔒 앱은 헌금 기록을 남기지 않습니다.</p>'
    +'</div>';
   app.innerHTML=head+'<div class="wrap one">'+html+'</div>'+foot();
   bindRead();
@@ -803,7 +803,7 @@ function renderAdmin0(){
      +'<div class="panel"><h3>경건 점검표 항목</h3><p class="mut" style="margin:0">함대원 점검표에 보이는 항목입니다(최대 8개). 요일을 눌러 그 항목이 보일 날을 정합니다. 이름을 비우고 저장하면 그 항목이 빠집니다. 함대원 개인의 체크 기록은 목사님께도 보이지 않습니다.</p>'
      +(hEdit||hItemsAll()).map(it=>'<div class="dayed" style="padding:12px"><input type="text" data-keep id="hl_'+esc(it.id)+'" value="'+esc(it.label)+'" maxlength="20" placeholder="항목 이름">'
        +'<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px">'+DN7.map((n,i)=>{const on=onDay(it,i);return '<button class="'+(on?'pbtn':'gbtn')+'" style="padding:6px 0;min-height:40px" data-hday="'+esc(it.id)+'" data-i="'+i+'" aria-pressed="'+on+'">'+n+'</button>'}).join('')+'</div>'
-       +(isDevo(it)?'<p class="mut" style="margin:6px 0 0">묵상 탭의 ‘묵상 완료’와 자동으로 연결됩니다.</p>':'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0 0;font-size:14px"><input type="checkbox" data-hrj="'+esc(it.id)+'"'+(it.rj?' checked':'')+' style="width:18px;height:18px"> 리딩지저스를 연 뒤에만 보이기</label>')+'</div>').join('')
+       +(isDevo(it)?'<p class="mut" style="margin:6px 0 0">묵상 탭의 ‘묵상 완료’와 자동으로 연결됩니다.</p>':'<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:8px 0 0;font-size:13px"><input type="checkbox" data-hrj="'+esc(it.id)+'"'+(it.rj?' checked':'')+' style="width:18px;height:18px"> 리딩지저스를 연 뒤에만 보이기</label>')+'</div>').join('')
      +'<div class="row"><button class="gbtn" id="hadd"'+((hEdit||hItemsAll()).length>=8?' disabled':'')+'>＋ 항목 추가</button>'+((hEdit||hItemsAll()).some(x=>x.rj)?'':'<button class="gbtn" id="haddrj"'+((hEdit||hItemsAll()).length>=8?' disabled':'')+'>＋ 리딩지저스 항목</button>')+'</div>'
      +'<label for="hsat">토요일 안내 문구</label><textarea id="hsat" data-keep rows="3" maxlength="300">'+esc(satNote||DEF_SAT)+'</textarea>'
      +'<div class="row"><button class="pbtn" id="hitems">점검표 저장</button></div></div>'
@@ -896,7 +896,7 @@ const TFAIL={nouser:'계정을 찾지 못했어요',nopw:'아직 개인 비밀�
 function taskLine(m){
   return tasks.filter(t=>t.uid===m.id).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,2).map(t=>{
     const what=t.type==='reset'?'비밀번호 새로 만들기':'이름 바꾸기 → '+esc(t.newName||'');
-    const st=t.status==='pending'?'⏳ 처리 중…':t.status==='done'?(t.type==='reset'?'✅ 새 비밀번호 <b style="font-size:17px;letter-spacing:.08em">'+esc(t.pin||'')+'</b>':'✅ 바꿨어요'):'⚠️ '+esc(TFAIL[t.reason]||'처리하지 못했어요');
+    const st=t.status==='pending'?'⏳ 처리 중…':t.status==='done'?(t.type==='reset'?'✅ 새 비밀번호 <b style="font-size:15.5px;letter-spacing:.08em">'+esc(t.pin||'')+'</b>':'✅ 바꿨어요'):'⚠️ '+esc(TFAIL[t.reason]||'처리하지 못했어요');
     return '<span class="mut" style="display:block;margin-top:4px">'+what+' · '+st+(t.status!=='pending'?' <button class="gbtn" data-tdel="'+esc(t.id)+'" style="min-height:32px;padding:4px 10px">확인</button>':'')+'</span>'}).join('');
 }
 function pwHelpPanel(){
@@ -906,7 +906,7 @@ function pwHelpPanel(){
   return '<section class="panel" id="pwhelp"><h3>🔑 비밀번호 찾기 요청 '+pwReq.length+'건</h3><p class="mut" style="margin:0 0 6px">본인이 맞는지 확인한 뒤 ‘새 비밀번호’를 누르세요. 5분 안에 숫자 6자리가 나오면 그 번호를 본인에게 알려 주세요. 끝나면 ‘요청 지우기’를 눌러 주세요.</p>'
    +pwReq.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(r=>{
      const ms=allM.filter(m=>nk(m.name)===nk(r.name));
-     return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(r.name||'')+'</b> <span class="mut" style="font-size:13px">'+tm(r.at||0)+'</span>'
+     return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(r.name||'')+'</b> <span class="mut" style="font-size:12px">'+tm(r.at||0)+'</span>'
       +(r.note?'<p class="mut" style="margin:2px 0 0">“'+esc(r.note)+'”</p>':'')
       +(ms.length?ms.map(m=>'<div style="margin-top:6px">'+(ms.length>1?'<span class="mut">'+esc(m.name)+' · 가입 '+esc(m.joinedAt?new Date(m.joinedAt).toLocaleDateString('ko-KR'):'')+'</span> ':'')
           +'<button class="gbtn" data-mreset="'+esc(m.id)+'" style="min-height:34px;padding:4px 12px">새 비밀번호</button>'+taskLine(m)+'</div>').join('')
@@ -929,7 +929,7 @@ function shares(){
   const names=[...new Set(checks.map(c=>c.uid))].length;
   return '<div class="panel"><h3>이번 주 묵상 현황 · '+md(new Date(w.id+'T12:00:00'))+' 주일</h3><p class="mut" style="margin:0">한 번이라도 체크한 함대원 '+names+'명</p>'
    +DN.map((n,i)=>{const list=checks.filter(c=>c.day===i+1).sort((a,b)=>(a.at||0)-(b.at||0));
-     return '<div class="dayed"><h3>'+n+'요일 · '+md(addDays(w.id,i+1))+' <span class="mut" style="font:400 14px \'Noto Sans KR\'">'+list.length+'명</span></h3>'
+     return '<div class="dayed"><h3>'+n+'요일 · '+md(addDays(w.id,i+1))+' <span class="mut" style="font:400 13px \'Noto Sans KR\'">'+list.length+'명</span></h3>'
       +(list.length?'<ul class="who">'+list.map(c=>'<li><b>'+esc(c.name)+'</b>'+(c.note?'<q>'+esc(c.note)+'</q>':'<span class="mut">체크만 함</span>')+'</li>').join('')+'</ul>':'<p class="mut" style="margin:8px 0 0">아직 없습니다.</p>')+'</div>'}).join('')
    +'<p class="mut">다른 주를 보려면 묵상 화면에서 주를 바꾼 뒤 다시 관리로 오세요.</p></div>';
 }
@@ -1043,7 +1043,7 @@ function hnPanel(){
   const list=hnList.filter(c=>c.note&&c.note.trim()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3);
   return '<section class="hnotes"><div class="hh"><h3>함께 나눈 묵상</h3><a href="#devo">전체</a></div><ul>'
    +(list.length?list.map(c=>'<li><span class="ht">'+tl+'</span><p class="hn">'+esc(c.note)+'</p><span class="hw mut"><b>'+esc(c.name)+'</b>'+ago(c.at)+'</span></li>').join('')
-     :'<li><p class="hn mut" style="font-size:14.5px">아직 나눔이 없어요. <a href="#devo" style="color:var(--acc)">오늘 묵상</a>하고 붙든 한 문장을 먼저 남겨 주세요.</p></li>')
+     :'<li><p class="hn mut" style="font-size:13.5px">아직 나눔이 없어요. <a href="#devo" style="color:var(--acc)">오늘 묵상</a>하고 붙든 한 문장을 먼저 남겨 주세요.</p></li>')
    +'</ul></section>';
 }
 function renderHome(){
@@ -1053,10 +1053,10 @@ function renderHome(){
   let html=c.motto?'<div class="motto">'+(c.mottoYear?'<span class="my">'+esc(c.mottoYear)+'</span>':'')+mottoHtml(c.motto)+(c.mottoRef?'<p class="mr">'+esc(c.mottoRef)+'</p>':'')+'</div>':'';
   const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,dd=w&&ti>=0&&w.days?w.days[ti]:null;
   const rjt=rjOff===0?rjDocs.filter(x=>x.date===iso(new Date())&&rjShown().includes(x.t)):[];
-  const card=(href,k,label,title,sub)=>'<a class="hcard" href="'+href+'"><span class="hic">'+ico(k)+'</span><span><span class="mut" style="display:block;font-size:13px">'+label+'</span><b>'+title+'</b>'+(sub?'<span class="mut" style="display:block;font-size:13px">'+sub+'</span>':'')+'</span></a>';
+  const card=(href,k,label,title,sub)=>'<a class="hcard" href="'+href+'"><span class="hic">'+ico(k)+'</span><span><span class="mut" style="display:block;font-size:12px">'+label+'</span><b>'+title+'</b>'+(sub?'<span class="mut" style="display:block;font-size:12px">'+sub+'</span>':'')+'</span></a>';
   const wd=iso(new Date());
   html+='<div class="hcards">'
-   +(wd>='2026-12-31'&&wd<='2027-01-03'?'<a class="hcard" href="https://www.1tfty.com/word/" target="_blank" rel="noopener" style="border-color:var(--acc)"><span class="hic" style="font-size:22px">🎁</span><span><span class="mut" style="display:block;font-size:13px">신년 이벤트 · 1월 3일까지</span><b>2027 나의 말씀 뽑기</b><span class="mut" style="display:block;font-size:13px">올해 붙들 말씀 한 구절을 뽑아 보세요</span></span></a>':'')
+   +(wd>='2026-12-31'&&wd<='2027-01-03'?'<a class="hcard" href="https://www.1tfty.com/word/" target="_blank" rel="noopener" style="border-color:var(--acc)"><span class="hic" style="font-size:20px">🎁</span><span><span class="mut" style="display:block;font-size:12px">신년 이벤트 · 1월 3일까지</span><b>2027 나의 말씀 뽑기</b><span class="mut" style="display:block;font-size:12px">올해 붙들 말씀 한 구절을 뽑아 보세요</span></span></a>':'')
    +card('#devo','devo','오늘의 묵상',dd&&dd.title?esc(dd.title):w?esc(w.title):'이번 주 묵상',dd&&dd.ref?esc(dd.ref):w?esc(w.passage||''):'')
    +(!rjOpen()&&!isAdmin?'':card('#rj','rj','오늘의 리딩지저스',rjt.length?esc(rjt[0].items&&rjt[0].items[0]&&(rjt[0].items[0].title||rjt[0].items[0].range)||'오늘 읽을 말씀'):'통독 자료 보기',rjt.length&&rjt[0].items&&rjt[0].items[0]&&rjt[0].items[0].range&&rjt[0].items[0].title?esc(rjt[0].items[0].range):''))
    +card('#pray','pray','기도제목',newPrayers()?'새 기도제목 '+newPrayers()+'개':'함께 기도해요','')
@@ -1174,7 +1174,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01x';
+const APP_VER='2027.01.01y';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1212,20 +1212,20 @@ function renderGate(){
     +f('gpw','비밀번호','password',pw+' autocomplete="current-password"')
     +(gateNeedCode?f('gcode','입장 코드','password','autocomplete="off" placeholder="목사님께 받은 코드"'):'')
     +'<button class="pbtn" id="gin"'+dis+'>들어가기</button><p class="msg" role="status">'+esc(joinMsg)+'</p>'
-    +(fgOpen?'<div class="fgbox"><b style="font-size:15px">🔑 비밀번호 찾기</b><p class="gmut" style="font-size:13px;margin:4px 0 0">이름을 남기면 목사님께 요청이 가요. 본인 확인 후 새 비밀번호(숫자 6자리)를 카톡이나 직접 알려 드립니다.</p>'
+    +(fgOpen?'<div class="fgbox"><b style="font-size:14px">🔑 비밀번호 찾기</b><p class="gmut" style="font-size:12px;margin:4px 0 0">이름을 남기면 목사님께 요청이 가요. 본인 확인 후 새 비밀번호(숫자 6자리)를 카톡이나 직접 알려 드립니다.</p>'
       +f('fgname','이름 (가입할 때 쓴 이름)','text','maxlength="20" placeholder="예: 김은혜"')
       +f('fgnote','남길 말 <span class="gmut">(선택)</span>','text','maxlength="80" placeholder="예: 카톡으로 알려 주세요"')
       +'<div class="row"><button class="pbtn" id="fgsend"'+dis+'>목사님께 요청 보내기</button><button class="lnk" id="fgclose">닫기</button></div><p class="msg" role="status">'+esc(fgMsg)+'</p></div>'
      :'')
     +'<div class="glinks">'+(fgOpen?'':'<button class="lnk" id="fgopen">비밀번호를 잊었어요</button><i></i>')+'<button class="lnk" id="glogin2"'+dis+'>구글로 연결했어요</button></div>';
-  else h+='<p class="gmut" style="font-size:13px;margin:0 0 -4px;text-align:center">한 번만 가입하면 어느 기기에서든 이름과 비밀번호로 들어와요.</p>'
+  else h+='<p class="gmut" style="font-size:12px;margin:0 0 -4px;text-align:center">한 번만 가입하면 어느 기기에서든 이름과 비밀번호로 들어와요.</p>'
     +f('gname','이름 <span class="gmut">(실명)</span>','text','maxlength="20" autocomplete="username" placeholder="예: 김은혜"')
     +f('gcode','입장 코드','password','autocomplete="off" placeholder="목사님께 받은 코드"')
     +'<p class="gmut ghint">입장 코드는 예배 후 목사님이나 리더에게 물어보세요.</p>'
     +f('gpw','비밀번호 <span class="gmut">(숫자 6자리 이상)</span>','password',pw+' autocomplete="new-password" placeholder="나만 아는 번호 (은행 비밀번호는 쓰지 마세요)"')
     +f('gpw2','비밀번호 확인','password',pw+' autocomplete="new-password"')
     +'<button class="pbtn" id="gup"'+dis+'>가입하고 들어가기</button><p class="msg" role="status">'+esc(joinMsg)+'</p>'
-    +'<p class="gmut" style="font-size:13px;margin:8px 0 0">같은 이름의 함대원이 이미 있다면 이름 뒤에 구분 글자를 붙여 주세요. (예: 김은혜B)</p>'
+    +'<p class="gmut" style="font-size:12px;margin:8px 0 0">같은 이름의 함대원이 이미 있다면 이름 뒤에 구분 글자를 붙여 주세요. (예: 김은혜B)</p>'
     +'<p class="gmut gpriv">🔒 이름과 묵상·기도 기록은 1청년함대 안에서만 쓰여요. 기록을 지우고 싶으면 목사님께 말씀해 주세요.</p>';
   app.innerHTML=h+'<div class="gfoot"><a href="#admin">관리자</a></div></div></div>';window._gAnim=1;
   const $=id=>document.getElementById(id);
@@ -1299,13 +1299,13 @@ function renderSettings(){
   const ic=lget('icon','dark'),ilink=location.origin+location.pathname+'?icon='+ic+'&install=1';
   h+='<div class="panel"><h3>'+ico('sun')+'앱 아이콘</h3>'
    +'<div class="icopick">'+[['dark','검정 바탕','icon-192.png'],['light','흰 바탕','icon-l-192.png']].map(([v,l,src])=>'<button data-ic="'+v+'" class="'+(ic===v?'on':'')+'" aria-pressed="'+(ic===v)+'"><img src="'+src+'" alt="">'+l+'</button>').join('')+'</div>'
-   +'<p class="mut" style="margin:12px 0 0;font-size:14px">홈 화면 아이콘은 <b>추가할 때</b> 정해져요. 이미 추가했다면 홈 화면에서 아이콘을 길게 눌러 지운 뒤, 아래 주소를 '+(/iPhone|iPad/.test(navigator.userAgent)?'사파리':'크롬')+'에서 열어 다시 추가해 주세요.</p>'
+   +'<p class="mut" style="margin:12px 0 0;font-size:13px">홈 화면 아이콘은 <b>추가할 때</b> 정해져요. 이미 추가했다면 홈 화면에서 아이콘을 길게 눌러 지운 뒤, 아래 주소를 '+(/iPhone|iPad/.test(navigator.userAgent)?'사파리':'크롬')+'에서 열어 다시 추가해 주세요.</p>'
    +'<div class="row"><button class="gbtn" id="sicopy">주소 복사하기</button>'+(window.TFTYInstall&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone?'<button class="gbtn" id="sicinst">지금 홈 화면에 추가</button>':'')+'</div>'
-   +'<p class="mut" style="margin:8px 0 0;font-size:13px;word-break:break-all">'+esc(ilink)+'</p></div>';
+   +'<p class="mut" style="margin:8px 0 0;font-size:12px;word-break:break-all">'+esc(ilink)+'</p></div>';
   if(member||isAdmin)h+='<div class="panel">'+(member?'<p style="margin:0 0 12px"><b>'+esc(member.name)+'</b> 님으로 들어와 있어요.</p>':'')+fl(acctPanel())
-   +'<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">'+(prov.length?'<button class="gbtn" id="slogout">로그아웃</button>':'<p class="mut" style="margin:0;font-size:14px">비밀번호를 만든 뒤에 로그아웃할 수 있어요. 지금 로그아웃하면 이 기록으로 다시 들어올 수 없어요.</p>')+'</div></div>';
-  if(isAdmin)h+='<div class="panel"><h3>'+ico('user')+'관리자</h3><div class="setl"><span>함대원 화면으로 보기</span>'+seg('pv',preview?'1':'0',[['0','끄기'],['1','켜기']])+'</div><p class="mut" style="margin:8px 0 0;font-size:14px">켜면 홈과 각 탭이 일반 함대원에게 보이는 모습으로 나와요(잠긴 요일, 숨긴 리딩지저스 등). 미리보기 중에는 글을 저장하지 마세요.</p></div>';
-  h+='<div class="panel"><h3>'+ico('info')+'앱 정보</h3><p class="mut" style="margin:0">1TFTY · 버전 '+APP_VER+'</p><p class="mut" style="margin:6px 0 0;font-size:14px">새 기능이 안 보이면 아래 버튼을 눌러 주세요.</p>'
+   +'<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">'+(prov.length?'<button class="gbtn" id="slogout">로그아웃</button>':'<p class="mut" style="margin:0;font-size:13px">비밀번호를 만든 뒤에 로그아웃할 수 있어요. 지금 로그아웃하면 이 기록으로 다시 들어올 수 없어요.</p>')+'</div></div>';
+  if(isAdmin)h+='<div class="panel"><h3>'+ico('user')+'관리자</h3><div class="setl"><span>함대원 화면으로 보기</span>'+seg('pv',preview?'1':'0',[['0','끄기'],['1','켜기']])+'</div><p class="mut" style="margin:8px 0 0;font-size:13px">켜면 홈과 각 탭이 일반 함대원에게 보이는 모습으로 나와요(잠긴 요일, 숨긴 리딩지저스 등). 미리보기 중에는 글을 저장하지 마세요.</p></div>';
+  h+='<div class="panel"><h3>'+ico('info')+'앱 정보</h3><p class="mut" style="margin:0">1TFTY · 버전 '+APP_VER+'</p><p class="mut" style="margin:6px 0 0;font-size:13px">새 기능이 안 보이면 아래 버튼을 눌러 주세요.</p>'
    +'<div class="row"><button class="gbtn" id="sreload">최신 버전으로 새로고침</button>'+(window.TFTYInstall?'<button class="gbtn" id="sinst">홈 화면에 추가하는 법</button>':'')+'</div></div></div>';
   app.innerHTML=head+'<div class="wrap one">'+h+'</div>'+foot();
   bindRead();
@@ -1355,8 +1355,8 @@ function renderRj(){
   const head=tabHead('리딩지저스','매일 함께 읽는 성경 통독');
   let html='';
   if(!member&&!isAdmin){app.innerHTML=head+'<div class="wrap one">'+joinPanel()+'</div>'+foot();return bindRead()}
-  if(!rjOpen()&&(!isAdmin||rjPeek)){app.innerHTML=head+'<div class="wrap one"><article class="page empty" id="rjlock"><div style="font-size:44px;line-height:1;margin-bottom:10px">🔒</div><h2>3월에 시작해요</h2><p class="mut">리딩지저스는 3월에 함께 시작합니다.<br>조금만 기다려 주세요!</p>'+(isAdmin?'<p><button class="gbtn" data-rjpeek="0">← 목사님 화면으로 돌아가기</button></p>':'')+'</article></div>'+foot();return bindRead()}
-  if(!rjOpen())html+='<p class="mut" style="margin:0 0 12px;font-size:14px">🔒 지금 함대원에게는 잠긴 화면으로 보여요. 관리 화면에서 ‘함대원에게 열기’를 켜면 열립니다. <button class="gbtn" style="padding:4px 10px;font-size:13px" data-rjpeek="1">함대원 화면 미리보기</button></p>';
+  if(!rjOpen()&&(!isAdmin||rjPeek)){app.innerHTML=head+'<div class="wrap one"><article class="page empty" id="rjlock"><div style="font-size:40.5px;line-height:1;margin-bottom:10px">🔒</div><h2>3월에 시작해요</h2><p class="mut">리딩지저스는 3월에 함께 시작합니다.<br>조금만 기다려 주세요!</p>'+(isAdmin?'<p><button class="gbtn" data-rjpeek="0">← 목사님 화면으로 돌아가기</button></p>':'')+'</article></div>'+foot();return bindRead()}
+  if(!rjOpen())html+='<p class="mut" style="margin:0 0 12px;font-size:13px">🔒 지금 함대원에게는 잠긴 화면으로 보여요. 관리 화면에서 ‘함대원에게 열기’를 켜면 열립니다. <button class="gbtn" style="padding:4px 10px;font-size:12px" data-rjpeek="1">함대원 화면 미리보기</button></p>';
   const ts=rjShown();if(!ts.includes(rjT))rjT=ts[0]||'nt';
   if(rjT==='ot')return renderOt(head,ts,html);
   const mon=monday(rjOff),today=iso(new Date()),dates=RJD.map((_,i)=>iso(addDays(mon,i)));
@@ -1394,7 +1394,7 @@ function doneBox(key){
   if(rjDone===undefined)return '<div class="panel rjdone"><p class="mut" style="margin:0">불러오는 중…</p></div>';
   const on=!!rjDone[key],n=Object.keys(rjDone).length;
   return '<div class="panel rjdone'+(on?' on':'')+'"><button class="'+(on?'gbtn':'pbtn')+' rjdbtn" data-rjdone="'+esc(key)+'" aria-pressed="'+on+'">'+(on?'✓ 읽었어요':'오늘 분량 읽었어요')+'</button>'
-   +'<p class="mut" style="margin:8px 0 0;font-size:14px">'+(on?'잘하셨어요! 잘못 눌렀다면 한 번 더 누르면 취소됩니다.':'다 읽었으면 눌러 주세요. 지난 날짜도 나중에 채울 수 있어요.')+' 지금까지 <b>'+n+'일</b> 읽었어요.</p>'
+   +'<p class="mut" style="margin:8px 0 0;font-size:13px">'+(on?'잘하셨어요! 잘못 눌렀다면 한 번 더 누르면 취소됩니다.':'다 읽었으면 눌러 주세요. 지난 날짜도 나중에 채울 수 있어요.')+' 지금까지 <b>'+n+'일</b> 읽었어요.</p>'
    +(rjDoneMsg?'<p class="msg">'+esc(rjDoneMsg)+'</p>':'')+'</div>';
 }
 function bindDone(){
@@ -1416,13 +1416,13 @@ function noteBox(key){
   noteWatch(key);
   const m=noteMine,pubs=notePub;
   let h='<div class="panel note"><h3>'+ico('pen')+'묵상노트</h3>';
-  if(!member)h+='<p class="mut" style="margin:0;font-size:14px">함대원으로 들어오면 묵상노트를 쓸 수 있어요.</p>';
+  if(!member)h+='<p class="mut" style="margin:0;font-size:13px">함대원으로 들어오면 묵상노트를 쓸 수 있어요.</p>';
   else if(m===undefined)h+='<p class="mut" style="margin:0">불러오는 중…</p>';
   else h+='<textarea id="nt_text_'+key+'" data-keep rows="4" maxlength="2000" placeholder="오늘 붙든 말씀, 깨달은 것, 기도…">'+esc(m?m.text:'')+'</textarea>'
     +'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="nt_pub_'+key+'" data-keep'+(m&&m.public?' checked':'')+' style="width:20px;height:20px"> 함대원에게도 보이기</label>'
-    +'<p class="mut" style="margin:2px 0 0;font-size:13px">체크하지 않으면 나만 볼 수 있어요. 목사님도 볼 수 없습니다.</p>'
+    +'<p class="mut" style="margin:2px 0 0;font-size:12px">체크하지 않으면 나만 볼 수 있어요. 목사님도 볼 수 없습니다.</p>'
     +'<div class="row"><button class="pbtn" id="nt_save">저장</button>'+(m?'<button class="gbtn" id="nt_del">지우기</button>':'')+'</div><p class="msg">'+esc(noteMsg)+'</p>';
-  if(pubs.length)h+='<h4 style="margin:18px 0 6px;font-size:15px">함께 나눈 묵상 <span class="mut">'+pubs.length+'</span></h4><ul class="who">'+pubs.map(n=>'<li><b>'+esc(n.name)+(user&&n.uid===user.uid?' (나)':'')+'</b><q>'+esc(n.text)+'</q>'+(isAdmin&&user&&n.uid!==user.uid?'<div class="row" style="margin-top:4px"><button class="gbtn" data-ntdel="'+esc(n.id)+'" style="min-height:32px;padding:2px 10px;font-size:13px">이 글 내리기</button></div>':'')+'</li>').join('')+'</ul>';
+  if(pubs.length)h+='<h4 style="margin:18px 0 6px;font-size:14px">함께 나눈 묵상 <span class="mut">'+pubs.length+'</span></h4><ul class="who">'+pubs.map(n=>'<li><b>'+esc(n.name)+(user&&n.uid===user.uid?' (나)':'')+'</b><q>'+esc(n.text)+'</q>'+(isAdmin&&user&&n.uid!==user.uid?'<div class="row" style="margin-top:4px"><button class="gbtn" data-ntdel="'+esc(n.id)+'" style="min-height:32px;padding:2px 10px;font-size:12px">이 글 내리기</button></div>':'')+'</li>').join('')+'</ul>';
   return h+'</div>';
 }
 function bindNote(){
@@ -1529,7 +1529,7 @@ function rjAdminPanel(){
   const s=(rjCfg&&rjCfg.show)||{nt:true,ot:false},e=rjEdit;
   let h='<div class="panel"><details id="rjmgr"'+(e||rjMsg?' open':'')+'><summary>📖 리딩지저스 자료</summary>'
    +'<p class="mut" style="margin:0">날짜를 고르고 그날의 자료(개관·통독 설명·소그룹 나눔지·유튜브·사진)를 넣습니다. 함대원에게는 그날이 되면 열립니다. 여러 날을 한꺼번에 넣으려면 아래 JSON을 쓰세요. 사진이나 PDF를 Claude에게 주시면 JSON으로 만들어 드릴 수 있습니다.</p>'
-   +'<div class="row"><label style="display:flex;gap:6px;align-items:center;font-weight:700;margin:0"><input type="checkbox" id="rj_open"'+(rjOpen()?' checked':'')+' style="width:20px;height:20px"> 함대원에게 열기</label><span class="mut" style="font-size:14px">(끄면 ‘리딩지저스가 시작되면 화면이 보입니다’만 보여요)</span></div>'
+   +'<div class="row"><label style="display:flex;gap:6px;align-items:center;font-weight:700;margin:0"><input type="checkbox" id="rj_open"'+(rjOpen()?' checked':'')+' style="width:20px;height:20px"> 함대원에게 열기</label><span class="mut" style="font-size:13px">(끄면 ‘리딩지저스가 시작되면 화면이 보입니다’만 보여요)</span></div>'
    +'<div class="row">'+['nt','ot'].map(t=>'<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" data-rjshow="'+t+'"'+(s[t]?' checked':'')+' style="width:20px;height:20px"> '+rjName[t]+' 탭 보이기</label>').join('')+'</div>'
    +'<div class="row"><input type="date" id="rj_date" value="'+esc(e?e.date:iso(new Date()))+'" style="flex:1"><select id="rj_t" class="gbtn">'+['nt','ot'].map(t=>'<option value="'+t+'"'+((e?e.t:'nt')===t?' selected':'')+'>'+rjName[t]+'</option>').join('')+'</select><button class="gbtn" id="rj_load">이 날 열기</button></div>';
   if(e){
@@ -1546,9 +1546,9 @@ function rjAdminPanel(){
      +'<div class="row"><button class="pbtn" id="rj_save">이 날 저장</button><button class="gbtn" id="rj_close">닫기</button><button class="gbtn" id="rj_clear">이 날 비우기</button></div>';
   }
   h+='<p class="msg">'+esc(rjMsg)+'</p>'
-   +'<div class="row"><button class="gbtn" id="rj_repo">Claude가 준비한 자료 가져오기</button></div><p class="mut" style="margin:4px 0 0;font-size:14px">Claude가 정리해 둔 리딩지저스 자료를 한 번에 넣습니다. 이미 넣은 자료는 같은 칸만 새것으로 바뀝니다.</p>'
+   +'<div class="row"><button class="gbtn" id="rj_repo">Claude가 준비한 자료 가져오기</button></div><p class="mut" style="margin:4px 0 0;font-size:13px">Claude가 정리해 둔 리딩지저스 자료를 한 번에 넣습니다. 이미 넣은 자료는 같은 칸만 새것으로 바뀝니다.</p>'
    +'<details id="rjjson" style="margin-top:10px"><summary>여러 날 한꺼번에 넣기 (JSON)</summary><p class="mut" style="margin:0">같은 날짜에 이미 있는 자료는 덮어씁니다. 사진은 JSON으로는 넣을 수 없어서, 위에서 날짜별로 따로 넣어 주세요(기존 사진은 그대로 둡니다).</p>'
-   +'<p class="mut" style="margin:6px 0 0;font-size:14px">구약(책·주차)은 {"book":"창세기","wk":1,"items":[…]} 형식입니다. 같은 주차에 넣으면 같은 칸(개관·N일차·나눔지)만 바뀌고 나머지는 그대로 둡니다.</p><textarea id="rj_json" rows="4" placeholder=\'[{"date":"2027-01-04","t":"nt","items":[{"k":"개관","title":"…","range":"…","body":"…","video":"…"}]}]\'></textarea><div class="row"><button class="gbtn" id="rj_jload">넣기</button></div></details>'
+   +'<p class="mut" style="margin:6px 0 0;font-size:13px">구약(책·주차)은 {"book":"창세기","wk":1,"items":[…]} 형식입니다. 같은 주차에 넣으면 같은 칸(개관·N일차·나눔지)만 바뀌고 나머지는 그대로 둡니다.</p><textarea id="rj_json" rows="4" placeholder=\'[{"date":"2027-01-04","t":"nt","items":[{"k":"개관","title":"…","range":"…","body":"…","video":"…"}]}]\'></textarea><div class="row"><button class="gbtn" id="rj_jload">넣기</button></div></details>'
    +'</details></div>';
   return h;
 }
@@ -1659,12 +1659,12 @@ function repForm(c){
   return '<div class="panel rep"><h3>'+esc(c.name)+' 목장보고서</h3><p class="mut" style="margin:0">목자 '+esc(member.name)+' · '+md(addDays(w,0))+' 주일 모임</p><p style="margin:6px 0 0">'+st+'</p>'
    +'<h4>출석</h4>'+(mem.length?mem.map(m=>'<div class="att"><span>'+esc(m.n)+'</span><span class="seg"><button data-att="'+c.id+'|'+esc(m.k)+'|1" class="'+(d.att[m.k]===true?'on':'')+'" aria-pressed="'+(d.att[m.k]===true)+'">출석</button><button data-att="'+c.id+'|'+esc(m.k)+'|0" class="'+(d.att[m.k]===false?'on off':'')+'" aria-pressed="'+(d.att[m.k]===false)+'">결석</button></span></div>').join(''):'<p class="mut">목원 명단이 비어 있어요. 목사님께 말씀드려 주세요.</p>')
    +'<h4>1. 은혜나눔</h4><textarea id="'+id('g')+'" data-rp="'+c.id+'|grace" data-keep rows="4" maxlength="3000" placeholder="이번 모임에서 함께 나눈 은혜">'+esc(d.grace)+'</textarea>'
-   +'<h4>2. 기도제목 <span class="mut" style="font-weight:400;font-size:13px">목원마다</span></h4>'+mem.map(m=>'<label for="'+id('p_'+m.k)+'">'+esc(m.n)+(d.att[m.k]===false?' <span class="mut" style="font-weight:400">(결석)</span>':'')+'</label><textarea id="'+id('p_'+m.k)+'" data-rp="'+c.id+'|prayers|'+esc(m.k)+'" data-keep rows="2" maxlength="500">'+esc(d.prayers[m.k]||'')+'</textarea>').join('')
+   +'<h4>2. 기도제목 <span class="mut" style="font-weight:400;font-size:12px">목원마다</span></h4>'+mem.map(m=>'<label for="'+id('p_'+m.k)+'">'+esc(m.n)+(d.att[m.k]===false?' <span class="mut" style="font-weight:400">(결석)</span>':'')+'</label><textarea id="'+id('p_'+m.k)+'" data-rp="'+c.id+'|prayers|'+esc(m.k)+'" data-keep rows="2" maxlength="500">'+esc(d.prayers[m.k]||'')+'</textarea>').join('')
    +'<h4>3. 결석사유</h4>'+(absent.length?absent.map(m=>'<label for="'+id('a_'+m.k)+'">'+esc(m.n)+'</label><input type="text" id="'+id('a_'+m.k)+'" data-rp="'+c.id+'|absent|'+esc(m.k)+'" data-keep maxlength="300" value="'+esc(d.absent[m.k]||'')+'" placeholder="예: 아르바이트, 가족 행사">').join(''):'<p class="mut" style="margin:0">위에서 ‘결석’을 누른 목원이 여기 나타납니다.</p>')
    +'<h4>4. 특이사항</h4><textarea id="'+id('n')+'" data-rp="'+c.id+'|notes" data-keep rows="3" maxlength="2000" placeholder="예: 병원 입원, 사고, 수술, 질병, 심방이 필요한 일">'+esc(d.notes)+'</textarea>'
    +'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-rpu="'+c.id+'"'+(d.urgent?' checked':'')+' style="width:20px;height:20px"> 🚨 긴급 — 목사님께 바로 알림 보내기</label>'
    +'<div class="row"><button class="pbtn" data-rsub="'+c.id+'">'+(sub?'수정 내용 저장':'제출하기')+'</button>'+(sub?'':'<button class="gbtn" data-rsave="'+c.id+'">임시저장</button>')+'</div>'
-   +'<p class="msg">'+esc(repMsg[c.id]||'')+'</p><p class="mut" style="margin:0;font-size:13px">🔒 목사님과 양육국장만 볼 수 있어요. 쓰는 동안 자동으로 저장되고, 제출한 뒤에도 고칠 수 있어요.</p></div>';
+   +'<p class="msg">'+esc(repMsg[c.id]||'')+'</p><p class="mut" style="margin:0;font-size:12px">🔒 목사님과 양육국장만 볼 수 있어요. 쓰는 동안 자동으로 저장되고, 제출한 뒤에도 고칠 수 있어요.</p></div>';
 }
 function repView(r){
   const ks=Object.keys(r.names||{}),n=k=>esc((r.names||{})[k]||'?'),att=r.att||{},ab=ks.filter(k=>att[k]===false),pr=ks.filter(k=>(r.prayers||{})[k]);
@@ -1726,11 +1726,11 @@ function cellAdminPanel(){
   if(cEdit){const inC=new Set(cEdit.members.map(m=>m.k));
     h+='<div class="dayed"><label for="ce_name">목장 이름</label><input type="text" id="ce_name" maxlength="30" value="'+esc(cEdit.name)+'" placeholder="예: 은혜목장">'
      +'<label for="ce_leader">목자</label><select id="ce_leader" class="gbtn" style="width:100%"><option value="">함대원 중에서 고르세요</option>'+mopt(cEdit.leaderUid)+'</select>'
-     +'<label>목원 '+cEdit.members.length+'명</label><ul class="who">'+cEdit.members.map((m,i)=>'<li style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+esc(m.n)+(m.k.startsWith('x')?' <span class="mut" style="font-size:13px">(앱 미가입)</span>':'')+'</span><button class="gbtn" data-crm="'+i+'" style="min-height:36px;padding:4px 10px">빼기</button></li>').join('')+'</ul>'
+     +'<label>목원 '+cEdit.members.length+'명</label><ul class="who">'+cEdit.members.map((m,i)=>'<li style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+esc(m.n)+(m.k.startsWith('x')?' <span class="mut" style="font-size:12px">(앱 미가입)</span>':'')+'</span><button class="gbtn" data-crm="'+i+'" style="min-height:36px;padding:4px 10px">빼기</button></li>').join('')+'</ul>'
      +'<div class="row"><select id="ce_addm" class="gbtn" style="flex:1"><option value="">함대원 추가…</option>'+mopt('',inC)+'</select><button class="gbtn" id="ce_addbtn">추가</button></div>'
      +'<div class="row"><input type="text" id="ce_addn" maxlength="20" placeholder="앱에 없는 목원은 이름만" style="flex:1"><button class="gbtn" id="ce_addnbtn">이름으로 추가</button></div>'
      +'<div class="row"><button class="pbtn" id="ce_save">목장 저장</button><button class="gbtn" id="ce_cancel">취소</button>'+(cEdit.id?'<button class="gbtn" id="ce_del">목장 삭제</button>':'')+'</div></div>';
-  }else h+='<ul class="who">'+allCells.map(c=>'<li><b>'+esc(c.name)+'</b><span class="mut">목자 '+esc(c.leaderName||'-')+' · 목원 '+(c.members||[]).length+'명</span>'+(c.leaderUid&&allM.length&&!allM.some(m=>m.id===c.leaderUid)?'<span style="color:var(--new);font-size:14px;display:block">⚠ 지정된 목자 계정이 명단에 없어요. 수정에서 목자를 다시 골라 주세요.</span>':'')+'<div class="row"><button class="gbtn" data-cedit="'+esc(c.id)+'">수정</button></div></li>').join('')+'</ul><div class="row"><button class="pbtn" id="ce_new">＋ 새 목장</button></div>';
+  }else h+='<ul class="who">'+allCells.map(c=>'<li><b>'+esc(c.name)+'</b><span class="mut">목자 '+esc(c.leaderName||'-')+' · 목원 '+(c.members||[]).length+'명</span>'+(c.leaderUid&&allM.length&&!allM.some(m=>m.id===c.leaderUid)?'<span style="color:var(--new);font-size:13px;display:block">⚠ 지정된 목자 계정이 명단에 없어요. 수정에서 목자를 다시 골라 주세요.</span>':'')+'<div class="row"><button class="gbtn" data-cedit="'+esc(c.id)+'">수정</button></div></li>').join('')+'</ul><div class="row"><button class="pbtn" id="ce_new">＋ 새 목장</button></div>';
   h+='<p class="msg">'+esc(cMsg)+'</p>'
    +'<h4>보고서를 볼 수 있는 사람</h4><p class="mut" style="margin:0">목사님 외에 모든 목장보고서를 볼 수 있는 사람(예: 양육국장)입니다. 함대원으로 입장한 사람 중에서 고르면, 그 사람 앱에 ‘목장’ 탭이 생깁니다.</p>'
    +'<ul class="who">'+roles.filter(r=>r.role==='viewer').map(r=>'<li style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+esc(r.name||'')+'</span><button class="gbtn" data-rdel="'+esc(r.id)+'" style="min-height:36px;padding:4px 10px">해제</button></li>').join('')+'</ul>'
