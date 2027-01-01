@@ -285,7 +285,7 @@ function purge(list){if(!pcLoaded)return;list.forEach(p=>{if(expired(p)&&!purged
 const lget=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* ---------- 다국어: 화면이 그려진 뒤 한국어 문구를 고른 언어로 바꿉니다 (사전: i18n.js) ---------- */
-const I18V='2';
+const I18V='4';
 const LANGS=[['ko','한국어'],['en','English'],['ru','Русский'],['ne','नेपाली']];
 const LANG=(()=>{const l=lget('lang',null);if(LANGS.some(x=>x[0]===l))return l;const n=String(navigator.language||'ko').toLowerCase();return n.startsWith('ru')?'ru':n.startsWith('ne')?'ne':'ko'})();
 document.documentElement.lang=LANG;
@@ -1174,7 +1174,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01u';
+const APP_VER='2027.01.01v';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
