@@ -285,7 +285,7 @@ function purge(list){if(!pcLoaded)return;list.forEach(p=>{if(expired(p)&&!purged
 const lget=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* ---------- 다국어: 화면이 그려진 뒤 한국어 문구를 고른 언어로 바꿉니다 (사전: i18n.js) ---------- */
-const I18V='1';
+const I18V='2';
 const LANGS=[['ko','한국어'],['en','English'],['ru','Русский'],['ne','नेपाली']];
 const LANG=(()=>{const l=lget('lang',null);if(LANGS.some(x=>x[0]===l))return l;const n=String(navigator.language||'ko').toLowerCase();return n.startsWith('ru')?'ru':n.startsWith('ne')?'ne':'ko'})();
 document.documentElement.lang=LANG;
@@ -296,11 +296,14 @@ const HG=/[가-힣]/;
 function tc(k){const D=I18.D;if(D[k])return D[k][LI];
   for(const [re,f] of I18.R){const m=k.match(re);if(m){const r=f(m,LI,tx);if(r!=null)return r}}
   if(k.includes(' · ')){const p=k.split(' · '),q=p.map(x=>HG.test(x)?tx(x):x);if(q.some((x,i)=>x!==p[i]))return q.join(' · ')}
-  const m=k.match(/^([^가-힣]*)([가-힣](?:.*[가-힣])?)([^가-힣]*)$/);if(m&&(m[1]||m[3])){const c=tc(m[2]);if(c!=null)return m[1]+c+m[3]}
+  if(k.includes('\n')){const p=k.split('\n'),q=p.map(x=>HG.test(x)?x.replace(x.trim(),()=>tx(x.trim())):x);if(q.some((x,i)=>x!==p[i]))return q.join('\n')}
+  const a=k.match(/^([^가-힣]+)([가-힣][\s\S]*)$/);if(a){const c=tc(a[2]);if(c!=null)return a[1]+c}
+  const b=k.match(/^([\s\S]*[가-힣])([^가-힣]+)$/);if(b){const c=tc(b[1]);if(c!=null)return c+b[2]}
+  const m=k.match(/^([^가-힣]*)([가-힣](?:[\s\S]*[가-힣])?)([^가-힣]*)$/);if(m&&m[1]&&m[3]){const c=tc(m[2]);if(c!=null)return m[1]+c+m[3]}
   return null}
 const tx=k=>{const r=tc(k);return r==null?k:r};
 function T(v){if(!I18||!v||!HG.test(v))return v;const k=v.trim(),r=tc(k);if(r==null){(window.__miss||(window.__miss=new Set)).add(k);return v}return v.replace(k,()=>r)}
-const I18SKIP='script,style,textarea,q,.hn,.body,.read,.pray,.box>p,.page:not(.empty)>h2,.sermon>b,.sum,[translate="no"]';
+const I18SKIP='script,style,textarea,q,.hn,.page .body,.page .read,.page .pray,.page .box>p,.page:not(.empty)>h2,.sermon>b,.sum,[translate="no"]';
 function trEl(n){if(!I18||String(location.hash).startsWith('#admin'))return;
   if(n.nodeType===3){if(HG.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest(I18SKIP))){const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}return}
   if(n.nodeType!==1||n.closest(I18SKIP))return;
@@ -1145,7 +1148,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01s';
+const APP_VER='2027.01.01t';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
