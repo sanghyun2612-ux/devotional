@@ -325,7 +325,7 @@ const prCount=p=>Object.keys(p.prayed||{}).filter(u=>u!==p.uid).length;
 const newPrayedMine=()=>{if(!member||!user)return 0;const seen=lget('seenPr',{});return myP.filter(p=>!expired(p)&&prCount(p)>(seen[p.id]||0)).length};
 const newPrayers=()=>(member&&user?pubP.filter(p=>pState(p)==='active'&&!expired(p)&&p.uid!==user.uid&&!(p.prayed&&p.prayed[user.uid])).length:0)+newPrayedMine();
 const tabs=()=>{const t=tabOf(),n=newPrayers(),na=t==='devo'?0:newAnswers();return '<nav class="bnav" aria-label="메뉴">'+[['home','#','홈'],['devo','#devo','묵상']].concat([['rj','#rj','리딩지저스'],['pray','#pray','기도'],['habit','#habit','경건']],cellTabOn()?[['cell','#cell','목장']]:[],[['give','#give','십일조']]).map(([k,h,l])=>{const c=k==='pray'?n:k==='devo'?na:k==='cell'&&t!=='cell'?cellBadge():0;return '<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+ico(k)+'<span>'+l+'</span>'+(c?'<span class="n">'+c+'</span>':'')+'</a>'}).join('')+'</nav>'};
-const IMGV='20270101b';const TABIMG={devo:1,rj:1,pray:1,habit:1,cell:1,give:1};
+const IMGV='20270101c';const TABIMG={devo:1,rj:1,pray:1,habit:1,cell:1,give:1};
 const tabBg=()=>{const t=tabOf();return TABIMG[t]?'<img class="herobg" src="tab-'+t+'.jpg?v='+IMGV+'" alt="" onerror="this.remove()"><i class="hshade"></i>':''};
 const TABEN={'십일조':'Tithe','경건 점검':'Daily Walk','기도제목':'Prayer Request','설정':'Settings','리딩지저스':'Reading Jesus','목장보고서':'Shepherd\'s Report'};
 const tabHead=(h,sub)=>'<header class="top slim tphoto">'+tabBg()+'<div class="wrap">'+tabs()+(TABEN[h]?'<span class="eyebrow">'+TABEN[h]+'</span>':'')+'<h1>'+h+'</h1><p class="sub">'+sub+'</p></div></header>';
@@ -1042,7 +1042,7 @@ function hnPanel(){
 }
 function renderHome(){
   const c=homeCfg||{};
-  const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+'<div class="hbtns">'+themeBtn()+bellBtn()+'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a></div>'
+  const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg?v='+IMGV+'" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+'<div class="hbtns">'+themeBtn()+bellBtn()+'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a></div>'
    +'<img class="hlogo" src="logo-white.png" alt="1TFTY"><h1'+(/\p{Script=Hangul}/u.test(c.title||'1청년함대')?'':' class="lat"')+'>'+esc(c.title||'1청년함대')+'</h1>'+(c.tagline?'<p class="sub">'+esc(c.tagline)+'</p>':'')+'</div></header>';
   let html=c.motto?'<div class="motto">'+(c.mottoYear?'<span class="my">'+esc(c.mottoYear)+'</span>':'')+mottoHtml(c.motto)+(c.mottoRef?'<p class="mr">'+esc(c.mottoRef)+'</p>':'')+'</div>':'';
   const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,dd=w&&ti>=0&&w.days?w.days[ti]:null;
@@ -1143,7 +1143,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01q';
+const APP_VER='2027.01.01r';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
