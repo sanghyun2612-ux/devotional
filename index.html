@@ -179,18 +179,18 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 .sets .panel{margin-bottom:14px}.sets h3{display:flex;align-items:center;gap:8px}.sets h3 svg{width:20px;height:20px}
 #gate{position:fixed;inset:0;z-index:50;background:#0e0e0e;color:#fff;overflow-y:auto;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 48px) 22px calc(env(safe-area-inset-bottom) + 110px)}
 #gate .bg{position:fixed;inset:0;width:100%;height:62%;object-fit:cover;object-position:center 30%;filter:grayscale(1) contrast(1.05);opacity:.42;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0,#000 35%,transparent 100%);mask-image:linear-gradient(#000 0,#000 35%,transparent 100%)}
-#gate::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 60% at 50% 0,transparent 0,#0e0e0e 75%);pointer-events:none}
+#gate::before{content:"";position:fixed;inset:0;background:radial-gradient(70% 38% at 50% 0,rgba(255,122,92,.16),transparent 70%),radial-gradient(90% 50% at 50% 100%,rgba(255,255,255,.035),transparent 70%);pointer-events:none}
 #gate .gbox{position:relative;width:100%;max-width:380px;margin:auto 0}#gate .gbox.anim{animation:gup .6s ease-out both}
 @keyframes gup{from{opacity:0;transform:translateY(12px)}}
 #gate .glogo{width:104px;height:auto;display:block;margin:0 auto 12px}
 #gate h1{text-align:center;font:500 22px/1 'A2z',Jost,"Noto Sans KR",sans-serif;letter-spacing:.32em;margin:0 -.32em 14px 0}
 #gate .gcl{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 34px;font:500 13px/1 'A2z',Jost,sans-serif;letter-spacing:.18em;color:#ff7a5c}
 #gate .gcl i{width:28px;height:1px;background:#ff7a5c;opacity:.7}
-#gate .gtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:rgba(255,255,255,.07);border-radius:14px;margin-bottom:18px}
+#gate .gtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;margin-bottom:18px}
 #gate .gtabs button{background:transparent;color:#aaa;border:0;border-radius:10px;min-height:42px;font-size:15px;cursor:pointer;transition:background .2s,color .2s}
 #gate .gtabs button.on{background:#fff;color:#111;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #gate label{color:#bdbdbd;font-size:13px;margin:14px 0 6px}#gate .mut,#gate .gmut{color:#9a9a9a}
-#gate input{background:rgba(255,255,255,.07);color:#fff;border:1px solid transparent;border-radius:12px;min-height:52px;padding:14px 16px}
+#gate input{background:rgba(255,255,255,.04);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:12px;min-height:52px;padding:14px 16px}
 #gate input::placeholder{color:#777}
 #gate input:focus{border-color:#ff7a5c;background:rgba(255,255,255,.1);outline:none}
 #gate .pbtn{background:#ff7a5c;color:#111;width:100%;margin-top:22px;min-height:54px;font-size:16px;font-weight:700;border-radius:14px;border:0}
@@ -290,7 +290,7 @@ const prCount=p=>Object.keys(p.prayed||{}).filter(u=>u!==p.uid).length;
 const newPrayedMine=()=>{if(!member||!user)return 0;const seen=lget('seenPr',{});return myP.filter(p=>!expired(p)&&prCount(p)>(seen[p.id]||0)).length};
 const newPrayers=()=>(member&&user?pubP.filter(p=>pState(p)==='active'&&!expired(p)&&p.uid!==user.uid&&!(p.prayed&&p.prayed[user.uid])).length:0)+newPrayedMine();
 const tabs=()=>{const t=tabOf(),n=newPrayers(),na=t==='devo'?0:newAnswers();return '<nav class="bnav" aria-label="메뉴">'+[['home','#','홈'],['devo','#devo','묵상']].concat([['rj','#rj','리딩지저스'],['pray','#pray','기도'],['habit','#habit','경건']],cellTabOn()?[['cell','#cell','목장']]:[],[['give','#give','십일조']]).map(([k,h,l])=>{const c=k==='pray'?n:k==='devo'?na:k==='cell'&&t!=='cell'?cellBadge():0;return '<a href="'+h+'"'+(t===k?' class="on" aria-current="page"':'')+'>'+ico(k)+'<span>'+l+'</span>'+(c?'<span class="n">'+c+'</span>':'')+'</a>'}).join('')+'</nav>'};
-const TABIMG={devo:1,rj:1,pray:1,habit:1,cell:1};
+const TABIMG={devo:1,rj:1,pray:1,habit:1,cell:1,give:1};
 const tabBg=()=>{const t=tabOf();return TABIMG[t]?'<img class="herobg" src="tab-'+t+'.jpg" alt="" onerror="this.remove()">':''};
 const TABEN={'십일조':'Tithe','경건 점검':'Daily Walk','기도제목':'Prayer Request','설정':'Settings','리딩지저스':'Reading Jesus','목장보고서':'Shepherd\'s Report'};
 const tabHead=(h,sub)=>'<header class="top slim tphoto">'+tabBg()+'<div class="wrap">'+tabs()+(TABEN[h]?'<span class="eyebrow">'+TABEN[h]+'</span>':'')+'<h1>'+h+'</h1><p class="sub">'+sub+'</p></div></header>';
@@ -1105,7 +1105,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01g';
+const APP_VER='2027.01.01h';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1136,7 +1136,7 @@ function renderGate(){
   const L=gateMode!=='signup',dis=user&&!joining?'':' disabled';
   const f=(id,lab,type,extra)=>'<label for="'+id+'">'+lab+'</label><input type="'+type+'" id="'+id+'" data-keep '+extra+'>';
   const pw='inputmode="numeric" maxlength="20"';
-  let h='<div id="gate"><img class="bg" src="splash-bg.jpg" alt="" onerror="this.remove()"><div class="gbox'+(window._gAnim?'':' anim')+'"><img class="glogo" src="logo-white.png" alt=""><h1>1TFTY</h1><p class="gcl"><i></i>CLOSER<i></i></p>'
+  let h='<div id="gate"><div class="gbox'+(window._gAnim?'':' anim')+'"><img class="glogo" src="logo-white.png" alt=""><h1>1TFTY</h1><p class="gcl"><i></i>CLOSER<i></i></p>'
    +'<div class="gtabs" role="tablist">'+[['login','로그인'],['signup','처음이에요']].map(([k,l])=>'<button role="tab" data-gm="'+k+'" aria-selected="'+((k==='login')===L)+'" class="'+((k==='login')===L?'on':'')+'">'+l+'</button>').join('')+'</div>';
   if(L)h+=f('gname','이름','text','maxlength="20" autocomplete="username" placeholder="예: 김은혜"')
     +f('gpw','비밀번호','password',pw+' autocomplete="current-password"')
