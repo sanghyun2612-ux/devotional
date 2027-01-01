@@ -2,6 +2,8 @@ name: 푸시 알림 보내기
 on:
   schedule:
     - cron: '1-59/5 * * * *'
+    # 월~금 저녁 9시대(한국 시간) 묵상 알림이 늦게라도 꼭 돌도록 따로 한 번 더 예약
+    - cron: '7,37 12 * * 1-5'
   workflow_dispatch:
     inputs:
       test:

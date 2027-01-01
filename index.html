@@ -285,7 +285,7 @@ function purge(list){if(!pcLoaded)return;list.forEach(p=>{if(expired(p)&&!purged
 const lget=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* ---------- 다국어: 화면이 그려진 뒤 한국어 문구를 고른 언어로 바꿉니다 (사전: i18n.js) ---------- */
-const I18V='6';
+const I18V='7';
 const LANGS=[['ko','한국어'],['en','English'],['ru','Русский'],['ne','नेपाली']];
 const LANG=(()=>{const l=lget('lang',null);if(LANGS.some(x=>x[0]===l))return l;const n=String(navigator.language||'ko').toLowerCase();return n.startsWith('ru')?'ru':n.startsWith('ne')?'ne':'ko'})();
 document.documentElement.lang=LANG;
@@ -601,15 +601,15 @@ let tokDoc=null, unsubTok=null, nMsg='', aMsg='', pendingCred=null, pMsg2='', pw
 const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const myTok=()=>lget('fcmTok','');
 const pushOn=()=>!!(pushSupported()&&Notification.permission==='granted'&&myTok()&&tokDoc&&(tokDoc.tokens||[]).includes(myTok()));
-const defPrefs=()=>({...(isAdmin&&!member?{question:true,privatePrayer:true,prayer:false,prayed:true,answer:true}:{answer:true,prayer:true,prayed:true,question:isAdmin,privatePrayer:isAdmin}),report:true,urgent:true,remind:true,announce:true});
-const PREF_LABEL={announce:'목사님이 보내는 전체 알림',answer:'목사님이 내 질문에 답했을 때',prayer:'새 기도제목이 올라왔을 때',prayed:'누군가 내 기도제목에 기도했을 때',question:'새 질문이 들어왔을 때 (목사님)',privatePrayer:'목사님께만 온 기도제목 (목사님)',report:'목장보고서가 제출됐을 때',urgent:'목장보고서에 🚨 긴급 표시가 있을 때',remind:'목장보고서 마감 알림 (목요일 저녁 8시, 아직 안 냈을 때)'};
+const defPrefs=()=>({...(isAdmin&&!member?{question:true,privatePrayer:true,prayer:false,prayed:true,answer:true}:{answer:true,prayer:true,prayed:true,question:isAdmin,privatePrayer:isAdmin}),report:true,urgent:true,remind:true,announce:true,devo:!(isAdmin&&!member)});
+const PREF_LABEL={devo:'평일 저녁 9시 묵상 알림 (그날 묵상을 아직 안 했을 때)',announce:'목사님이 보내는 전체 알림',answer:'목사님이 내 질문에 답했을 때',prayer:'새 기도제목이 올라왔을 때',prayed:'누군가 내 기도제목에 기도했을 때',question:'새 질문이 들어왔을 때 (목사님)',privatePrayer:'목사님께만 온 기도제목 (목사님)',report:'목장보고서가 제출됐을 때',urgent:'목장보고서에 🚨 긴급 표시가 있을 때',remind:'목장보고서 마감 알림 (목요일 저녁 8시, 아직 안 냈을 때)'};
 function watchTok(){
   if(unsubTok){unsubTok();unsubTok=null}tokDoc=null;
   if(!user||!(member||isAdmin))return;
   unsubTok=fb.onSnapshot(fb.doc(fb.db,'tokens',user.uid),s=>{tokDoc=s.exists()?s.data():null;render()},()=>{});
 }
 function pushPanel(adminView){
-  const keys=(adminView?['question','privatePrayer','prayer','prayed']:(isAdmin?['answer','prayer','prayed','question','privatePrayer']:['announce','answer','prayer','prayed'])).concat(canSeeReports()?['report','urgent']:[],myCells.length&&!adminView?['remind']:[]);
+  const keys=(adminView?['question','privatePrayer','prayer','prayed']:(isAdmin?['answer','prayer','prayed','question','privatePrayer']:['devo','announce','answer','prayer','prayed'])).concat(canSeeReports()?['report','urgent']:[],myCells.length&&!adminView?['remind']:[]);
   const prefs={...defPrefs(),...((tokDoc&&tokDoc.prefs)||{})};
   let h='<h3 id="pushset">🔔 알림</h3>';
   if(!vapidKey)h+='<p class="mut" style="margin:0">알림 기능을 준비하고 있습니다.</p>';
@@ -1197,7 +1197,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.02b';
+const APP_VER='2027.01.02c';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;

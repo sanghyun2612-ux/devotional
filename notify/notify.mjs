@@ -96,8 +96,21 @@ if (kst.getUTCDay() === 4 && kst.getUTCHours() >= 20) {
   const doneC = new Set(rp.docs.map(d => d.data()).filter(x => x.status === 'submitted').map(x => x.cellId));
   remind = cs.docs.filter(c => !doneC.has(c.id) && c.data().leaderUid).map(c => ({ uid: c.data().leaderUid, key: 'rem:' + c.id + ':' + wkS })).filter(x => !sent[x.key]);
 }
+// 월~금 저녁 9시대(한국 시간): 그날 평일묵상을 아직 안 한 함대원에게 묵상 알림 (하루 한 번)
+let devo = null;
+const kDow = kst.getUTCDay(), kDate = kst.toISOString().slice(0, 10);
+if (kDow >= 1 && kDow <= 5 && kst.getUTCHours() === 21 && st.devoDay !== kDate) {
+  const wk = new Date(kst.getTime() - kDow * 864e5).toISOString().slice(0, 10);
+  const w = (await db.doc('weeks/' + wk).get()).data();
+  const day = ((w && w.days) || [])[kDow - 1];
+  if (day && day.title) {
+    const [mem, ck] = await Promise.all([db.collection('members').get(), db.collection('checks').where('week', '==', wk).where('day', '==', kDow).get()]);
+    const did = new Set(ck.docs.map(d => d.data().uid));
+    devo = { uids: mem.docs.map(d => d.id).filter(u => !did.has(u)), title: day.title, key: kDate };
+  } else devo = { uids: [], key: kDate };
+}
 // 새 소식이 없으면 기기 목록은 읽지 않습니다(무료 사용량 절약).
-if (qa.empty && qq.empty && pa.empty && pp.empty && rs.empty && ru.empty && pw.empty && !remind.length && !anPend.length) { await stRef.set({ lastRun: now, sent, prayedSeen }); console.log('새 소식 없음'); process.exit(0); }
+if (qa.empty && qq.empty && pa.empty && pp.empty && rs.empty && ru.empty && pw.empty && !remind.length && !anPend.length && !(devo && devo.uids.length)) { await stRef.set({ lastRun: now, sent, prayedSeen, devoDay: devo ? devo.key : (st.devoDay || null) }); console.log('새 소식 없음'); process.exit(0); }
 const toks = new Map((await db.collection('tokens').get()).docs.map(d => [d.id, d.data()]));
 let adminUids = [];
 const uids = [...toks.keys()];
@@ -112,6 +125,7 @@ const pref = (uid, k) => {
   const t = toks.get(uid); if (!t || !(t.tokens || []).length) return false;
   const p = t.prefs || {}; if (k in p) return !!p[k];
   if (['report', 'urgent', 'remind', 'announce'].includes(k)) return true;
+  if (k === 'devo') return !isAdm(uid);
   return isAdm(uid) ? k !== 'prayer' : ['answer', 'prayer', 'prayed'].includes(k);
 };
 const nim = n => { n = n || '함대원'; return n.endsWith('님') ? n : n + '님'; };
@@ -151,6 +165,10 @@ for (const a of anPend) {
   anCount[a.id] = 0;
   for (const uid of toks.keys()) if (pref(uid, 'announce')) { add(uid, 'an:' + a.id + ':' + uid, { an: true, title: '📣 ' + a.title, body: a.body || '', link: SITE + (a.link || '') }); anCount[a.id]++; }
 }
+
+let devoN = 0;
+if (devo) for (const uid of devo.uids) if (pref(uid, 'devo')) { add(uid, 'dv:' + devo.key + ':' + uid, { an: true, title: '📖 오늘 묵상, 아직 늦지 않았어요', body: '「' + devo.title + '」 말씀 한 구절 붙들고 하루를 마무리해요.', link: SITE + '#devo' }); devoN++; }
+if (devo) console.log('묵상 알림 ' + devoN + '명');
 
 // 목장보고서: 목사님과 열람 권한자에게. 잠금 화면에는 목장 이름·내용을 넣지 않습니다.
 const repMsg = (d, x) => {
@@ -194,5 +212,5 @@ if (anPend.length) {
 }
 for (const k of Object.keys(sent)) if (now - sent[k] > 2 * 864e5) delete sent[k];
 const pIds = Object.keys(prayedSeen); if (pIds.length > 800) pIds.slice(0, pIds.length - 800).forEach(k => delete prayedSeen[k]);
-await stRef.set({ lastRun: now, sent, prayedSeen });
+await stRef.set({ lastRun: now, sent, prayedSeen, devoDay: devo ? devo.key : (st.devoDay || null) });
 console.log(`보냄 ${ok}, 실패 ${fail}, 만료 토큰 정리 ${removed}, 받는 사람 ${out.size}`);
