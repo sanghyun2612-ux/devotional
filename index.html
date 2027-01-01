@@ -140,6 +140,7 @@ body.bn #ib{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:12px}
 .give .gmore{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.give .gmore summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}.give .gmore summary::-webkit-details-marker{display:none}.give .gmore summary::after{content:'+';font-size:22px;font-weight:400;color:var(--mut)}.give .gmore[open] summary::after{content:'−'}
 .give .gmore dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:6px 0 0}.give .gmore dt{color:var(--mut);font-size:14px;align-self:center}.give .gmore dd{margin:0;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.give .gsm{min-height:34px;padding:4px 12px;font-size:13px}
 .give .gtoss{display:flex;align-items:center;justify-content:center;width:100%;margin-top:6px;text-decoration:none;min-height:52px;font-size:16px}
+.hnotes{border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;background:var(--card);margin-bottom:16px}.hnotes .hh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.hnotes .hh h3{margin:0;font-size:17px}.hnotes .hh a{color:var(--acc);font-size:14px;text-decoration:none;font-weight:600}.hnotes ul{list-style:none;margin:0;padding:0}.hnotes li{padding:12px 0;border-top:1px solid var(--line)}.hnotes li:first-child{border-top:0}.hnotes .ht{color:var(--acc);font-size:12.5px;display:block;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hnotes .hn{margin:0;font-size:15.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hnotes .hw{display:block;margin-top:5px;font-size:13px}.hnotes .hw b{color:var(--ink);font-weight:600;margin-right:6px}
 .hcard{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);text-decoration:none}
 .hic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
 .hnote{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.7;color:var(--mut)}.hnote li+li{margin-top:4px}
@@ -977,6 +978,27 @@ function bindHbtns(){
   const t=document.getElementById('qtheme');if(t)t.onclick=()=>{const n=isDark()?'light':'dark';lset('theme',n);document.documentElement.dataset.theme=n;render()};
   const b=document.getElementById('qbell');if(b)b.onclick=()=>{const can=vapidKey&&pushSupported()&&Notification.permission!=='denied'&&!(isIOSdev&&!standalone);goPushSet();if(!pushOn()&&can)setTimeout(enablePush,200)};
 }
+/* 홈: 함께 나눈 묵상 (오늘 요일의 한 줄 나눔, 주말엔 금요일) */
+let hnKey='',hnList=[],hnUnsub=null;
+function hnTarget(){const d=new Date(),g=d.getDay();if(g>=1&&g<=5)return [lastSunday(),g];const s=new Date(lastSunday()+'T12:00:00');if(g===0)s.setDate(s.getDate()-7);return [iso(s),5]}
+function hnWatch(){
+  if(!fb||!(member||isAdmin)){if(hnUnsub){hnUnsub();hnUnsub=null}hnKey='';hnList=[];return}
+  const [w,d]=hnTarget(),k=w+'_'+d;if(k===hnKey)return;
+  if(hnUnsub)hnUnsub();hnKey=k;hnList=[];
+  hnUnsub=fb.onSnapshot(fb.query(fb.collection(fb.db,'checks'),fb.where('week','==',w),fb.where('day','==',d)),s=>{hnList=s.docs.map(x=>x.data());if(tabOf()==='home')render()},()=>{});
+}
+const ago=t=>{const m=Math.floor((Date.now()-(t||0))/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
+function hnPanel(){
+  if(!(member||isAdmin))return '';
+  hnWatch();
+  const [w,d]=hnTarget(),wo=weeks.find(x=>x.id===w),dd=wo&&wo.days?wo.days[d-1]:null;
+  const tl=DN[d-1]+'요일 묵상'+(dd&&dd.title?' · '+esc(dd.title):'');
+  const list=hnList.filter(c=>c.note&&c.note.trim()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3);
+  return '<section class="hnotes"><div class="hh"><h3>함께 나눈 묵상</h3><a href="#devo">전체</a></div><ul>'
+   +(list.length?list.map(c=>'<li><span class="ht">'+tl+'</span><p class="hn">'+esc(c.note)+'</p><span class="hw mut"><b>'+esc(c.name)+'</b>'+ago(c.at)+'</span></li>').join('')
+     :'<li><p class="hn mut" style="font-size:14.5px">아직 나눔이 없어요. <a href="#devo" style="color:var(--acc)">오늘 묵상</a>하고 붙든 한 문장을 먼저 남겨 주세요.</p></li>')
+   +'</ul></section>';
+}
 function renderHome(){
   const c=homeCfg||{};
   const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+'<div class="hbtns">'+themeBtn()+bellBtn()+'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a></div>'
@@ -993,7 +1015,7 @@ function renderHome(){
    +card('#pray','pray','기도제목',newPrayers()?'새 기도제목 '+newPrayers()+'개':'함께 기도해요','')
    +card('#give','give','헌금','십일조 드리기','하나님이 먼저라는 나의 고백')
    +(myCells.length?card('#cell','cell','목장보고서',myCells.every(x=>{const r=myReps.find(y=>y.id===x.id+'_'+repWeek());return r&&r.status==='submitted'})?'이번 주 제출했어요':'이번 주 보고서 쓰기','마감 목요일 밤 11시'):'')
-   +'</div>';
+   +'</div>'+hnPanel();
   const links=hLinks(c.links);
   if(links.length)html+='<div class="hlinks">'+links.map(([l,u])=>'<a class="hlink" href="'+esc(u)+'" target="_blank" rel="noopener">'+brandIco(linkIco(u))+esc(l)+'</a>').join('')+'</div>';
   if(c.intro)html+='<div class="panel hintro"><h3>'+esc(c.introTitle||'1청년함대를 소개합니다')+'</h3><p class="pre" style="margin:0">'+esc(c.intro)+'</p></div>';
@@ -1080,7 +1102,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01a';
+const APP_VER='2027.01.01b';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
