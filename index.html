@@ -191,7 +191,7 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 #gate .gtabs button.on{background:#fff;color:#111;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #gate label{color:#bdbdbd;font-size:12.5px;margin:12px 0 5px}#gate .mut,#gate .gmut{color:#9a9a9a}
 #gate input{background:rgba(255,255,255,.04);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:10px;min-height:44px;padding:10px 13px;font-size:16px}
-#gate input::placeholder{color:#777}
+#gate .pwrap{position:relative}#gate .pwrap input{padding-right:46px}#gate .eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#777;cursor:pointer;border-radius:9px}#gate .eye.on{color:#ff7a5c}#gate .ghint{font-size:12.5px;margin:6px 0 0}#gate .gpriv{font-size:12px;margin:14px 0 0;line-height:1.55;word-break:keep-all}#gate input::placeholder{color:#777}
 #gate input:focus{border-color:#ff7a5c;background:rgba(255,255,255,.1);outline:none}
 #gate .pbtn{background:#ff7a5c;color:#111;width:100%;margin-top:18px;min-height:46px;font-size:15px;font-weight:700;border-radius:11px;border:0}
 #gate .pbtn:disabled{opacity:.5}
@@ -1105,7 +1105,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01o';
+const APP_VER='2027.01.01p';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1134,7 +1134,8 @@ const linkIco=u=>/youtu\.?be/i.test(u)?'play':/instagram\.com/i.test(u)?'insta':
 let gateMode=lget('gm','login'), gateNeedCode=false, fgOpen=false, fgMsg='';
 function renderGate(){
   const L=gateMode!=='signup',dis=user&&!joining?'':' disabled';
-  const f=(id,lab,type,extra)=>'<label for="'+id+'">'+lab+'</label><input type="'+type+'" id="'+id+'" data-keep '+extra+'>';
+  const EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const f=(id,lab,type,extra)=>'<label for="'+id+'">'+lab+'</label>'+(type==='password'?'<div class="pwrap"><input type="password" id="'+id+'" data-keep '+extra+'><button type="button" class="eye" data-eye="'+id+'" aria-label="비밀번호 보기">'+EYE+'</button></div>':'<input type="'+type+'" id="'+id+'" data-keep '+extra+'>');
   const pw='inputmode="numeric" maxlength="20"';
   let h='<div id="gate"><div class="gbox'+(window._gAnim?'':' anim')+'"><img class="glogo" src="logo-white.png" alt=""><h1>1TFTY</h1><p class="gcl"><i></i>CLOSER<i></i></p>'
    +'<div class="gtabs" role="tablist">'+[['login','로그인'],['signup','처음이에요']].map(([k,l])=>'<button role="tab" data-gm="'+k+'" aria-selected="'+((k==='login')===L)+'" class="'+((k==='login')===L?'on':'')+'">'+l+'</button>').join('')+'</div>';
@@ -1151,13 +1152,16 @@ function renderGate(){
   else h+='<p class="gmut" style="font-size:13px;margin:0 0 -4px;text-align:center">한 번만 가입하면 어느 기기에서든 이름과 비밀번호로 들어와요.</p>'
     +f('gname','이름 <span class="gmut">(실명)</span>','text','maxlength="20" autocomplete="username" placeholder="예: 김은혜"')
     +f('gcode','입장 코드','password','autocomplete="off" placeholder="목사님께 받은 코드"')
+    +'<p class="gmut ghint">입장 코드는 예배 후 목사님이나 리더에게 물어보세요.</p>'
     +f('gpw','비밀번호 <span class="gmut">(숫자 6자리 이상)</span>','password',pw+' autocomplete="new-password" placeholder="나만 아는 번호 (은행 비밀번호는 쓰지 마세요)"')
     +f('gpw2','비밀번호 확인','password',pw+' autocomplete="new-password"')
     +'<button class="pbtn" id="gup"'+dis+'>가입하고 들어가기</button><p class="msg" role="status">'+esc(joinMsg)+'</p>'
-    +'<p class="gmut" style="font-size:13px;margin:8px 0 0">같은 이름의 함대원이 이미 있다면 이름 뒤에 구분 글자를 붙여 주세요. (예: 김은혜B)</p>';
+    +'<p class="gmut" style="font-size:13px;margin:8px 0 0">같은 이름의 함대원이 이미 있다면 이름 뒤에 구분 글자를 붙여 주세요. (예: 김은혜B)</p>'
+    +'<p class="gmut gpriv">🔒 이름과 묵상·기도 기록은 1청년함대 안에서만 쓰여요. 기록을 지우고 싶으면 목사님께 말씀해 주세요.</p>';
   app.innerHTML=h+'<div class="gfoot"><a href="#admin">관리자</a></div></div></div>';window._gAnim=1;
   const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{gateMode=b.dataset.gm;lset('gm',gateMode);joinMsg='';render()});
+  document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye);if(!i)return;const show=i.type==='password';i.type=show?'text':'password';b.classList.toggle('on',show);b.setAttribute('aria-label',show?'비밀번호 숨기기':'비밀번호 보기');i.focus()});
   if($('gin'))$('gin').onclick=gateLogin;
   if($('fgopen'))$('fgopen').onclick=()=>{fgOpen=true;fgMsg='';render();setTimeout(()=>{const i=$('fgname');if(i){if(!i.value)i.value=gv('gname')||'';i.focus()}},50)};
   if($('fgclose'))$('fgclose').onclick=()=>{fgOpen=false;render()};
