@@ -303,7 +303,7 @@ function tc(k){const D=I18.D;if(D[k])return D[k][LI];
   return null}
 const tx=k=>{const r=tc(k);return r==null?k:r};
 function T(v){if(!I18||!v||!HG.test(v))return v;const k=v.trim(),r=tc(k);if(r==null){(window.__miss||(window.__miss=new Set)).add(k);return v}return v.replace(k,()=>r)}
-const I18SKIP='script,style,textarea,q,.hn,.page .body,.page .read,.page .pray,.page .box>p,.page:not(.empty)>h2,.sermon>b,.sum,[translate="no"]';
+const I18SKIP='script,style,textarea,q,.hn:not(.mut),.page .body,.page .read,.page .pray,.page .box>p,.page:not(.empty)>h2,.sermon>b,.sum,[translate="no"]';
 function trEl(n){if(!I18||String(location.hash).startsWith('#admin'))return;
   if(n.nodeType===3){if(HG.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest(I18SKIP))){const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}return}
   if(n.nodeType!==1||n.closest(I18SKIP))return;
@@ -1174,7 +1174,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01w';
+const APP_VER='2027.01.01x';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
