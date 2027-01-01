@@ -161,7 +161,7 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 .zoom{position:fixed;inset:0;z-index:90;background:#000e;overflow:auto;padding:calc(56px + env(safe-area-inset-top)) 8px 24px}.zoom img{display:block;width:100%;max-width:1200px;margin:0 auto}
 .zoom .tbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;background:#111;color:#fff;border-color:#fff7}
 .body p{font-size:calc(18px*var(--rs,1))}.pray{font-size:calc(17px*var(--rs,1))}.box p,.pre{font-size:calc(16px*var(--rs,1))}
-.hbtns{position:absolute;top:-16px;right:calc(max(5vw,16px) - 10px);display:flex;gap:0;z-index:2}
+.lwrap{position:relative}.lmenu{position:fixed;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.28)}.lmenu .langs{flex-direction:column;gap:4px;min-width:132px}.lmenu .langs button{text-align:left;min-height:40px;padding:6px 14px;border-radius:10px;border:0;font-size:15px}.hbtns{position:absolute;top:-16px;right:calc(max(5vw,16px) - 10px);display:flex;gap:0;z-index:2}
 .gear,.hbtn{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:inherit;opacity:.92;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hbtn svg{width:22px;height:22px}.hbtn.off{opacity:.6}
 .hbtn.on::after{content:'';position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:#ff7a5c}
@@ -313,7 +313,7 @@ if(I18){
   const c0=window.confirm.bind(window),a0=window.alert.bind(window);window.confirm=m=>c0(T(m));window.alert=m=>a0(T(m));
 }
 const langPick=()=>'<div class="langs" translate="no">'+LANGS.map(([k,l])=>'<button type="button" data-lang="'+k+'" class="'+(k===LANG?'on':'')+'" aria-pressed="'+(k===LANG)+'">'+l+'</button>').join('')+'</div>';
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b||b.dataset.lang===LANG)return;lset('lang',b.dataset.lang);location.reload()});
+document.addEventListener('click',e=>{const lm=document.getElementById('lmenu');if(lm&&!lm.hidden&&!(e.target.closest&&e.target.closest('.lwrap')))lm.hidden=true;const b=e.target.closest&&e.target.closest('[data-lang]');if(!b||b.dataset.lang===LANG)return;lset('lang',b.dataset.lang);location.reload()});
 const INTL_NOTE={en:['The summary for this week will be posted soon.','The daily devotions below are in Korean. To read them in your language, select the text and tap “Translate”.'],
   ru:['Краткое изложение этой недели скоро появится.','Ежедневные размышления ниже — на корейском. Чтобы прочитать на своём языке, выделите текст и нажмите «Перевести».'],
   ne:['यस हप्ताको सारांश छिट्टै राखिनेछ।','तलका दैनिक मनन कोरियाली भाषामा छन्। आफ्नो भाषामा पढ्न पाठ छानेर “Translate” थिच्नुहोस्।']};
@@ -1012,10 +1012,12 @@ function mottoHtml(t){const L=String(t).split('\n').map(x=>x.trim()).filter(Bool
   let first=L[0];if(!first.includes('*')){const m=first.match(/^(.+?)\s*[:：]\s*(.+)$/);if(m)first='*'+m[1]+'* : '+m[2]}
   return '<p class="mt">'+accent(first)+'</p>'+(L.length>1?'<p class="ms">'+L.slice(1).map(accent).join('<br>')+'</p>':'')}
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const langBtn=()=>'<div class="lwrap"><button class="hbtn" id="qlang" aria-label="Language · 언어" aria-expanded="false" translate="no">'+ico('globe')+'</button><div class="lmenu" id="lmenu" hidden>'+langPick()+'</div></div>';
 const themeBtn=()=>'<button class="hbtn" id="qtheme" aria-label="'+(isDark()?'라이트 모드로':'다크 모드로')+'">'+ico(isDark()?'sun':'moon')+'</button>';
 const bellBtn=()=>(user&&(member||isAdmin))?(pushOn()?'<button class="hbtn on" id="qbell" aria-label="알림 설정 (켜짐)">'+ico('bell')+'</button>':'<button class="hbtn off" id="qbell" aria-label="알림 켜기 (꺼짐)">'+ico('belloff')+'</button>'):'';
 function goPushSet(){location.hash='#settings';setTimeout(()=>{const h=document.getElementById('pushset');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},120)}
 function bindHbtns(){
+  const ql=document.getElementById('qlang');if(ql)ql.onclick=e=>{e.stopPropagation();const m=document.getElementById('lmenu'),r=ql.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';m.hidden=!m.hidden;ql.setAttribute('aria-expanded',String(!m.hidden))};
   const t=document.getElementById('qtheme');if(t)t.onclick=()=>{const n=isDark()?'light':'dark';lset('theme',n);document.documentElement.dataset.theme=n;render()};
   const b=document.getElementById('qbell');if(b)b.onclick=()=>{const can=vapidKey&&pushSupported()&&Notification.permission!=='denied'&&!(isIOSdev&&!standalone);goPushSet();if(!pushOn()&&can)setTimeout(enablePush,200)};
 }
@@ -1042,7 +1044,7 @@ function hnPanel(){
 }
 function renderHome(){
   const c=homeCfg||{};
-  const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg?v='+IMGV+'" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+'<div class="hbtns">'+themeBtn()+bellBtn()+'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a></div>'
+  const head='<header class="top hero"><img class="herobg" src="hero-bg.jpg?v='+IMGV+'" alt="" onerror="this.remove()"><div class="wrap">'+tabs()+'<div class="hbtns">'+langBtn()+themeBtn()+bellBtn()+'<a class="gear" href="#settings" aria-label="설정">'+ico('gear')+'</a></div>'
    +'<img class="hlogo" src="logo-white.png" alt="1TFTY"><h1'+(/\p{Script=Hangul}/u.test(c.title||'1청년함대')?'':' class="lat"')+'>'+esc(c.title||'1청년함대')+'</h1>'+(c.tagline?'<p class="sub">'+esc(c.tagline)+'</p>':'')+'</div></header>';
   let html=c.motto?'<div class="motto">'+(c.mottoYear?'<span class="my">'+esc(c.mottoYear)+'</span>':'')+mottoHtml(c.motto)+(c.mottoRef?'<p class="mr">'+esc(c.mottoRef)+'</p>':'')+'</div>':'';
   const w=weeks.find(x=>x.id===lastSunday()),ti=w?todayIdx(w.id):-1,dd=w&&ti>=0&&w.days?w.days[ti]:null;
@@ -1143,7 +1145,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01r';
+const APP_VER='2027.01.01s';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
