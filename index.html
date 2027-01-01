@@ -161,7 +161,7 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 .zoom{position:fixed;inset:0;z-index:90;background:#000e;overflow:auto;padding:calc(56px + env(safe-area-inset-top)) 8px 24px}.zoom img{display:block;width:100%;max-width:1200px;margin:0 auto}
 .zoom .tbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;background:#111;color:#fff;border-color:#fff7}
 .body p{font-size:calc(18px*var(--rs,1))}.pray{font-size:calc(17px*var(--rs,1))}.box p,.pre{font-size:calc(16px*var(--rs,1))}
-.lwrap{position:relative}.lmenu{position:fixed;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.28)}.lmenu .langs{flex-direction:column;gap:4px;min-width:132px}.lmenu .langs button{text-align:left;min-height:40px;padding:6px 14px;border-radius:10px;border:0;font-size:14px}.hbtns{position:absolute;top:-16px;right:calc(max(5vw,16px) - 10px);display:flex;gap:0;z-index:2}
+.lwrap{position:relative}.lmenu{position:fixed;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.28)}.lmenu .langs{flex-direction:column;gap:4px;min-width:132px}.lmenu .langs button{text-align:left;min-height:40px;padding:6px 14px;border-radius:10px;border:0;font-size:14px}.ptop{border-color:rgba(224,71,31,.35);background:linear-gradient(180deg,rgba(224,71,31,.07),transparent 70%),var(--card)}.ptop ol{margin:10px 0 0;padding-left:22px}.ptop li{margin:6px 0;line-height:1.6;font-weight:500}.ptop li::marker{color:var(--acct);font-weight:700}.ptop.empty{border-style:dashed}.hbtns{position:absolute;top:-16px;right:calc(max(5vw,16px) - 10px);display:flex;gap:0;z-index:2}
 .gear,.hbtn{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:inherit;opacity:.92;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hbtn svg{width:22px;height:22px}.hbtn.off{opacity:.6}
 .hbtn.on::after{content:'';position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:#ff7a5c}
@@ -285,7 +285,7 @@ function purge(list){if(!pcLoaded)return;list.forEach(p=>{if(expired(p)&&!purged
 const lget=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* ---------- 다국어: 화면이 그려진 뒤 한국어 문구를 고른 언어로 바꿉니다 (사전: i18n.js) ---------- */
-const I18V='4';
+const I18V='5';
 const LANGS=[['ko','한국어'],['en','English'],['ru','Русский'],['ne','नेपाली']];
 const LANG=(()=>{const l=lget('lang',null);if(LANGS.some(x=>x[0]===l))return l;const n=String(navigator.language||'ko').toLowerCase();return n.startsWith('ru')?'ru':n.startsWith('ne')?'ne':'ko'})();
 document.documentElement.lang=LANG;
@@ -528,6 +528,25 @@ function prayList(list,empty){
      +(mine||isAdmin?'<button class="gbtn" data-pdel="'+esc(p.id)+'">삭제</button>':'')+'</div></li>'}).join('')+'</ul>';
 }
 function prayerSrc(){const m=new Map();(isAdmin?allP:[]).concat(myP,pubP).forEach(p=>m.set(p.id,p));return [...m.values()].filter(p=>!expired(p)).sort((a,b)=>Math.max(b.at||0,b.renewedAt||0)-Math.max(a.at||0,a.renewedAt||0))}
+let ptItems=null,ptWatch=false,ptEdit=false,ptMsg='';
+function prayTop(){
+  if(!ptWatch&&fb){ptWatch=true;fb.onSnapshot(fb.doc(fb.db,'config','prayTop'),s=>{ptItems=s.exists()&&Array.isArray(s.data().items)?s.data().items.filter(Boolean).slice(0,3):[];if(tabOf()==='pray')render()},()=>{ptItems=[]})}
+  const it=ptItems||[];
+  if(ptEdit&&isAdmin)return '<section class="panel ptop"><h3>🙏 공동체 기도제목</h3><p class="mut" style="margin:0">한 줄에 하나씩, 3개까지 적어 주세요. 기도 탭 맨 위에 모두에게 보입니다.</p>'
+    +'<textarea id="pt_text" rows="4" maxlength="600" style="margin-top:10px" placeholder="예: 1월 신년 특별새벽기도회를 위해\n새가족들이 공동체에 잘 정착하도록\n수련회 준비팀을 위해">'+esc(it.join('\n'))+'</textarea>'
+    +'<div class="row"><button class="pbtn" id="pt_save">저장</button><button class="gbtn" id="pt_cancel">취소</button></div><p class="msg">'+esc(ptMsg)+'</p></section>';
+  if(!it.length)return isAdmin?'<section class="panel ptop empty"><h3>🙏 공동체 기도제목</h3><p class="mut" style="margin:0">함께 붙들 공동체 기도제목을 3개까지 맨 위에 띄울 수 있어요. (목사님에게만 보이는 안내)</p><div class="row"><button class="gbtn" id="pt_edit">기도제목 넣기</button></div></section>':'';
+  return '<section class="panel ptop"><div class="hrow" style="align-items:center"><h3 style="margin:0">🙏 함께 붙드는 공동체 기도제목</h3>'+(isAdmin?'<button class="gbtn" id="pt_edit" style="min-height:32px;padding:2px 12px">수정</button>':'')+'</div>'
+    +'<ol>'+it.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></section>';
+}
+function bindPrayTop(){
+  const $=id=>document.getElementById(id);
+  if($('pt_edit'))$('pt_edit').onclick=()=>{ptEdit=true;ptMsg='';render()};
+  if($('pt_cancel'))$('pt_cancel').onclick=()=>{ptEdit=false;render()};
+  if($('pt_save'))$('pt_save').onclick=async()=>{const l=$('pt_text').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(l.length>3){ptMsg='3개까지만 넣을 수 있어요. (지금 '+l.length+'개)';return render()}
+    try{await fb.setDoc(fb.doc(fb.db,'config','prayTop'),{items:l,at:Date.now()});ptItems=l;ptEdit=false;ptMsg=''}catch(e){ptMsg='저장하지 못했습니다: '+(e.code||'')}render()};
+}
 function renderPray(){
   if(member&&user){const seen=lget('seenPr',{});let ch=false;myP.forEach(p=>{const c=prCount(p);if(c>(seen[p.id]||0)){shownNewPr.add(p.id);seen[p.id]=c;ch=true}});
     if(ch){const ids=new Set(myP.map(p=>p.id));Object.keys(seen).forEach(k=>{if(!ids.has(k))delete seen[k]});lset('seenPr',seen)}}
@@ -537,6 +556,7 @@ function renderPray(){
   else{
     const src=prayerSrc(),me=user&&user.uid,by=k=>src.filter(p=>pState(p)===k);
     const act=by('active'),past=by('past'),done=by('answered'),rec=by('record').filter(p=>p.uid===me),c=pc();
+    html+=prayTop();
     if(member)html+='<div class="panel"><h3>기도제목 올리기</h3><p class="mut" style="margin:0">기본으로 함대원 모두에게 보이고, 함께 기도합니다. 목사님께만 보내고 싶으면 아래에 체크해 주세요.</p>'
      +'<textarea id="ptext" data-keep rows="3" maxlength="500" style="margin-top:10px" placeholder="예: 다음 주 면접이 있어요. 담대함과 하나님의 인도하심을 구합니다."></textarea>'
      +'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="ppriv" style="width:20px;height:20px"> 목사님께만 보내기</label>'
@@ -551,6 +571,7 @@ function renderPray(){
   const send=document.getElementById('psend');if(send)send.onclick=sendPrayer;
 }
 function bindPray(){
+  bindPrayTop();
   const find=id=>prayerSrc().find(p=>p.id===id);
   document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const p=find(b.dataset.pp);if(!p||!user)return;const did=p.prayed&&p.prayed[user.uid];
     const name=member?member.name:'목사님';
@@ -1174,7 +1195,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01y';
+const APP_VER='2027.01.01z';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
