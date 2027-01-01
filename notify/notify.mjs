@@ -81,6 +81,10 @@ const since = (st.lastRun || now - 10 * 60e3) - 3 * 60e3; // 시계 차이를 �
 const sent = st.sent || {};
 const prayedSeen = st.prayedSeen || {};
 
+// 목사님이 관리 화면에서 보낸 전체 알림 (config/announce). 아직 안 보낸 것만.
+const anRef = db.doc('config/announce');
+const anItems = ((await anRef.get()).data() || {}).items || [];
+const anPend = anItems.filter(a => !a.sentAt && a.title);
 const q = (col, f) => db.collection(col).where(f, '>', since).get();
 const [qa, qq, pa, pp, rs, ru, pw] = await Promise.all([q('questions', 'answeredAt'), q('questions', 'at'), q('prayers', 'at'), q('prayers', 'prayedAt'), q('reports', 'submittedAt'), q('reports', 'urgentAt'), q('pwHelp', 'at')]);
 // 목요일 저녁 8시~10시(한국 시간): 아직 목장보고서를 내지 않은 목자에게 마감(밤 11시) 알림
@@ -93,7 +97,7 @@ if (kst.getUTCDay() === 4 && kst.getUTCHours() >= 20) {
   remind = cs.docs.filter(c => !doneC.has(c.id) && c.data().leaderUid).map(c => ({ uid: c.data().leaderUid, key: 'rem:' + c.id + ':' + wkS })).filter(x => !sent[x.key]);
 }
 // 새 소식이 없으면 기기 목록은 읽지 않습니다(무료 사용량 절약).
-if (qa.empty && qq.empty && pa.empty && pp.empty && rs.empty && ru.empty && pw.empty && !remind.length) { await stRef.set({ lastRun: now, sent, prayedSeen }); console.log('새 소식 없음'); process.exit(0); }
+if (qa.empty && qq.empty && pa.empty && pp.empty && rs.empty && ru.empty && pw.empty && !remind.length && !anPend.length) { await stRef.set({ lastRun: now, sent, prayedSeen }); console.log('새 소식 없음'); process.exit(0); }
 const toks = new Map((await db.collection('tokens').get()).docs.map(d => [d.id, d.data()]));
 let adminUids = [];
 const uids = [...toks.keys()];
@@ -107,7 +111,7 @@ const staff = [...new Set([...adminUids, ...viewerUids])];
 const pref = (uid, k) => {
   const t = toks.get(uid); if (!t || !(t.tokens || []).length) return false;
   const p = t.prefs || {}; if (k in p) return !!p[k];
-  if (['report', 'urgent', 'remind'].includes(k)) return true;
+  if (['report', 'urgent', 'remind', 'announce'].includes(k)) return true;
   return isAdm(uid) ? k !== 'prayer' : ['answer', 'prayer', 'prayed'].includes(k);
 };
 const nim = n => { n = n || '함대원'; return n.endsWith('님') ? n : n + '님'; };
@@ -142,6 +146,12 @@ for (const d of pp.docs) {
   }
 }
 
+const anCount = {};
+for (const a of anPend) {
+  anCount[a.id] = 0;
+  for (const uid of toks.keys()) if (pref(uid, 'announce')) { add(uid, 'an:' + a.id + ':' + uid, { an: true, title: '📣 ' + a.title, body: a.body || '', link: SITE + (a.link || '') }); anCount[a.id]++; }
+}
+
 // 목장보고서: 목사님과 열람 권한자에게. 잠금 화면에는 목장 이름·내용을 넣지 않습니다.
 const repMsg = (d, x) => {
   for (const s of staff) {
@@ -156,10 +166,13 @@ for (const r of remind) if (pref(r.uid, 'remind')) add(r.uid, r.key, { title: '�
 for (const r of remind) sent[r.key] = sent[r.key] || now;
 
 let ok = 0, fail = 0, removed = 0;
-for (const [uid, msgs] of out) {
-  const m = msgs.length === 1 ? msgs[0] : { title: '새 소식 ' + msgs.length + '개', body: msgs.slice(0, 3).map(x => x.title).join(' · '), link: msgs[0].link };
+for (const [uid, all] of out) {
+  // 전체 알림(📣)은 따로 한 통씩, 나머지는 묶어서 한 통으로 보냅니다.
+  const an = all.filter(x => x.an), msgs = all.filter(x => !x.an);
+  const list = [...an, ...(msgs.length ? [msgs.length === 1 ? msgs[0] : { title: '새 소식 ' + msgs.length + '개', body: msgs.slice(0, 3).map(x => x.title).join(' · '), link: msgs[0].link }] : [])];
   const bad = [];
-  for (const token of toks.get(uid).tokens || []) {
+  for (const m of list) for (const token of toks.get(uid).tokens || []) {
+    if (bad.includes(token)) continue;
     try {
       await fcm.send({ token, webpush: { notification: { title: m.title, body: m.body, icon: SITE + 'icon-192.png' }, fcmOptions: { link: m.link } } });
       ok++;
@@ -171,6 +184,14 @@ for (const [uid, msgs] of out) {
   if (bad.length) { removed += bad.length; await db.doc('tokens/' + uid).update({ tokens: admin.firestore.FieldValue.arrayRemove(...bad) }); }
 }
 
+// 전체 알림은 보냄 표시(받는 사람 수만)를 남깁니다. 그사이 관리 화면에서 바뀐 것을 덮지 않도록 다시 읽어서 고칩니다.
+if (anPend.length) {
+  await db.runTransaction(async tr => {
+    const cur = ((await tr.get(anRef)).data() || {}).items || [];
+    tr.set(anRef, { items: cur.map(a => a.id in anCount && !a.sentAt ? { ...a, sentAt: now, count: anCount[a.id] } : a) }, { merge: true });
+  });
+  console.log('전체 알림 ' + anPend.length + '건');
+}
 for (const k of Object.keys(sent)) if (now - sent[k] > 2 * 864e5) delete sent[k];
 const pIds = Object.keys(prayedSeen); if (pIds.length > 800) pIds.slice(0, pIds.length - 800).forEach(k => delete prayedSeen[k]);
 await stRef.set({ lastRun: now, sent, prayedSeen });

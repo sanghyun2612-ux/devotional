@@ -578,15 +578,15 @@ let tokDoc=null, unsubTok=null, nMsg='', aMsg='', pendingCred=null, pMsg2='', pw
 const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const myTok=()=>lget('fcmTok','');
 const pushOn=()=>!!(pushSupported()&&Notification.permission==='granted'&&myTok()&&tokDoc&&(tokDoc.tokens||[]).includes(myTok()));
-const defPrefs=()=>({...(isAdmin&&!member?{question:true,privatePrayer:true,prayer:false,prayed:true,answer:true}:{answer:true,prayer:true,prayed:true,question:isAdmin,privatePrayer:isAdmin}),report:true,urgent:true,remind:true});
-const PREF_LABEL={answer:'목사님이 내 질문에 답했을 때',prayer:'새 기도제목이 올라왔을 때',prayed:'누군가 내 기도제목에 기도했을 때',question:'새 질문이 들어왔을 때 (목사님)',privatePrayer:'목사님께만 온 기도제목 (목사님)',report:'목장보고서가 제출됐을 때',urgent:'목장보고서에 🚨 긴급 표시가 있을 때',remind:'목장보고서 마감 알림 (목요일 저녁 8시, 아직 안 냈을 때)'};
+const defPrefs=()=>({...(isAdmin&&!member?{question:true,privatePrayer:true,prayer:false,prayed:true,answer:true}:{answer:true,prayer:true,prayed:true,question:isAdmin,privatePrayer:isAdmin}),report:true,urgent:true,remind:true,announce:true});
+const PREF_LABEL={announce:'목사님이 보내는 전체 알림',answer:'목사님이 내 질문에 답했을 때',prayer:'새 기도제목이 올라왔을 때',prayed:'누군가 내 기도제목에 기도했을 때',question:'새 질문이 들어왔을 때 (목사님)',privatePrayer:'목사님께만 온 기도제목 (목사님)',report:'목장보고서가 제출됐을 때',urgent:'목장보고서에 🚨 긴급 표시가 있을 때',remind:'목장보고서 마감 알림 (목요일 저녁 8시, 아직 안 냈을 때)'};
 function watchTok(){
   if(unsubTok){unsubTok();unsubTok=null}tokDoc=null;
   if(!user||!(member||isAdmin))return;
   unsubTok=fb.onSnapshot(fb.doc(fb.db,'tokens',user.uid),s=>{tokDoc=s.exists()?s.data():null;render()},()=>{});
 }
 function pushPanel(adminView){
-  const keys=(adminView?['question','privatePrayer','prayer','prayed']:(isAdmin?['answer','prayer','prayed','question','privatePrayer']:['answer','prayer','prayed'])).concat(canSeeReports()?['report','urgent']:[],myCells.length&&!adminView?['remind']:[]);
+  const keys=(adminView?['question','privatePrayer','prayer','prayed']:(isAdmin?['answer','prayer','prayed','question','privatePrayer']:['announce','answer','prayer','prayed'])).concat(canSeeReports()?['report','urgent']:[],myCells.length&&!adminView?['remind']:[]);
   const prefs={...defPrefs(),...((tokDoc&&tokDoc.prefs)||{})};
   let h='<h3 id="pushset">🔔 알림</h3>';
   if(!vapidKey)h+='<p class="mut" style="margin:0">알림 기능을 준비하고 있습니다.</p>';
@@ -796,6 +796,7 @@ function renderAdmin0(){
      +'<p class="mut">목록에서 내린 기도제목은 올린 사람의 ‘나의 기도 기록’에 남습니다. 완전 삭제는 마지막 활동(올리기·계속 기도 부탁·응답) 기준이며, 되살릴 수 없습니다.</p><div class="row"><button class="pbtn" id="pcsave">기간 저장</button></div></details></div>'
      +memberPanel()
      +homeAdminPanel()
+     +annPanel()
      +popAdminPanel()
      +rjAdminPanel()+rjRollPanel()
      +cellAdminPanel()
@@ -809,7 +810,7 @@ function renderAdmin0(){
      +'<div class="panel"><h3>💾 백업</h3><p class="mut" style="margin:0">묵상 본문, 질문·답변, 기도제목, 함대원 명단, 묵상 체크·나눔, 앱 설정을 파일 하나(JSON)로 내려받습니다. 입장 코드, 알림 기기 정보, 각자의 경건 점검 기록(본인만 보는 것)은 넣지 않습니다. 한 달에 한 번쯤 컴퓨터에서 받아 두시길 권해요.</p><div class="row"><button class="gbtn" id="backup">백업 내려받기</button></div></div>'
      +'<p class="msg">'+esc(adminMsg)+'</p></div>';
     $('logout').onclick=logout;
-    bindPray();bindAcct();bindCellAdmin();bindHomeAdmin();bindPopAdmin();bindRjAdmin();bindRjRoll();
+    bindPray();bindAcct();bindCellAdmin();bindHomeAdmin();bindPopAdmin();bindAnn();bindRjAdmin();bindRjRoll();
     $('backup').onclick=async()=>{const b=$('backup');b.disabled=true;b.textContent='모으는 중…';
       try{const all=async c=>(await fb.getDocs(fb.collection(fb.db,c))).docs.map(d=>({id:d.id,...d.data()}));
         const out={app:'1TFTY',exportedAt:new Date().toISOString(),weeks:await all('weeks'),questions:await all('questions'),prayers:await all('prayers'),
@@ -1101,6 +1102,31 @@ const POP_MAX=6, POP_URL='https://1tfty.github.io/';
 const popState=p=>{const t=iso(new Date());return p.end&&p.end<t?'끝남':p.start&&p.start>t?'예정':'띄우는 중'};
 function watchPop(){fb.onSnapshot(fb.doc(fb.db,'config','popups'),s=>{popList=s.exists()&&Array.isArray(s.data().items)?s.data().items:[];popReady=true;if(isAdminView())render()},()=>{})}
 const popSave=items=>fb.setDoc(fb.doc(fb.db,'config','popups'),{items,at:Date.now()});
+let anList=[],anMsg='',anBusy=false;
+function watchAnn(){fb.onSnapshot(fb.doc(fb.db,'config','announce'),s=>{anList=s.exists()&&Array.isArray(s.data().items)?s.data().items:[];if(isAdminView())render()},()=>{})}
+const AN_LINK=[['','홈'],['#devo','평일묵상'],['#pray','기도제목'],['#rj','리딩지저스'],['#habit','경건 점검'],['#give','십일조']];
+function annPanel(){
+  const kh=new Date(Date.now()+9*36e5).getUTCHours(),quiet=kh>=22||kh<8,tm=t=>{const d=new Date(t);return md(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  return '<div class="panel"><details id="annmgr"'+(anMsg?' open':'')+'><summary>🔔 전체 알림 보내기</summary>'
+   +'<p class="mut" style="margin:0">알림을 켠 함대원 모두의 휴대폰에 알림이 갑니다. 보내기를 누르면 5분 안에 도착하고, 밤 10시~아침 8시에는 아침 8시에 한꺼번에 갑니다. 잠금 화면에 그대로 보이니 개인 정보는 쓰지 마세요.</p>'
+   +'<label for="an_title">제목</label><input type="text" id="an_title" data-keep maxlength="40" placeholder="예: 이번 주일 전체 모임 안내">'
+   +'<label for="an_body">내용</label><textarea id="an_body" data-keep rows="3" maxlength="200" placeholder="예: 예배 후 은혜홀에서 전체 모임이 있어요. 꼭 함께해요!"></textarea>'
+   +'<label for="an_link">누르면 열릴 화면</label><select id="an_link" data-keep>'+AN_LINK.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select>'
+   +'<div class="row"><button class="pbtn" id="an_send"'+(anBusy?' disabled':'')+'>보내기</button></div>'
+   +(quiet?'<p class="mut" style="margin:0">지금은 조용한 시간이라 아침 8시에 보내집니다.</p>':'')
+   +'<p class="msg" role="status">'+esc(anMsg)+'</p>'
+   +(anList.length?'<h4 style="margin:12px 0 0">보낸 알림</h4><ul class="who">'+anList.slice().reverse().map(a=>'<li><b>'+esc(a.title)+'</b><span class="mut">'+tm(a.at)+' · '+(a.sentAt?'보냄 ✓'+(a.count!=null?' ('+a.count+'명)':''):'보내는 중… (5분 안에)')+'</span><p style="margin:4px 0 0">'+esc(a.body)+'</p>'+(a.sentAt?'':'<div class="row"><button class="gbtn" data-ancancel="'+esc(a.id)+'">보내기 취소</button></div>')+'</li>').join('')+'</ul>':'')
+   +'</details></div>';
+}
+function bindAnn(){
+  const $=id=>document.getElementById(id),b=$('an_send');if(!b)return;
+  const save=async l=>{await fb.setDoc(fb.doc(fb.db,'config','announce'),{items:l.slice(-10)})};
+  b.onclick=async()=>{const t=$('an_title').value.trim(),x=$('an_body').value.trim();
+    if(!t||!x){anMsg='제목과 내용을 모두 적어 주세요.';return renderAdmin()}
+    if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 모두에게 보냅니다';return}
+    anBusy=true;try{await save(anList.concat({id:'a'+Date.now().toString(36),title:t.slice(0,40),body:x.slice(0,200),link:$('an_link').value,at:Date.now()}));$('an_title').value='';$('an_body').value='';delete $('an_title').dataset.dirty;delete $('an_body').dataset.dirty;anMsg='보냈습니다. 5분 안에 함대원들 휴대폰에 도착합니다.'}catch(e){anMsg='보내지 못했습니다: '+(e.code||'')}anBusy=false;renderAdmin()};
+  document.querySelectorAll('[data-ancancel]').forEach(c=>c.onclick=async()=>{try{await save(anList.filter(a=>a.id!==c.dataset.ancancel||a.sentAt));anMsg='보내기를 취소했습니다.'}catch(e){anMsg='취소하지 못했습니다.'}renderAdmin()});
+}
 function popAdminPanel(){
   const e=popEdit,dt=x=>x?md(new Date(x+'T12:00:00')):'';
   let h='<div class="panel"><details id="popmgr"'+(e?' open':'')+'><summary>📣 홈페이지 팝업'+(popList.length?' · '+popList.filter(p=>popState(p)==='띄우는 중').length+'개 띄우는 중':'')+'</summary>'
@@ -1148,7 +1174,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01t';
+const APP_VER='2027.01.01u';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1757,7 +1783,7 @@ function bindRoles(){
   fb.onAuthStateChanged(fb.auth,async u=>{
     user=u;member=null;isAdmin=false;isViewer=false;
     if(!u){fb.signInAnonymously(fb.auth).catch(()=>{err='연결하지 못했습니다. 잠시 후 새로고침해 주세요.';render()});return}
-    if(!u.isAnonymous&&(u.providerData||[]).some(x=>x.providerId==='google.com')){try{const s=await fb.getDoc(fb.doc(fb.db,'config','secret'));isAdmin=true;secretCode=s.exists()?s.data().code:'';watchPop()}catch(e){isAdmin=false;adminMsg='이 계정은 관리자 계정이 아닙니다.'}}
+    if(!u.isAnonymous&&(u.providerData||[]).some(x=>x.providerId==='google.com')){try{const s=await fb.getDoc(fb.doc(fb.db,'config','secret'));isAdmin=true;secretCode=s.exists()?s.data().code:'';watchPop();watchAnn()}catch(e){isAdmin=false;adminMsg='이 계정은 관리자 계정이 아닙니다.'}}
     try{const m=await fb.getDoc(fb.doc(fb.db,'members',u.uid));if(m.exists())member=m.data()}catch(e){}
     if(member){try{const r=await fb.getDoc(fb.doc(fb.db,'roles',u.uid));isViewer=r.exists()&&r.data().role==='viewer'}catch(e){}}
     authReady=true;watchChecks();
