@@ -116,9 +116,9 @@ textarea{resize:vertical}
 .prayed{font-size:14px;color:var(--ok);margin-top:6px}
 details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .foot{padding-block:0 40px;text-align:center}
-.bnav{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:40;max-width:560px;margin:0 auto;display:flex;gap:2px;padding:6px;border-radius:32px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(5px) saturate(1.8);backdrop-filter:blur(5px) saturate(1.8);border:1px solid rgba(0,0,0,.07);box-shadow:0 10px 30px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9)}
-:root[data-theme=dark] .bnav{background:rgba(30,30,32,.1);border-color:rgba(255,255,255,.09);box-shadow:0 12px 34px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bnav{background:rgba(30,30,32,.1);border-color:rgba(255,255,255,.09);box-shadow:0 12px 34px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}}
+.bnav{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:40;max-width:560px;margin:0 auto;display:flex;gap:2px;padding:6px;border-radius:32px;background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(3px) saturate(1.8);backdrop-filter:blur(3px) saturate(1.8);border:1px solid rgba(0,0,0,.07);box-shadow:0 10px 30px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9)}
+:root[data-theme=dark] .bnav{background:rgba(30,30,32,.04);border-color:rgba(255,255,255,.09);box-shadow:0 12px 34px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bnav{background:rgba(30,30,32,.04);border-color:rgba(255,255,255,.09);box-shadow:0 12px 34px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}}
 .bnav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:26px;color:var(--mut);text-decoration:none;font-size:11px;position:relative;white-space:nowrap;transition:background .2s,color .2s,transform .15s}.bnav a:active{transform:scale(.94)}
 .bnav:has(a:nth-child(7)) a{font-size:10px;letter-spacing:-.03em}
 .bnav a.on{color:var(--acct);font-weight:700;background:rgba(224,71,31,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(224,71,31,.18)}.bnav a.on svg{stroke-width:2.3}
@@ -191,7 +191,7 @@ body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 #gate .gtabs button.on{background:#fff;color:#111;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #gate label{color:#bdbdbd;font-size:12.5px;margin:12px 0 5px}#gate .mut,#gate .gmut{color:#9a9a9a}
 #gate input{background:rgba(255,255,255,.04);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:10px;min-height:44px;padding:10px 13px;font-size:16px}
-#gate .pwrap{position:relative}#gate .pwrap input{padding-right:46px}#gate .eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#777;cursor:pointer;border-radius:9px}#gate .eye.on{color:#ff7a5c}#gate .ghint{font-size:12.5px;margin:6px 0 0}#gate .gpriv{font-size:12px;margin:14px 0 0;line-height:1.55;word-break:keep-all}#gate input::placeholder{color:#777}
+.langs{display:flex;flex-wrap:wrap;gap:6px}.langs button{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13.5px;cursor:pointer}.langs button.on{background:var(--acct);border-color:var(--acct);color:#fff;font-weight:700}#gate .langs{justify-content:center;gap:4px;margin:0 0 22px}#gate .langs button{min-height:30px;padding:2px 10px;font-size:12.5px;border-color:rgba(255,255,255,.14);color:#aaa}#gate .langs button.on{background:rgba(255,122,92,.16);border-color:rgba(255,122,92,.5);color:#ff7a5c}.intl{margin-top:16px}.intl h3{margin:0 0 8px}.intl p{line-height:1.75;margin:0 0 10px}.intl .intln{font-size:13.5px;margin:6px 0 0}#gate .pwrap{position:relative}#gate .pwrap input{padding-right:46px}#gate .eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#777;cursor:pointer;border-radius:9px}#gate .eye.on{color:#ff7a5c}#gate .ghint{font-size:12.5px;margin:6px 0 0}#gate .gpriv{font-size:12px;margin:14px 0 0;line-height:1.55;word-break:keep-all}#gate input::placeholder{color:#777}
 #gate input:focus{border-color:#ff7a5c;background:rgba(255,255,255,.1);outline:none}
 #gate .pbtn{background:#ff7a5c;color:#111;width:100%;margin-top:18px;min-height:46px;font-size:15px;font-weight:700;border-radius:11px;border:0}
 #gate .pbtn:disabled{opacity:.5}
@@ -284,6 +284,41 @@ function pState(p){const c=pc(),now=Date.now();
 function purge(list){if(!pcLoaded)return;list.forEach(p=>{if(expired(p)&&!purged.has(p.id)&&user&&(isAdmin||p.uid===user.uid)){purged.add(p.id);fb.deleteDoc(fb.doc(fb.db,'prayers',p.id)).catch(()=>{})}})}
 const lget=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* ---------- 다국어: 화면이 그려진 뒤 한국어 문구를 고른 언어로 바꿉니다 (사전: i18n.js) ---------- */
+const I18V='1';
+const LANGS=[['ko','한국어'],['en','English'],['ru','Русский'],['ne','नेपाली']];
+const LANG=(()=>{const l=lget('lang',null);if(LANGS.some(x=>x[0]===l))return l;const n=String(navigator.language||'ko').toLowerCase();return n.startsWith('ru')?'ru':n.startsWith('ne')?'ne':'ko'})();
+document.documentElement.lang=LANG;
+const LI={en:0,ru:1,ne:2}[LANG];
+let I18=null;
+if(LANG!=='ko'){try{I18=await import('./i18n.js?v='+I18V)}catch(e){}}
+const HG=/[가-힣]/;
+function tc(k){const D=I18.D;if(D[k])return D[k][LI];
+  for(const [re,f] of I18.R){const m=k.match(re);if(m){const r=f(m,LI,tx);if(r!=null)return r}}
+  if(k.includes(' · ')){const p=k.split(' · '),q=p.map(x=>HG.test(x)?tx(x):x);if(q.some((x,i)=>x!==p[i]))return q.join(' · ')}
+  const m=k.match(/^([^가-힣]*)([가-힣](?:.*[가-힣])?)([^가-힣]*)$/);if(m&&(m[1]||m[3])){const c=tc(m[2]);if(c!=null)return m[1]+c+m[3]}
+  return null}
+const tx=k=>{const r=tc(k);return r==null?k:r};
+function T(v){if(!I18||!v||!HG.test(v))return v;const k=v.trim(),r=tc(k);if(r==null){(window.__miss||(window.__miss=new Set)).add(k);return v}return v.replace(k,()=>r)}
+const I18SKIP='script,style,textarea,q,.hn,.body,.read,.pray,.box>p,.page:not(.empty)>h2,.sermon>b,.sum,[translate="no"]';
+function trEl(n){if(!I18||String(location.hash).startsWith('#admin'))return;
+  if(n.nodeType===3){if(HG.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest(I18SKIP))){const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}return}
+  if(n.nodeType!==1||n.closest(I18SKIP))return;
+  const one=e=>{for(const a of ['placeholder','aria-label','title']){const v=e.getAttribute(a);if(v&&HG.test(v)){const t=T(v);if(t!==v)e.setAttribute(a,t)}}};
+  one(n);n.querySelectorAll('[placeholder],[aria-label],[title]').forEach(one);
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;const L=[];while(t=w.nextNode())L.push(t);L.forEach(trEl)}
+if(I18){
+  new MutationObserver(rs=>rs.forEach(r=>{if(r.type==='childList')r.addedNodes.forEach(trEl);else trEl(r.target)})).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+  trEl(document.body);
+  const c0=window.confirm.bind(window),a0=window.alert.bind(window);window.confirm=m=>c0(T(m));window.alert=m=>a0(T(m));
+}
+const langPick=()=>'<div class="langs" translate="no">'+LANGS.map(([k,l])=>'<button type="button" data-lang="'+k+'" class="'+(k===LANG?'on':'')+'" aria-pressed="'+(k===LANG)+'">'+l+'</button>').join('')+'</div>';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lang]');if(!b||b.dataset.lang===LANG)return;lset('lang',b.dataset.lang);location.reload()});
+const INTL_NOTE={en:['The summary for this week will be posted soon.','The daily devotions below are in Korean. To read them in your language, select the text and tap “Translate”.'],
+  ru:['Краткое изложение этой недели скоро появится.','Ежедневные размышления ниже — на корейском. Чтобы прочитать на своём языке, выделите текст и нажмите «Перевести».'],
+  ne:['यस हप्ताको सारांश छिट्टै राखिनेछ।','तलका दैनिक मनन कोरियाली भाषामा छन्। आफ्नो भाषामा पढ्न पाठ छानेर “Translate” थिच्नुहोस्।']};
+const intlPanel=w=>{if(LANG==='ko'||!w)return '';const t=w.intl&&w.intl[LANG],N=INTL_NOTE[LANG];
+  return '<section class="intl panel"><h3>이번 주 설교 요약</h3><div translate="no">'+(t?String(t).split(/\n\s*\n/).map(x=>'<p>'+esc(x.trim()).replace(/\n/g,'<br>')+'</p>').join(''):'<p class="mut">'+N[0]+'</p>')+'<p class="mut intln">'+N[1]+'</p></div></section>'};
 const shownNewQ=new Set(), shownNewPr=new Set();
 const newAnswers=()=>member&&user?myQ.filter(q=>q.answer&&(q.answeredAt||0)>lget('seenQ',0)).length:0;
 const prCount=p=>Object.keys(p.prayed||{}).filter(u=>u!==p.uid).length;
@@ -356,7 +391,7 @@ function renderDevo(){
   }
   const keep={};['note','qtext'].forEach(id=>{const el=document.getElementById(id);if(el&&(document.activeElement===el||id==='qtext'))keep[id]=[el.value,document.activeElement===el]});
   const qpub=document.getElementById('qpub'),keepPub=qpub?qpub.checked:false;
-  app.innerHTML=head+'<div class="wrap">'+strip+'<div class="main">'+page+'<aside>'+side+'</aside></div></div>'+foot();
+  app.innerHTML=head+'<div class="wrap">'+strip+intlPanel(w)+'<div class="main">'+page+'<aside>'+side+'</aside></div></div>'+foot();
   Object.entries(keep).forEach(([id,[v,f]])=>{const el=document.getElementById(id);if(el){el.value=v;if(f)el.focus()}});
   if(document.getElementById('qpub'))document.getElementById('qpub').checked=keepPub;
   bindRead();
@@ -827,6 +862,8 @@ function renderAdmin0(){
   app.innerHTML=head+'<div class="wrap" style="padding-block:24px 60px">'
    +'<div class="grid2"><div><label for="f_id">주일 날짜</label><input type="date" id="f_id" value="'+esc(d.id)+'"'+(d.isNew?'':' disabled')+'></div><div><label for="f_title">설교 제목</label><input type="text" id="f_title" value="'+esc(d.title)+'"></div><div><label for="f_passage">본문</label><input type="text" id="f_passage" value="'+esc(d.passage)+'" placeholder="예: 사도행전 13:21-23"></div></div>'
    +'<label for="f_sum">한 줄 요약</label><input type="text" id="f_sum" value="'+esc(d.summary)+'">'
+   +'<details id="fintl"'+(d.intl&&(d.intl.en||d.intl.ru||d.intl.ne)?' open':'')+'><summary>🌐 외국어 설교 요약 (영어·러시아어·네팔어)</summary><p class="mut" style="margin:0">외국어로 앱을 쓰는 청년에게 묵상 탭 맨 위에 보입니다. 비워 두면 “곧 올라옵니다”로 나옵니다. 문단은 빈 줄로 나눠 주세요.</p>'
+   +[['en','English'],['ru','Русский'],['ne','नेपाली']].map(([k,l])=>'<label for="f_'+k+'">'+l+'</label><textarea id="f_'+k+'" rows="5" data-keep>'+esc((d.intl||{})[k]||'')+'</textarea>').join('')+'</details>'
    +(d.isNew?'':'<p class="mut">이미 올린 주라서 날짜는 바꿀 수 없습니다. 날짜가 틀렸다면 새 주로 다시 올리고 이 주를 삭제해 주세요.</p>')
    +d.days.map((x,i)=>'<div class="dayed"><h3>'+DN[i]+'요일 · '+md(addDays(d.id,i+1))+'</h3><div class="grid2"><div><label>제목</label><input type="text" data-i="'+i+'" data-k="title" value="'+esc(x.title)+'"></div><div><label>본문 (장절)</label><input type="text" data-i="'+i+'" data-k="ref" value="'+esc(x.ref)+'"></div></div>'
      +'<label>읽기 안내</label><input type="text" data-i="'+i+'" data-k="read" value="'+esc(x.read)+'">'
@@ -835,7 +872,7 @@ function renderAdmin0(){
      +'<label>오늘의 한 걸음</label><textarea rows="2" data-i="'+i+'" data-k="action">'+esc(x.action)+'</textarea>'
      +'<label>기도</label><textarea rows="2" data-i="'+i+'" data-k="prayer">'+esc(x.prayer)+'</textarea></div>').join('')
    +'<div class="row" style="margin-top:18px"><button class="pbtn" id="pub">함대원들에게 게시</button><button class="gbtn" id="cancel">취소</button>'+(d.isNew?'':'<button class="gbtn" id="del">이 주 삭제</button>')+'</div><p class="msg">'+esc(adminMsg)+'</p></div>';
-  const pull=()=>{if(d.isNew)d.id=$('f_id').value;d.title=$('f_title').value.trim();d.passage=$('f_passage').value.trim();d.summary=$('f_sum').value.trim();document.querySelectorAll('[data-k]').forEach(el=>{d.days[+el.dataset.i][el.dataset.k]=el.value})};
+  const pull=()=>{if(d.isNew)d.id=$('f_id').value;d.title=$('f_title').value.trim();d.passage=$('f_passage').value.trim();d.summary=$('f_sum').value.trim();d.intl={en:$('f_en').value.trim(),ru:$('f_ru').value.trim(),ne:$('f_ne').value.trim()};document.querySelectorAll('[data-k]').forEach(el=>{d.days[+el.dataset.i][el.dataset.k]=el.value})};
   $('logout').onclick=logout;
   $('cancel').onclick=()=>{draft=null;adminMsg='';renderAdmin()};
   if($('f_id'))$('f_id').onchange=()=>{pull();renderAdmin()};
@@ -845,7 +882,7 @@ function renderAdmin0(){
     let exists=d.isNew&&!confirmOverwrite&&weeks.some(w=>w.id===d.id);
     if(d.isNew&&!confirmOverwrite&&!exists){try{exists=(await fb.getDoc(fb.doc(fb.db,'weeks',d.id))).exists()}catch(e){}}
     if(exists){confirmOverwrite=true;adminMsg='이 날짜에 이미 올린 주가 있습니다. 한 번 더 누르면 덮어씁니다.';return renderAdmin()}
-    try{await fb.setDoc(fb.doc(fb.db,'weeks',d.id),{title:d.title,passage:d.passage,summary:d.summary,days:d.days.slice(0,5),updatedAt:Date.now()});confirmOverwrite=false;wk=d.id;day=pickDay(d.id);draft=null;adminMsg='게시했습니다. 함대원들 화면에 바로 반영됩니다.'}
+    try{await fb.setDoc(fb.doc(fb.db,'weeks',d.id),{title:d.title,passage:d.passage,summary:d.summary,intl:d.intl||{en:'',ru:'',ne:''},days:d.days.slice(0,5),updatedAt:Date.now()});confirmOverwrite=false;wk=d.id;day=pickDay(d.id);draft=null;adminMsg='게시했습니다. 함대원들 화면에 바로 반영됩니다.'}
     catch(e){adminMsg='게시하지 못했습니다: '+(e.code||'')}
     renderAdmin()};
   if($('del'))$('del').onclick=async e=>{const b=e.target;if(!b.dataset.c){b.dataset.c='1';b.textContent='한 번 더 누르면 삭제됩니다';return}
@@ -917,7 +954,7 @@ function watchWeeks(){
 fetch('seed/index.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{seeds=Array.isArray(a)?a.map(String):[];if(isAdminView())render()}).catch(()=>{});
 function normalize(o){
   const days=Array.isArray(o.days)?o.days.slice(0,5):[];while(days.length<5)days.push({});
-  return {id:String(o.id||lastSunday()),title:String(o.title||''),passage:String(o.passage||''),summary:String(o.summary||''),days:days.map(x=>Object.fromEntries(FIELDS.map(f=>[f,String((x||{})[f]||'')])))};
+  return {id:String(o.id||lastSunday()),title:String(o.title||''),passage:String(o.passage||''),summary:String(o.summary||''),intl:{en:String((o.intl||{}).en||''),ru:String((o.intl||{}).ru||''),ne:String((o.intl||{}).ne||'')},days:days.map(x=>Object.fromEntries(FIELDS.map(f=>[f,String((x||{})[f]||'')])))};
 }
 async function logout(){await fb.signOut(fb.auth);isAdmin=false;draft=null;adminMsg='';await fb.signInAnonymously(fb.auth).catch(()=>{})}
 
@@ -950,6 +987,7 @@ const hVals=c=>String(c.values==null?VALS_DEF:c.values).split('\n').map(l=>l.spl
 
 let homeCfg=null, homeMsg='';
 const ICON={give:'<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 13h17M12 9v11"/><path d="M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   devo:'<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>',
   rj:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M10 13l4 2.5-4 2.5z"/>',
@@ -1105,7 +1143,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01p';
+const APP_VER='2027.01.01q';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1137,7 +1175,7 @@ function renderGate(){
   const EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const f=(id,lab,type,extra)=>'<label for="'+id+'">'+lab+'</label>'+(type==='password'?'<div class="pwrap"><input type="password" id="'+id+'" data-keep '+extra+'><button type="button" class="eye" data-eye="'+id+'" aria-label="비밀번호 보기">'+EYE+'</button></div>':'<input type="'+type+'" id="'+id+'" data-keep '+extra+'>');
   const pw='inputmode="numeric" maxlength="20"';
-  let h='<div id="gate"><div class="gbox'+(window._gAnim?'':' anim')+'"><img class="glogo" src="logo-white.png" alt=""><h1>1TFTY</h1><p class="gcl"><i></i>CLOSER<i></i></p>'
+  let h='<div id="gate"><div class="gbox'+(window._gAnim?'':' anim')+'">'+langPick()+'<img class="glogo" src="logo-white.png" alt=""><h1>1TFTY</h1><p class="gcl"><i></i>CLOSER<i></i></p>'
    +'<div class="gtabs" role="tablist">'+[['login','로그인'],['signup','처음이에요']].map(([k,l])=>'<button role="tab" data-gm="'+k+'" aria-selected="'+((k==='login')===L)+'" class="'+((k==='login')===L?'on':'')+'">'+l+'</button>').join('')+'</div>';
   if(L)h+=f('gname','이름','text','maxlength="20" autocomplete="username" placeholder="예: 김은혜"')
     +f('gpw','비밀번호','password',pw+' autocomplete="current-password"')
@@ -1222,6 +1260,7 @@ function renderSettings(){
   const prov=user?(user.providerData||[]).map(x=>x.providerId):[];
   let h='<div class="sets">';
   if(member||isAdmin)h+='<div class="panel">'+fl(pushPanel(false))+'</div>';
+  h+='<div class="panel"><h3>'+ico('globe')+'<span translate="no">'+(LANG==='ko'?'언어 · Language':'Language · 언어')+'</span></h3>'+langPick()+'</div>';
   h+='<div class="panel"><h3>'+ico('sun')+'화면</h3>'
    +'<div class="setl"><span>테마</span>'+seg('th',th,[['auto','기기 설정'],['light','라이트'],['dark','다크']])+'</div>'
    +'<div class="setl"><span>읽는 글씨 크기</span>'+seg('rs',rs,[['0.8','아주 작게'],['0.9','작게'],['1','크게'],['1.12','아주 크게']])+'</div>'
