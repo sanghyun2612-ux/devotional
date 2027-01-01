@@ -127,7 +127,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 body.bn{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 body.bn #ib{bottom:calc(84px + env(safe-area-inset-bottom));padding-bottom:12px}
 .hero{position:relative;overflow:hidden;padding-bottom:40px}.hero .wrap{position:relative}
-.tphoto{position:relative;overflow:hidden}.tphoto h1{color:#ff7a5c}.tphoto>.wrap{position:relative}
+.tphoto{position:relative;overflow:hidden}.tphoto h1{color:#ff7a5c}.tphoto>.wrap{position:relative;z-index:2}.tphoto .herobg{filter:none;opacity:.78;object-position:72% 50%;z-index:0}.tphoto::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.5) 45%,rgba(0,0,0,.18) 100%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 40%)}
 .herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.28}
 @font-face{font-family:'A2z';src:url('fonts/a2z-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 .rjdone{text-align:center}.rjdone .rjdbtn{width:100%;min-height:52px;font-size:17px}.rjdone.on .rjdbtn{border-color:var(--acct);color:var(--acct);font-weight:700}
@@ -1105,7 +1105,7 @@ function bindPopAdmin(){
 }
 
 /* ---------- 바로가기 · 로그인 · 설정 ---------- */
-const APP_VER='2027.01.01h';
+const APP_VER='2027.01.01i';
 async function hardReload(){try{sessionStorage.setItem('quick','1')}catch(e){}try{await Promise.all(['./','index.html'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.reload()}
 (()=>{/* 당겨서 새로고침: 홈 화면에 추가한 앱에서만 (브라우저에는 원래 있음) */
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
