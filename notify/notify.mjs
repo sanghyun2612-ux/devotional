@@ -71,6 +71,20 @@ const isPwMember = u => (u.email || '').endsWith('@member.1tfty.app');
   }
 }
 
+// 저장소 seed/ 에 "publish": true 로 준비된 주간 묵상을, 아직 게시되지 않았으면 게시합니다(이미 있는 주는 덮지 않음).
+{
+  const fs = await import('node:fs');
+  let ids = []; try { ids = JSON.parse(fs.readFileSync('../seed/index.json', 'utf8')); } catch (e) {}
+  for (const id of ids) {
+    let w; try { w = JSON.parse(fs.readFileSync('../seed/' + id + '.json', 'utf8')); } catch (e) { continue; }
+    if (!w.publish || !/^\d{4}-\d{2}-\d{2}$/.test(id)) continue;
+    const ref = db.doc('weeks/' + id);
+    if ((await ref.get()).exists) continue;
+    await ref.set({ title: w.title || '', passage: w.passage || '', summary: w.summary || '', intl: { en: (w.intl || {}).en || '', ru: (w.intl || {}).ru || '', ne: (w.intl || {}).ne || '' }, days: (w.days || []).slice(0, 5), updatedAt: now });
+    console.log('준비된 묵상 게시: ' + id);
+  }
+}
+
 // 밤 10시 ~ 아침 8시(한국 시간)에는 보내지 않고, 상태를 그대로 두어 아침에 모아서 보냅니다.
 const kstHour = new Date(now + 9 * 3600e3).getUTCHours();
 if (kstHour >= 22 || kstHour < 8) { console.log('조용한 시간이라 건너뜁니다.'); process.exit(0); }
